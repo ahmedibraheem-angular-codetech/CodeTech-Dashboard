@@ -1,12 +1,5 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  signal,
-  viewChild,
-} from '@angular/core';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, inject, viewChild } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 import { Button } from 'primeng/button';
 import { Popover } from 'primeng/popover';
 import { Tooltip } from 'primeng/tooltip';
@@ -14,17 +7,10 @@ import { Tooltip } from 'primeng/tooltip';
 import { Breadcrumbs } from '../breadcrumbs/breadcrumbs';
 import { LanguageService } from '../../../core/services/language.service';
 import { LayoutService } from '../../../core/services/layout.service';
+import { NotificationsPanel } from '../../../features/notifications/components/notifications-panel/notifications-panel';
+import { NotificationsService } from '../../../features/notifications/services/notifications.service';
 import { AppButton } from '../../../shared/components/app-button/app-button';
 import { UserAvatar } from '../../../shared/components/user-avatar/user-avatar';
-
-interface Notice {
-  id: string;
-  titleKey: string;
-  timeKey: string;
-  read: boolean;
-  /** Page the notice points at, so a click lands on the related record. */
-  route?: string;
-}
 
 @Component({
   selector: 'app-header',
@@ -36,6 +22,7 @@ interface Notice {
     RouterLink,
     RouterLinkActive,
     Breadcrumbs,
+    NotificationsPanel,
     UserAvatar,
   ],
   templateUrl: './header.html',
@@ -45,25 +32,7 @@ interface Notice {
 export class Header {
   readonly lang = inject(LanguageService);
   readonly layout = inject(LayoutService);
-  private readonly router = inject(Router);
-  readonly notices = signal<Notice[]>([
-    {
-      id: '1',
-      titleKey: 'notify.one.title',
-      timeKey: 'notify.one.time',
-      read: false,
-      route: '/contact/inquiries',
-    },
-    { id: '2', titleKey: 'notify.two.title', timeKey: 'notify.two.time', read: false, route: '/' },
-    {
-      id: '3',
-      titleKey: 'notify.three.title',
-      timeKey: 'notify.three.time',
-      read: true,
-      route: '/reviews',
-    },
-  ]);
-  readonly unread = computed(() => this.notices().some((notice) => !notice.read));
+  readonly alerts = inject(NotificationsService);
   /** The language the button switches to, not the one in use. */
   readonly targetLanguageName = computed(() =>
     this.lang.t(this.lang.language() === 'ar' ? 'header.languageNameEn' : 'header.languageNameAr'),
@@ -71,24 +40,24 @@ export class Header {
   readonly zoomLabel = computed(() =>
     this.lang.t(this.layout.zoomDirection() === 'in' ? 'header.zoomIn' : 'header.zoomOut'),
   );
-  private readonly notifications = viewChild.required<Popover>('notifications');
+  /** The bell's accessible name carries the badge so it is not colour-only. */
+  readonly bellLabel = computed(() => {
+    const label = this.lang.t('header.notifications');
+    const badge = this.alerts.badge();
+    return badge ? `${label} (${badge})` : label;
+  });
+  private readonly popover = viewChild.required<Popover>('notifications');
 
   openNotifications(event: Event): void {
-    this.notifications().toggle(event);
+    this.popover().toggle(event);
   }
 
-  markRead(id: string): void {
-    this.notices.update((items) =>
-      items.map((item) => (item.id === id ? { ...item, read: true } : item)),
-    );
+  /** Every time the dropdown opens it asks for the first page again. */
+  refreshNotifications(): void {
+    this.alerts.load();
   }
 
-  /** A notice opens the page it refers to, then closes the panel. */
-  openNotice(notice: Notice): void {
-    this.markRead(notice.id);
-    this.notifications().hide();
-    if (notice.route) {
-      void this.router.navigateByUrl(notice.route);
-    }
+  closeNotifications(): void {
+    this.popover().hide();
   }
 }

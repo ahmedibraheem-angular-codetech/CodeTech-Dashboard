@@ -1,0 +1,98 @@
+<section class="notes">
+  <header class="notes__head">
+    <h2>{{ lang.t('header.notifications') }}</h2>
+    <button
+      type="button"
+      class="notes__link"
+      [disabled]="service.unreadCount() === 0 || service.markingAll()"
+      (click)="service.markAllRead()"
+    >
+      {{ lang.t('notifications.markAllRead') }}
+    </button>
+  </header>
+
+  @if (service.actionError()) {
+    <p class="notes__alert" role="alert">{{ lang.t('notifications.actionError') }}</p>
+  }
+
+  @if (service.status() === 'ready') {
+    @if (rows().length) {
+      <ul class="note-list">
+        @for (row of rows(); track row.item.id) {
+          <li class="note-row">
+            <button
+              type="button"
+              class="note"
+              [class.is-unread]="!row.item.read"
+              (click)="open(row.item)"
+            >
+              <span class="note__icon" aria-hidden="true">
+                <i class="pi" [class]="row.icon"></i>
+              </span>
+              <span class="note__copy">
+                <strong>{{ row.item.title }}</strong>
+                @if (row.item.body) {
+                  <span class="muted">{{ row.item.body }}</span>
+                }
+                <span class="muted note__time">{{ row.time }}</span>
+              </span>
+              @if (!row.item.read) {
+                <span
+                  class="note__dot"
+                  role="img"
+                  [attr.aria-label]="lang.t('notifications.unread')"
+                ></span>
+              }
+            </button>
+            <button
+              type="button"
+              class="note__remove"
+              [attr.aria-label]="lang.t('notifications.delete')"
+              (click)="service.remove(row.item.id)"
+            >
+              <i class="pi pi-times" aria-hidden="true"></i>
+            </button>
+          </li>
+        }
+      </ul>
+      @if (service.hasMore()) {
+        <div class="notes__more">
+          @if (service.loadMoreFailed()) {
+            <p class="notes__alert" role="alert">{{ lang.t('notifications.loadMoreError') }}</p>
+          }
+          <app-button
+            variant="ghost"
+            size="small"
+            [label]="moreLabel()"
+            [disabled]="service.loadingMore()"
+            (clicked)="service.loadMore()"
+          />
+        </div>
+      }
+    } @else {
+      <p class="muted notes__state">{{ lang.t('header.noNotifications') }}</p>
+    }
+  } @else if (service.status() === 'error' || service.status() === 'offline') {
+    <div class="notes__state" role="alert">
+      <p class="muted">{{ lang.t(failureKey()) }}</p>
+      <app-button
+        variant="ghost"
+        size="small"
+        [label]="lang.t('common.retry')"
+        (clicked)="retry()"
+      />
+    </div>
+  } @else {
+    <ul class="note-list" aria-busy="true" [attr.aria-label]="lang.t('common.loading')">
+      @for (index of skeletons; track index) {
+        <li class="note-row note-row--skeleton" aria-hidden="true">
+          <span class="note__icon"></span>
+          <span class="note__copy">
+            <span class="note__bar"></span>
+            <span class="note__bar note__bar--short"></span>
+          </span>
+        </li>
+      }
+    </ul>
+  }
+</section>

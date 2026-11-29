@@ -26,13 +26,13 @@
       severity="secondary"
       variant="outlined"
       styleClass="topbar__btn"
-      [ariaLabel]="lang.t('header.notifications')"
+      [ariaLabel]="bellLabel()"
       [pTooltip]="lang.t('header.notifications')"
       tooltipPosition="bottom"
       (onClick)="openNotifications($event)"
     >
-      @if (unread()) {
-        <span class="topbar__dot"></span>
+      @if (alerts.badge(); as badge) {
+        <span class="topbar__badge" aria-hidden="true">{{ badge }}</span>
       }
     </p-button>
     <button
@@ -62,20 +62,6 @@
   </div>
 </header>
 
-<p-popover #notifications>
-  <div class="note-list">
-    @for (notice of notices(); track notice.id) {
-      <button
-        type="button"
-        class="note"
-        [class.is-unread]="!notice.read"
-        (click)="openNotice(notice)"
-      >
-        <strong>{{ lang.t(notice.titleKey) }}</strong>
-        <span class="muted">{{ lang.t(notice.timeKey) }}</span>
-      </button>
-    } @empty {
-      <p class="muted">{{ lang.t('header.noNotifications') }}</p>
-    }
-  </div>
+<p-popover #notifications (onShow)="refreshNotifications()">
+  <app-notifications-panel (closed)="closeNotifications()" />
 </p-popover>

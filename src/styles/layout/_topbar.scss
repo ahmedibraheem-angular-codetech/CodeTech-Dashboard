@@ -96,14 +96,23 @@
   border-radius: 50%;
 }
 
-.topbar__dot {
+// Unread count on the bell: the number up to 9, then «9+».
+.topbar__badge {
   position: absolute;
-  top: 8px;
-  inset-inline-end: 8px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+  top: 6px;
+  inset-inline-end: 6px;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
   background: var(--app-danger);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .user-chip {
@@ -146,25 +155,199 @@
   min-width: 220px;
 }
 
+// Notifications dropdown (bell).
+.notes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(360px, 80vw);
+}
+
+.notes__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-inline: 4px;
+}
+
+.notes__head h2 {
+  margin: 0;
+  color: var(--app-text);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.notes__link {
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--app-primary);
+  font: inherit;
+  font-size: var(--app-font-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.notes__link:disabled {
+  color: var(--app-muted);
+  cursor: default;
+}
+
+.notes__alert {
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--app-danger) 8%, transparent);
+  color: var(--app-danger);
+  font-size: var(--app-font-sm);
+}
+
+.notes__state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 16px 8px;
+  text-align: center;
+}
+
+.notes__state p {
+  margin: 0;
+}
+
+.notes__more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
 .note-list {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  width: min(320px, 80vw);
+  max-height: min(420px, 60vh);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.note-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
 }
 
 .note {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  width: 100%;
+  flex: 1;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
   padding: 8px;
   border: 0;
   border-radius: 10px;
   background: transparent;
   text-align: start;
+  cursor: pointer;
 }
 
 .note.is-unread {
   background: color-mix(in srgb, var(--app-primary) 8%, transparent);
+}
+
+.note__icon {
+  display: inline-grid;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--app-primary) 12%, transparent);
+  color: var(--app-primary);
+  font-size: 14px;
+}
+
+.note__copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.note__copy strong,
+.note__copy .muted {
+  overflow-wrap: anywhere;
+}
+
+.note__time {
+  font-size: 12px;
+}
+
+.note__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--app-primary);
+}
+
+.note__remove {
+  display: inline-grid;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin-top: 8px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--app-muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.note__remove:hover {
+  background: var(--app-surface-muted);
+  color: var(--app-danger);
+}
+
+.note-row--skeleton {
+  align-items: center;
+  padding: 8px;
+}
+
+.note-row--skeleton .note__icon,
+.note__bar {
+  background: var(--app-surface-muted);
+  animation: note-pulse 1.2s ease-in-out infinite;
+}
+
+.note__bar {
+  display: block;
+  width: 80%;
+  height: 10px;
+  border-radius: 6px;
+}
+
+.note__bar--short {
+  width: 45%;
+}
+
+@keyframes note-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .note-row--skeleton .note__icon,
+  .note__bar {
+    animation: none;
+  }
 }
