@@ -96,7 +96,7 @@ describe('ServiceDetailPage', () => {
             {
               path: 'services/:id',
               component: ServiceDetailPage,
-              data: { breadcrumb: ':id' },
+              data: { breadcrumb: 'service.step.why' },
             },
           ],
           withComponentInputBinding(),
@@ -265,7 +265,7 @@ describe('ServiceDetailPage', () => {
         tab.textContent?.trim(),
       );
       expect(labels).toEqual([
-        'لماذا نحتاج للخدمة',
+        'تفاصيل الخدمة',
         'حلول الخدمة',
         'مراحل الخدمة',
         'مميزات الخدمة',
@@ -294,7 +294,9 @@ describe('ServiceDetailPage', () => {
       const { root } = await open('/services/web-development');
       const service = seed('web-development');
       expect(text(root)).toContain('بيانات الخدمة');
-      expect(root.querySelector('.service-detail__id')?.textContent).toContain(service.id);
+      expect(root.querySelector('.service-detail__id')?.textContent).toContain(
+        service.code || service.id,
+      );
       const fields = [...root.querySelectorAll('app-info-field')].map((field) =>
         field.textContent?.replace(/\s+/g, ' ').trim(),
       );
@@ -462,7 +464,7 @@ describe('ServiceDetailPage', () => {
       });
       const empty = 'لم تتم إضافة أي محتوى إلى هذا القسم بعد.';
       for (const label of [
-        'لماذا نحتاج للخدمة',
+        'تفاصيل الخدمة',
         'حلول الخدمة',
         'مراحل الخدمة',
         'مميزات الخدمة',
@@ -476,7 +478,7 @@ describe('ServiceDetailPage', () => {
         expect(root.querySelector('app-sector-card'), label).toBeNull();
         expect(root.querySelector('.service-detail__project'), label).toBeNull();
       }
-      await showTab(harness, root, 'لماذا نحتاج للخدمة');
+      await showTab(harness, root, 'تفاصيل الخدمة');
       expect(root.querySelector('.service-detail__photo')).toBeNull();
       expect(text(root)).toContain('لا توجد صورة');
       expect(root.querySelector('.service-detail__list')).toBeNull();
@@ -605,40 +607,12 @@ describe('ServiceDetailPage', () => {
   describe('breadcrumb', () => {
     const lastCrumb = () => TestBed.inject(BreadcrumbService).crumbs().at(-1)?.key;
 
-    it('shows the localized service name instead of the id, and follows the language', async () => {
+    it('ends with the generic service details label, not the service name', async () => {
       const { harness } = await open('/services/web-development');
-      const service = seed('web-development');
-      expect(lastCrumb()).toBe(service.name.ar);
-      TestBed.inject(LanguageService).set('en');
-      await settle(harness);
-      expect(lastCrumb()).toBe(service.name.en);
-    });
-
-    it('shows a generic label for a missing service and never reuses a previous name', async () => {
-      const { harness } = await open('/services/web-development');
-      await harness.navigateByUrl('/services/does-not-exist');
-      await settle(harness);
-      expect(lastCrumb()).toBe('breadcrumb.details');
-    });
-
-    it('drops the name when the page is left, so a later load starts from the generic label', async () => {
-      const get = vi.fn<(id: string) => Observable<Service | null>>();
-      get.mockReturnValueOnce(of(seed('web-development')));
-      get.mockReturnValue(NEVER);
-      const { harness } = await open('/services/web-development', { services: { get } });
-      expect(lastCrumb()).toBe(seed('web-development').name.ar);
-      await harness.navigateByUrl('/services');
-      await settle(harness);
-      await harness.navigateByUrl('/services/web-development');
-      await settle(harness);
-      expect(lastCrumb()).toBe('breadcrumb.details');
-    });
-
-    it('switches to the new name when the route id changes', async () => {
-      const { harness } = await open('/services/web-development');
+      expect(lastCrumb()).toBe('service.step.why');
       await harness.navigateByUrl('/services/mobile-apps');
       await settle(harness);
-      expect(lastCrumb()).toBe(seed('mobile-apps').name.ar);
+      expect(lastCrumb()).toBe('service.step.why');
     });
   });
 

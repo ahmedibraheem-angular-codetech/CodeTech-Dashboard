@@ -112,7 +112,7 @@ describe('Services routes', () => {
   it('resolves /services/:id to the detail route, not the list', async () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/services/web-development', ServiceDetailPage);
-    expect(leaf().data['breadcrumb']).toBe(':id');
+    expect(leaf().data['breadcrumb']).toBe('service.step.why');
     expect(leaf().params['id']).toBe('web-development');
     expect(harness.routeNativeElement?.querySelector('app-services-page')).toBeNull();
   });

@@ -33,7 +33,7 @@ describe('ServiceEditor', () => {
         [3, 'Feature Title'],
         [4, 'Choose The Projects That Belong To This Service'],
         [5, 'Upload Sector Image'],
-        [6, 'Add A New Question'],
+        [5, 'Add A New Question'],
       ];
       for (const [step, text] of expected) {
         editor.select(step);

@@ -27,7 +27,6 @@
         class="detail-edit service-detail__edit"
         [routerLink]="['/services', service.id, 'edit']"
       >
-        <i class="pi pi-pen-to-square" aria-hidden="true"></i>
         {{ lang.t('product.editAction') }}
       </a>
       <app-button
@@ -55,7 +54,7 @@
               <div class="service-detail__fields">
                 <app-info-field [label]="lang.t('service.idLabel')">
                   <span class="service-detail__id" dir="ltr">
-                    <bdi>{{ service.id }}</bdi>
+                    <bdi>{{ service.code || service.id }}</bdi>
                     <i class="pi pi-share-alt" aria-hidden="true"></i>
                   </span>
                 </app-info-field>
@@ -132,7 +131,7 @@
             <ul class="service-detail__cards">
               @for (entry of solutions(); track entry.id) {
                 @let art = visual(entry.image);
-                <li class="service-detail__card">
+                <li class="service-detail__card service-detail__card--solution">
                   <span class="detail-features__icon" aria-hidden="true">
                     @if (art.image) {
                       <img [src]="art.image" alt="" />

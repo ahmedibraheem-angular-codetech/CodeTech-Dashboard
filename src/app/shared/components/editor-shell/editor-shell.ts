@@ -18,6 +18,8 @@ export interface EditorShellLabels {
   loading: string;
   missing: string;
   error: string;
+  remove?: string;
+  undo?: string;
 }
 
 @Component({
@@ -40,10 +42,14 @@ export class EditorShell {
   readonly labels = input.required<EditorShellLabels>();
   readonly panelId = input('editor-panel');
   readonly tabIdPrefix = input('editor-tab');
+  readonly removable = input(false);
+  readonly undoable = input(false);
 
   readonly saveDraft = output<void>();
   readonly publishChange = output<boolean>();
   readonly save = output<void>();
+  readonly remove = output<void>();
+  readonly undo = output<void>();
   readonly retry = output<void>();
   readonly stepChange = output<number>();
   readonly next = output<void>();

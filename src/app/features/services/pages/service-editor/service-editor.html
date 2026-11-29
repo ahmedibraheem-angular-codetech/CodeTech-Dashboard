@@ -1,3 +1,4 @@
+<app-confirm-dialog />
 <app-editor-shell
   [title]="copy(mode() === 'edit' ? 'service.edit' : 'service.add')"
   [mode]="mode()"
@@ -14,7 +15,11 @@
   tabIdPrefix="service-tab"
   (saveDraft)="saveDraft()"
   (publishChange)="updatePublished($event)"
+  [removable]="canDelete()"
+  [undoable]="true"
   (save)="finish()"
+  (remove)="remove()"
+  (undo)="retry()"
   (retry)="retry()"
   (stepChange)="select($event)"
   (next)="next()"
@@ -39,6 +44,9 @@
     }
     @case ('sectors') {
       <app-service-sectors-step />
+      @if (mode() === 'edit') {
+        <app-service-faq-step />
+      }
     }
     @case ('faq') {
       <app-service-faq-step />

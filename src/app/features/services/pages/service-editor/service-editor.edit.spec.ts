@@ -20,7 +20,7 @@ describe('ServiceEditor', () => {
       const expected = seed('web-development');
       expect(root.querySelector('app-page-tabs')).not.toBeNull();
       expect(root.querySelector('p-stepper')).toBeNull();
-      expect(root.querySelectorAll('app-page-tabs [role="tab"]')).toHaveLength(7);
+      expect(root.querySelectorAll('app-page-tabs [role="tab"]')).toHaveLength(6);
       expect(root.querySelector<HTMLInputElement>('input:not([type="file"])')?.value).toBe(
         expected.name.ar,
       );
@@ -35,7 +35,7 @@ describe('ServiceEditor', () => {
         [3, 'app-service-features-step app-feature-card', expected.features.length],
         [4, 'app-service-project-card', 6],
         [5, 'app-service-sectors-step .feature-card', expected.sectors.length],
-        [6, 'app-service-faq-step app-feature-card', expected.faqs.length],
+        [5, 'app-service-faq-step app-feature-card', expected.faqs.length],
       ];
       for (const [step, selector, count] of counts) {
         editor.select(step);

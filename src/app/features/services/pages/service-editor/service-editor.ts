@@ -9,6 +9,7 @@ import {
   input,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -16,6 +17,8 @@ import { MessageService } from 'primeng/api';
 import { catchError, finalize, map, of, switchMap } from 'rxjs';
 
 import type { AppLanguage } from '../../../../core/i18n/translations';
+import { AuthService } from '../../../../core/auth/auth.service';
+import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { loadFailureStatus } from '../../../../core/http/api-error';
 import { LanguageService } from '../../../../core/services/language.service';
 import { NetworkStatusService } from '../../../../core/services/network-status.service';
@@ -93,6 +96,7 @@ export type { ServicePointList, ServiceImageFile };
   selector: 'app-service-editor',
   imports: [
     EditorShell,
+    ConfirmDialog,
     WhyStep,
     SolutionsStep,
     StagesStep,
@@ -115,6 +119,8 @@ export class ServiceEditor {
   private readonly messages = inject(MessageService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly network = inject(NetworkStatusService);
+  private readonly auth = inject(AuthService);
+  private readonly confirm = viewChild.required(ConfirmDialog);
   readonly lang = inject(LanguageService);
 
   readonly id = input('');
@@ -139,17 +145,20 @@ export class ServiceEditor {
   );
   readonly stepId = computed(() => SERVICE_STEPS[this.step()].id);
   readonly wizardSteps = computed(() =>
-    this.steps.map((item) => ({
-      id: item.id,
-      label: this.copy(item.labelKey),
-      labelKey: item.labelKey,
-    })),
+    this.steps
+      .filter((item) => this.mode() !== 'edit' || item.id !== 'faq')
+      .map((item) => ({
+        id: item.id,
+        ...this.stepLabel(item),
+      })),
   );
   readonly shellLabels = computed<EditorShellLabels>(() => ({
     saveDraft: this.copy('service.saveDraft'),
     publish: this.copy('service.publish'),
     unpublish: this.copy('service.unpublish'),
-    save: this.copy('common.save'),
+    save: this.copy(this.mode() === 'edit' ? 'service.saveChanges' : 'common.save'),
+    remove: this.copy('about.delete'),
+    undo: this.copy('service.undo'),
     next: this.copy('service.next'),
     previous: this.copy('service.previous'),
     finish: this.copy('service.finish'),
@@ -218,6 +227,45 @@ export class ServiceEditor {
 
   useLocale(language: AppLanguage): void {
     this.locale.set(language);
+  }
+
+  private stepLabel(item: { id: string; labelKey: string }): { label: string; labelKey: string } {
+    const labelKey =
+      this.mode() === 'edit' && item.id === 'sectors' ? 'service.step.sectorsFaq' : item.labelKey;
+    return { label: this.copy(labelKey), labelKey };
+  }
+
+  readonly canDelete = computed(() => {
+    const session = this.auth.session();
+    return (
+      this.mode() === 'edit' &&
+      !!session?.profileLoaded &&
+      this.auth.hasPermission('services.delete')
+    );
+  });
+
+  async remove(): Promise<void> {
+    const id = this.id();
+    if (this.mode() !== 'edit' || !id || this.saving()) {
+      return;
+    }
+    const accepted = await this.confirm().ask({
+      title: this.copy('service.deleteTitle'),
+      message: this.copy('service.deleteMessage'),
+      confirmLabel: this.copy('about.delete'),
+      cancelLabel: this.copy('common.cancel'),
+      danger: true,
+    });
+    if (!accepted) {
+      return;
+    }
+    this.api
+      .remove(id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.messages.add({ severity: 'success', summary: this.copy('service.deleted') });
+        void this.router.navigate(['/services']);
+      });
   }
 
   retry(): void {

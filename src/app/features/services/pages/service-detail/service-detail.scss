@@ -24,8 +24,14 @@ app-service-detail {
 }
 
 .service-detail__edit.detail-edit {
-  border-color: color-mix(in srgb, var(--app-primary) 28%, transparent);
-  color: var(--app-primary);
+  border-color: var(--app-primary);
+  background: var(--app-primary);
+  color: #fff;
+}
+
+.service-detail__card--solution .detail-features__icon,
+.service-detail__card--solution .detail-features__icon img {
+  border-radius: 50%;
 }
 
 .service-detail__delete.p-button {

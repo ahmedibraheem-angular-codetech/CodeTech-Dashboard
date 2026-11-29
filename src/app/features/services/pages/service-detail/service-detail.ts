@@ -17,7 +17,6 @@ import { MessageService } from 'primeng/api';
 import { catchError, map, of, switchMap } from 'rxjs';
 
 import { AuthService } from '../../../../core/auth/auth.service';
-import { BreadcrumbService } from '../../../../core/services/breadcrumb.service';
 import { loadFailureStatus } from '../../../../core/http/api-error';
 import { LanguageService } from '../../../../core/services/language.service';
 import { NetworkStatusService } from '../../../../core/services/network-status.service';
@@ -80,7 +79,6 @@ export class ServiceDetailPage {
   private readonly router = inject(Router);
   private readonly messages = inject(MessageService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly breadcrumbs = inject(BreadcrumbService);
   private readonly auth = inject(AuthService);
   private readonly confirm = viewChild.required(ConfirmDialog);
   private readonly network = inject(NetworkStatusService);
@@ -211,20 +209,6 @@ export class ServiceDetailPage {
         );
       });
     this.loadProjects();
-
-    effect((onCleanup) => {
-      const service = this.item();
-      if (!service) {
-        return;
-      }
-      const url = `/services/${service.id}`;
-      const name = this.text(service.name);
-      if (!name) {
-        return;
-      }
-      untracked(() => this.breadcrumbs.setLabel(url, name));
-      onCleanup(() => this.breadcrumbs.clearLabel(url));
-    });
   }
 
   retry(): void {
