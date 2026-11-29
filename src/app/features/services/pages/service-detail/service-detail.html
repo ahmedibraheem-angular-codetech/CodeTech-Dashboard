@@ -19,23 +19,16 @@
     </a>
   } @else if (item(); as service) {
     <app-page-header [title]="text(service.name)" [subtitle]="text(service.description)">
-      <span pageHeaderBadge class="service-detail__icon" aria-hidden="true">
-        <i [class]="iconClass(service.icon)"></i>
-      </span>
       <span pageHeaderBadge class="detail-status" [class.is-draft]="!service.published">
-        {{ lang.t(service.published ? 'service.live' : 'service.draft') }}
+        {{ lang.t(service.published ? 'product.live' : 'service.draft') }}
       </span>
-      <a class="detail-edit service-detail__back" routerLink="/services">
-        <i class="pi" [class]="backIcon()" aria-hidden="true"></i>
-        {{ lang.t('service.back') }}
-      </a>
       <a
         *appHasPermission="'services.update'"
         class="detail-edit service-detail__edit"
         [routerLink]="['/services', service.id, 'edit']"
       >
         <i class="pi pi-pen-to-square" aria-hidden="true"></i>
-        {{ lang.t('service.editAction') }}
+        {{ lang.t('product.editAction') }}
       </a>
       <app-button
         *appHasPermission="'services.delete'"
@@ -43,7 +36,7 @@
         [outlined]="true"
         icon="pi pi-trash"
         styleClass="service-detail__delete"
-        [label]="lang.t('service.deleteAction')"
+        [label]="lang.t('about.delete')"
         (clicked)="remove(service)"
       />
     </app-page-header>
