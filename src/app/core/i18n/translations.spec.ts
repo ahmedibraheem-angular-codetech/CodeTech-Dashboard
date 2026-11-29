@@ -17,8 +17,8 @@ describe('translations', () => {
     expect(TRANSLATIONS['app.name']?.en).toBeTruthy();
     expect(TRANSLATIONS['nav.home']?.ar).toBeTruthy();
     expect(TRANSLATIONS['nav.home']?.en).toBeTruthy();
-    expect(TRANSLATIONS['seo.title']).toEqual({ ar: 'إعدادات SEO', en: 'SEO Settings' });
-    expect(TRANSLATIONS['nav.seo']?.ar).toBe('إعدادات SEO');
+    expect(TRANSLATIONS['seo.title']).toEqual({ ar: 'SEO Settings', en: 'SEO Settings' });
+    expect(TRANSLATIONS['nav.seo']?.ar).toBe('SEO Settings');
   });
 
   it('requires the Arabic and English files to carry the same keys', () => {

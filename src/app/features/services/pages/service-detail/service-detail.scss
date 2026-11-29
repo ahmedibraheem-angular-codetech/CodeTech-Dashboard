@@ -10,7 +10,20 @@ app-service-detail {
   flex: none;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
+}
+
+/* The overview tab splits the width unevenly: data panel wider than the image panel. */
+.service-detail .detail-overview {
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+/* Tabs share the row evenly and never clip their labels; they only scroll when they cannot fit. */
+.service-detail app-page-tabs .p-tab {
+  flex: 1 0 auto;
+  min-width: 0;
+  padding-inline: 4px;
 }
 
 .service-detail .detail-status {
@@ -24,9 +37,20 @@ app-service-detail {
 }
 
 .service-detail__edit.detail-edit {
-  border-color: var(--app-primary);
-  background: var(--app-primary);
-  color: #fff;
+  justify-content: center;
+  min-width: 118px;
+  height: 44px;
+  background: var(--app-surface);
+  color: #1c81d3;
+
+  &:hover {
+    background: #e8f1fb;
+    text-decoration: none;
+  }
+
+  .pi {
+    font-size: 14px;
+  }
 }
 
 .service-detail__card--solution .detail-features__icon,
@@ -35,7 +59,7 @@ app-service-detail {
 }
 
 .service-detail__delete.p-button {
-  height: 40px;
+  height: 44px;
   padding-inline: 16px;
   border-color: #fecdd3;
   border-radius: 12px;
@@ -55,13 +79,33 @@ app-service-detail {
 }
 
 .service-detail__why {
-  gap: 16px;
+  gap: 12px;
 }
 
+/* One column of tiles; the description tile takes the remaining height of the panel. */
 .service-detail__fields {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
   gap: 10px;
+}
+
+/* Rounded frame holding the dashed image and its caption tile. */
+.service-detail__image-frame {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  padding: 8px;
+  border: 1px solid #edeeee;
+  border-radius: 16px;
+  background: #f9fafb;
+}
+
+.service-detail__image-frame app-info-field {
+  border-color: #f1f2f4;
+  background: var(--app-surface);
 }
 
 .service-detail__id {
@@ -233,9 +277,11 @@ app-service-detail {
 }
 
 .service-detail__photo {
+  flex: none;
   min-height: 0;
   max-height: 320px;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 12 / 5;
+  border: 1px dashed #c9d5e8;
   border-radius: 14px;
 }
 
@@ -372,6 +418,7 @@ app-service-detail {
 }
 
 @media (max-width: 900px) {
+  .service-detail .detail-overview,
   .service-detail__fields,
   .service-detail__cards,
   .service-detail__stages,

@@ -94,7 +94,11 @@ export class ServiceDetailPage {
 
   readonly tabs: readonly PageTab[] = [
     ...SERVICE_STEPS.filter((step) => step.id !== 'sectors' && step.id !== 'faq').map(
-      ({ id, labelKey }) => ({ id, labelKey }),
+      ({ id, labelKey }) => ({
+        id,
+        // The first step is the overview on this page; the editor keeps its own step label.
+        labelKey: id === SERVICE_STEPS[0].id ? 'service.detail.tabDetails' : labelKey,
+      }),
     ),
     { id: 'sectors-faq', labelKey: 'service.step.sectorsFaq' },
   ];

@@ -28,12 +28,14 @@
         [routerLink]="['/services', service.id, 'edit']"
       >
         {{ lang.t('product.editAction') }}
+        <i class="pi pi-file-edit" aria-hidden="true"></i>
       </a>
       <app-button
         *appHasPermission="'services.delete'"
         variant="danger"
         [outlined]="true"
         icon="pi pi-trash"
+        iconPos="end"
         styleClass="service-detail__delete"
         [label]="lang.t('about.delete')"
         (clicked)="remove(service)"
@@ -74,29 +76,31 @@
               </header>
               @if (whyImage(); as hero) {
                 @let heroArt = visual(hero.image);
-                @if (heroArt.image) {
-                  <img
-                    class="detail-photo service-detail__photo"
-                    [src]="heroArt.image"
-                    [alt]="text(hero.title)"
-                  />
-                } @else {
-                  <div class="service-detail__photo-empty">
-                    <i class="pi pi-image" aria-hidden="true"></i>
-                    <span>{{ lang.t('service.detail.noImage') }}</span>
-                  </div>
-                }
-                @if (text(hero.title)) {
-                  <app-info-field [label]="lang.t('service.whyImageTitle')">
-                    <span>{{ text(hero.title) }}</span>
-                  </app-info-field>
-                }
+                <div class="service-detail__image-frame">
+                  @if (heroArt.image) {
+                    <img
+                      class="detail-photo service-detail__photo"
+                      [src]="heroArt.image"
+                      [alt]="text(hero.title)"
+                    />
+                  } @else {
+                    <div class="service-detail__photo-empty">
+                      <i class="pi pi-image" aria-hidden="true"></i>
+                      <span>{{ lang.t('service.detail.noImage') }}</span>
+                    </div>
+                  }
+                  @if (text(hero.title)) {
+                    <app-info-field [label]="lang.t('service.detail.imageText')">
+                      <span>{{ text(hero.title) }}</span>
+                    </app-info-field>
+                  }
+                </div>
               }
             </article>
           </div>
           <article class="detail-panel">
             <header class="detail-panel__head">
-              <h2>{{ lang.t('service.whyItems') }}</h2>
+              <h2>{{ lang.t('service.detail.whyItems') }}</h2>
               <span class="icon-badge"><i class="pi pi-star" aria-hidden="true"></i></span>
             </header>
             @if (whyItems().length) {
@@ -109,7 +113,7 @@
                       @if (art.image) {
                         <img [src]="art.image" alt="" />
                       } @else {
-                        <i class="pi" [class]="art.icon || 'pi-star'"></i>
+                        <i class="pi" [class]="art.icon || 'pi-list-check'"></i>
                       }
                     </span>
                   </li>

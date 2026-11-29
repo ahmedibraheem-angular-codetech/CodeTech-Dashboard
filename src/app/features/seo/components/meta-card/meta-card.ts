@@ -35,7 +35,8 @@ export class MetaCard {
   private readonly seo = inject(SeoService);
   private readonly destroyRef = inject(DestroyRef);
   readonly lang = inject(LanguageService);
-  readonly locale = signal<SeoLocale>('ar');
+  /** Starts on the interface language; each card can still switch its content language. */
+  readonly locale = signal<SeoLocale>(this.lang.language());
   readonly form = inject(FormBuilder).nonNullable.group({
     metaTitle: '',
     slug: '',

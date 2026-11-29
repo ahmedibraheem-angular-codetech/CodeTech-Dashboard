@@ -100,7 +100,7 @@ describe('SeoPage', () => {
     const meta = root.querySelectorAll('.seo-panel')[0];
     const body = () => meta.querySelector('.seo-panel__body');
 
-    expect(meta.textContent).toContain('عنوان SEO لصفحة إعدادات SEO');
+    expect(meta.textContent).toContain('عنوان SEO لصفحة SEO Settings');
     expect(body()?.getAttribute('dir')).toBe('rtl');
 
     meta.querySelectorAll<HTMLButtonElement>('.locale-switch__option')[0].click();

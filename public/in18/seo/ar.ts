@@ -1,8 +1,8 @@
 import type { en } from './en';
 
 export const ar: { [K in keyof typeof en]: string } = {
-  'seo.title': 'إعدادات SEO',
-  'seo.subtitle': 'إدارة إعدادات SEO في الموقع.',
+  'seo.title': 'SEO Settings',
+  'seo.subtitle': 'إدارة SEO Settings في الموقع.',
   'seo.save': 'حفظ التعديلات',
   'seo.revert': 'تراجع',
   'seo.thumbHeading': 'رفع الصورة المصغرة',

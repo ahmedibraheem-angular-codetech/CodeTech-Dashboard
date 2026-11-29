@@ -144,18 +144,26 @@ describe('ServiceDetailPage', () => {
   const text = (root: HTMLElement) => root.textContent ?? '';
 
   describe('header and states', () => {
-    it('loads the requested service and shows its name, description, icon, and status', async () => {
+    it('loads the requested service and shows its name, description, and status', async () => {
       const { root } = await open('/services/web-development');
       const service = seed('web-development');
       expect(root.querySelector('h1')?.textContent).toBe(service.name.ar);
       expect(root.querySelector('.page-header p')?.textContent).toContain(service.description.ar);
-      const icon = root.querySelector('.service-detail__icon i');
-      expect(icon?.className).toContain('pi-globe');
-      expect(icon?.closest('img')).toBeNull();
-      expect(root.querySelector('img[src*="pi-globe"]')).toBeNull();
+      expect(root.querySelector('.service-detail__icon')).toBeNull();
       const status = root.querySelector('.detail-status');
-      expect(status?.textContent?.trim()).toBe('منشورة');
+      expect(status?.textContent?.trim()).toBe('تم النشر');
       expect(status?.classList.contains('is-draft')).toBe(false);
+    });
+
+    it('shows the short Arabic Edit and Delete actions with their icons after the label', async () => {
+      const { root } = await open('/services/web-development');
+      const edit = root.querySelector('.service-detail__edit');
+      const remove = root.querySelector('.service-detail__delete');
+      expect(edit?.textContent?.trim()).toBe('تعديل');
+      expect(edit?.lastElementChild?.className).toContain('pi-file-edit');
+      expect(remove?.textContent?.trim()).toBe('حذف');
+      // Inline-end icon: physically on the left in Arabic, as in the design.
+      expect(remove?.querySelector('.p-button-icon-left')?.className).toContain('pi-trash');
     });
 
     it('marks an unpublished service as a draft', async () => {
@@ -165,31 +173,28 @@ describe('ServiceDetailPage', () => {
       expect(status?.classList.contains('is-draft')).toBe(true);
     });
 
-    it('draws only a PrimeIcons class for the icon, never an image URL', async () => {
+    it('never draws the service icon or an image URL in the header', async () => {
       const service: Service = { ...seed('web-development'), icon: 'https://example.com/a.png' };
       const { root } = await open('/services/web-development', {
         services: { get: () => of(service) },
       });
-      const icon = root.querySelector('.service-detail__icon i');
-      expect(icon?.className).toContain('pi-cog');
-      expect(root.querySelector('.service-detail__icon img')).toBeNull();
+      expect(root.querySelector('.page-header img')).toBeNull();
       expect(text(root)).not.toContain('example.com');
     });
 
-    it('links Edit to the editor route and Back to the list', async () => {
+    it('links Edit to the editor route', async () => {
       const { harness, root } = await open('/services/web-development');
       const edit = root.querySelector<HTMLAnchorElement>('.service-detail__edit');
-      const back = root.querySelector<HTMLAnchorElement>('.service-detail__back');
       expect(edit?.getAttribute('href')).toBe('/services/web-development/edit');
-      expect(back?.getAttribute('href')).toBe('/services');
+      expect(root.querySelector('.service-detail__back')).toBeNull();
 
       edit?.click();
       await settle(harness);
       expect(TestBed.inject(Router).url).toBe('/services/web-development/edit');
     });
 
-    it('navigates back to the list with the Back action', async () => {
-      const { harness, root } = await open('/services/web-development');
+    it('navigates back to the list with the Back action when the service is missing', async () => {
+      const { harness, root } = await open('/services/does-not-exist');
       root.querySelector<HTMLAnchorElement>('.service-detail__back')?.click();
       await settle(harness);
       expect(TestBed.inject(Router).url).toBe('/services');
@@ -322,8 +327,9 @@ describe('ServiceDetailPage', () => {
 
       root.querySelector<HTMLButtonElement>('.service-detail__delete')?.click();
       await settle(harness);
+      // The header also has a "حذف" button, so only look at buttons outside the page.
       const confirm = [...document.body.querySelectorAll('button')].find(
-        (button) => button.textContent?.trim() === 'حذف',
+        (button) => !root.contains(button) && button.textContent?.trim() === 'حذف',
       );
       confirm?.click();
       await settle(harness);
@@ -618,9 +624,8 @@ describe('ServiceDetailPage', () => {
 
   describe('localization', () => {
     it('renders Arabic copy in RTL with the arrow pointing the reading direction', async () => {
-      const { root } = await open('/services/web-development');
+      const { root } = await open('/services/does-not-exist');
       expect(document.documentElement.dir).toBe('rtl');
-      expect(text(root)).toContain('تعديل الخدمة');
       expect(text(root)).toContain('العودة إلى الخدمات');
       expect(root.querySelector('.service-detail__back i')?.className).toContain('pi-arrow-right');
     });
@@ -634,9 +639,11 @@ describe('ServiceDetailPage', () => {
       expect(root.querySelector('h1')?.textContent).toBe(service.name.en);
       expect(text(root)).toContain(service.description.en);
       expect(text(root)).toContain('Published');
-      expect(text(root)).toContain('Edit Service');
-      expect(text(root)).toContain('Back To Services');
-      expect(root.querySelector('.service-detail__back i')?.className).toContain('pi-arrow-left');
+      expect(root.querySelector('.service-detail__edit')?.textContent?.trim()).toBe('Edit');
+      expect(root.querySelector('.service-detail__delete')?.textContent?.trim()).toBe('Delete');
+      expect(text(root)).toContain('Service Image');
+      expect(text(root)).toContain('Image Text');
+      expect(text(root)).toContain('Why You Need The Service');
       expect(text(root)).toContain(service.whyItems[0]?.title.en);
 
       const expected: [string, string][] = [
@@ -660,6 +667,7 @@ describe('ServiceDetailPage', () => {
       await settle(harness);
       expect(text(root)).toContain('This Service Could Not Be Found.');
       expect(text(root)).toContain('Back To Services');
+      expect(root.querySelector('.service-detail__back i')?.className).toContain('pi-arrow-left');
     });
   });
 });
