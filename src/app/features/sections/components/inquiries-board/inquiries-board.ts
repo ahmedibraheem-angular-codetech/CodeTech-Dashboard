@@ -9,13 +9,13 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { DatePickerModule } from 'primeng/datepicker';
 import { Tooltip } from 'primeng/tooltip';
-import { forkJoin } from 'rxjs';
+import { EMPTY, catchError, debounceTime, switchMap } from 'rxjs';
 
 import { loadFailureStatus } from '../../../../core/http/api-error';
 import { LanguageService } from '../../../../core/services/language.service';
@@ -32,6 +32,8 @@ import {
   type DataTableFilterOption,
   type DataTableIconValue,
 } from '../../../../shared/components/data-table/data-table.model';
+import { AppPaginator } from '../../../../shared/components/app-paginator/app-paginator';
+import type { AppPaginatorState } from '../../../../shared/components/app-paginator/app-paginator';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { SectionEmpty } from '../../../../shared/components/section-empty/section-empty';
 import { StatisticsCards } from '../../../../shared/components/statistics-cards/statistics-cards';
@@ -71,6 +73,7 @@ const PRODUCT_SEPARATOR = '، ';
     StatisticsCards,
     DataTable,
     DataTableCellTemplate,
+    AppPaginator,
     Tooltip,
   ],
   templateUrl: './inquiries-board.html',
@@ -119,6 +122,25 @@ export class InquiriesBoard {
   private readonly stats = signal<InquiryStats | null>(null);
   readonly exporting = signal(false);
 
+  readonly first = signal(0);
+  readonly pageSize = signal(10);
+  readonly total = signal(0);
+  private readonly reloadTick = signal(0);
+
+  /** Everything the API needs for one page of the list. */
+  private readonly listQuery = computed(() => {
+    this.reloadTick();
+    const day = this.dateFilter();
+    return {
+      page: Math.floor(this.first() / this.pageSize()) + 1,
+      perPage: this.pageSize(),
+      search: this.query(),
+      statuses: this.selectedFilters(),
+      from: day ?? undefined,
+      to: day ?? undefined,
+    };
+  });
+
   readonly loadState = signal<'loading' | 'ready' | 'error' | 'offline'>('loading');
   readonly isEmpty = computed(() => this.loadState() === 'ready' && this.source().length === 0);
   readonly loaded = computed(() => this.loadState() === 'ready');
@@ -128,6 +150,38 @@ export class InquiriesBoard {
       this.inbox();
       untracked(() => this.reload());
     });
+
+    effect(() => {
+      this.query();
+      this.selectedFilters();
+      this.dateFilter();
+      untracked(() => {
+        if (this.first() !== 0) {
+          this.first.set(0);
+        }
+      });
+    });
+
+    toObservable(this.listQuery)
+      .pipe(
+        debounceTime(200),
+        switchMap((query) =>
+          this.api()
+            .page(query)
+            .pipe(
+              catchError((error: unknown) => {
+                this.failLoad(error);
+                return EMPTY;
+              }),
+            ),
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((page) => {
+        this.source.set(page.items);
+        this.total.set(page.total);
+        this.loadState.set('ready');
+      });
   }
 
   readonly cards = computed<StatisticsCard[]>(() => {
@@ -234,20 +288,17 @@ export class InquiriesBoard {
     ];
   });
 
-  readonly rows = computed(() => {
-    const query = this.query().trim();
-    const selected = this.selectedFilters();
-    const day = this.dateFilter();
-    return this.source()
-      .filter((row) => {
-        const statusOk = selected.length === 0 || selected.includes(row.status);
-        const dateOk = !day || row.date.slice(0, 10) === day;
-        const related = row.products.join(' ');
-        const haystack = `${row.reference} ${row.customer} ${row.org} ${row.phone} ${related} ${row.email}`;
-        return statusOk && dateOk && (!query || haystack.includes(query));
-      })
-      .map((row) => this.toRow(row));
-  });
+  readonly rows = computed(() => this.source().map((row) => this.toRow(row)));
+
+  protected page(event: AppPaginatorState): void {
+    const rows = event.rows ?? this.pageSize();
+    if (rows !== this.pageSize()) {
+      this.pageSize.set(rows);
+      this.first.set(0);
+      return;
+    }
+    this.first.set(event.first ?? 0);
+  }
 
   protected setDateFilter(value: string | Date | null): void {
     if (!value) {
@@ -299,33 +350,31 @@ export class InquiriesBoard {
   }
 
   protected reload(): void {
-    const keepData = this.source().length > 0;
-    if (!keepData) {
+    if (this.source().length === 0) {
       this.loadState.set('loading');
     }
-    forkJoin({
-      rows: this.api().list(),
-      stats: this.api().stats(),
-    })
+    this.reloadTick.update((value) => value + 1);
+    this.api()
+      .stats()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: ({ rows, stats }) => {
-          this.source.set(rows);
-          this.stats.set(stats);
-          this.loadState.set('ready');
-        },
+        next: (stats) => this.stats.set(stats),
         error: (error: unknown) => {
-          if (keepData) {
+          if (this.loadState() === 'ready') {
             return;
           }
-          this.source.set([]);
-          this.stats.set(null);
-          this.loadState.set(loadFailureStatus(error, this.network.online()));
-          if (this.loadState() === 'error') {
-            this.messages.add({ severity: 'error', summary: this.lang.t('common.error') });
-          }
+          this.failLoad(error);
         },
       });
+  }
+
+  private failLoad(error: unknown): void {
+    this.source.set([]);
+    this.total.set(0);
+    this.loadState.set(loadFailureStatus(error, this.network.online()));
+    if (this.loadState() === 'error') {
+      this.messages.add({ severity: 'error', summary: this.lang.t('common.error') });
+    }
   }
 
   private api(): ContactInboxApi {

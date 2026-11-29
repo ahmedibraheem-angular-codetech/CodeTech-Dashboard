@@ -14,7 +14,8 @@ import type {
   InquiryStatusWriteDto,
 } from '../models/inquiry.api';
 import type { Inquiry, InquiryStats } from '../models/inquiry.model';
-import type { ContactInboxApi } from './contact-inbox.api';
+import type { ContactInboxApi, ContactInboxPage, ContactInboxQuery } from './contact-inbox.api';
+import { inboxParams } from './inbox-query';
 import { mapInquiryDetail, mapInquiryListItem, mapInquiryStats } from './inquiry.mapper';
 
 const PATH = 'admin/inquiries';
@@ -27,6 +28,20 @@ export class InquiriesService implements ContactInboxApi {
 
   list(): Observable<Inquiry[]> {
     return this.fetchAll();
+  }
+
+  /** One server-side page; filtering and paging happen in the API. */
+  page(query: ContactInboxQuery = {}): Observable<ContactInboxPage> {
+    return this.http
+      .get<PaginatedEnvelope<InquiryListDto>>(apiUrl(this.base, PATH), {
+        params: inboxParams(query),
+      })
+      .pipe(
+        map((envelope) => ({
+          items: (envelope.data ?? []).map(mapInquiryListItem),
+          total: envelope.meta?.total ?? 0,
+        })),
+      );
   }
 
   stats(): Observable<InquiryStats> {

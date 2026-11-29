@@ -6,17 +6,24 @@
   <div class="inquiry-fields">
     <div class="inquiry-field">
       <span class="inquiry-field__label">ID</span>
-      <strong dir="ltr"
-        >{{ inquiry().reference }} <i class="pi pi-id-card" aria-hidden="true"></i
-      ></strong>
+      <strong>
+        <i class="pi pi-id-card" aria-hidden="true"></i>
+        <span class="inquiry-field__value" dir="ltr">{{ inquiry().reference }}</span>
+      </strong>
     </div>
     <div class="inquiry-field">
       <span class="inquiry-field__label">{{ lang.t('inquiry.customer') }}</span>
-      <strong>{{ inquiry().customer }} <i class="pi pi-user" aria-hidden="true"></i></strong>
+      <strong>
+        <i class="pi pi-user" aria-hidden="true"></i>
+        <span class="inquiry-field__value">{{ inquiry().customer }}</span>
+      </strong>
     </div>
     <div class="inquiry-field">
       <span class="inquiry-field__label">{{ lang.t('inquiry.orgName') }}</span>
-      <strong>{{ inquiry().org }} <i class="pi pi-building" aria-hidden="true"></i></strong>
+      <strong>
+        <i class="pi pi-building" aria-hidden="true"></i>
+        <span class="inquiry-field__value">{{ inquiry().org }}</span>
+      </strong>
     </div>
     <div class="inquiry-field">
       <span class="inquiry-field__label">{{ lang.t('inquiry.product') }}</span>
@@ -27,15 +34,17 @@
     <div class="inquiry-pair">
       <div class="inquiry-field">
         <span class="inquiry-field__label">{{ lang.t('inquiry.phone') }}</span>
-        <strong dir="ltr"
-          >{{ inquiry().phone }} <i class="pi pi-phone" aria-hidden="true"></i
-        ></strong>
+        <strong>
+          <i class="pi pi-phone" aria-hidden="true"></i>
+          <span class="inquiry-field__value" dir="ltr">{{ inquiry().phone }}</span>
+        </strong>
       </div>
       <div class="inquiry-field">
         <span class="inquiry-field__label">{{ lang.t('inquiry.email') }}</span>
-        <strong dir="ltr"
-          >{{ inquiry().email }} <i class="pi pi-envelope" aria-hidden="true"></i
-        ></strong>
+        <strong>
+          <i class="pi pi-envelope" aria-hidden="true"></i>
+          <span class="inquiry-field__value" dir="ltr">{{ inquiry().email }}</span>
+        </strong>
       </div>
     </div>
   </div>

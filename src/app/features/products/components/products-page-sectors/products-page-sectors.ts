@@ -42,4 +42,18 @@ export class ProductsPageSectors {
   protected text(value: LocaleText): string {
     return readLocale(value, this.displayLocale());
   }
+
+  /**
+   * Sectors usually carry only an Arabic image, so the English view falls back
+   * to the other language instead of showing an empty tile.
+   */
+  protected imageFor(sector: ProductsPageSector): string {
+    const locale = this.displayLocale();
+    const preferred = sector.image[locale]?.imageUrl?.trim();
+    if (preferred) {
+      return preferred;
+    }
+    const other = locale === 'ar' ? 'en' : 'ar';
+    return sector.image[other]?.imageUrl?.trim() ?? '';
+  }
 }

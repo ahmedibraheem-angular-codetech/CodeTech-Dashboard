@@ -238,11 +238,19 @@
 .inquiry-meta strong {
   display: inline-flex;
   align-items: center;
-  justify-content: space-between;
+  /* Icon first, on the reading-start side in both directions. */
+  justify-content: flex-start;
   gap: 8px;
+  min-width: 0;
   color: var(--app-text);
   font-size: 14px;
   font-weight: 700;
+}
+
+.inquiry-field__value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .inquiry-field i,

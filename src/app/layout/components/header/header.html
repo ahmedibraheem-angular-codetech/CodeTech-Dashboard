@@ -44,11 +44,11 @@
       <span class="topbar__lang-frame" aria-hidden="true">
         <img
           class="topbar__lang-flag"
-          [src]="lang.language() === 'ar' ? 'images/flag-sa.png' : 'images/flag-gb.svg'"
+          [src]="lang.language() === 'ar' ? 'images/flag-gb.svg' : 'images/flag-sa.png'"
           alt=""
         />
       </span>
-      <span>{{ lang.t('header.languageName') }}</span>
+      <span>{{ targetLanguageName() }}</span>
     </button>
     <a
       class="user-chip"
@@ -69,7 +69,7 @@
         type="button"
         class="note"
         [class.is-unread]="!notice.read"
-        (click)="markRead(notice.id)"
+        (click)="openNotice(notice)"
       >
         <strong>{{ lang.t(notice.titleKey) }}</strong>
         <span class="muted">{{ lang.t(notice.timeKey) }}</span>

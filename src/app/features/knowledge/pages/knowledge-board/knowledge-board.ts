@@ -3,17 +3,19 @@ import {
   Component,
   DestroyRef,
   computed,
+  effect,
   inject,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { revealInvalid } from '../../../../shared/utils/bilingual-errors';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { DatePickerModule } from 'primeng/datepicker';
-import { catchError, forkJoin, of } from 'rxjs';
+import { EMPTY, catchError, debounceTime, forkJoin, of, switchMap } from 'rxjs';
 
 import type { AppLanguage } from '../../../../core/i18n/language';
 import { AuthService } from '../../../../core/auth/auth.service';
@@ -33,6 +35,8 @@ import {
   type ArticleStatusChange,
 } from '../../components/articles-panel/articles-panel';
 import { CategoriesPanel } from '../../components/categories-panel/categories-panel';
+import { mapArticleListItem } from '../../services/knowledge.mapper';
+import type { ArticleListQuery, ArticleStatus } from '../../models/knowledge.model';
 import {
   CategoryInUseError,
   type Article,
@@ -84,6 +88,26 @@ export class KnowledgeBoard {
   readonly stats = signal<ArticleStats | null>(null);
 
   readonly dateFilter = signal<string | null>(null);
+  readonly articleQuery = signal('');
+  readonly articleStatuses = signal<readonly string[]>([]);
+  readonly articleFirst = signal(0);
+  readonly articlePageSize = signal(10);
+  readonly articlesTotal = signal(0);
+  private readonly articleReload = signal(0);
+
+  private readonly articleListQuery = computed<ArticleListQuery>(() => {
+    this.articleReload();
+    const day = this.dateFilter();
+    const statuses = this.articleStatuses();
+    return {
+      page: Math.floor(this.articleFirst() / this.articlePageSize()) + 1,
+      perPage: this.articlePageSize(),
+      search: this.articleQuery(),
+      status: statuses.length === 1 ? (statuses[0] as ArticleStatus) : undefined,
+      from: day ?? undefined,
+      to: day ?? undefined,
+    };
+  });
   readonly highlightedArticleId = signal(readHighlightedArticleId());
   private readonly rawCategories = signal<ArticleCategory[]>([]);
   readonly editor = signal<CategoryEditor>(null);
@@ -95,22 +119,8 @@ export class KnowledgeBoard {
     published: this.fb.nonNullable.control(true),
   });
 
-  readonly categories = computed(() => {
-    const articles = this.articles();
-    return this.rawCategories().map((category) => ({
-      ...category,
-      articleCount: articles.filter((item) => item.categoryId === category.id).length,
-    }));
-  });
-
-  readonly filteredArticles = computed(() => {
-    const day = this.dateFilter();
-    const list = this.articles();
-    if (!day) {
-      return list;
-    }
-    return list.filter((item) => item.publishedAt.slice(0, 10) === day);
-  });
+  /** Counts come from the API (`articles_count`), not from the loaded page. */
+  readonly categories = computed(() => this.rawCategories());
 
   readonly filteredCategories = computed(() => {
     const day = this.dateFilter();
@@ -164,7 +174,50 @@ export class KnowledgeBoard {
   }
 
   constructor() {
+    effect(() => {
+      this.articleQuery();
+      this.articleStatuses();
+      this.dateFilter();
+      untracked(() => {
+        if (this.articleFirst() !== 0) {
+          this.articleFirst.set(0);
+        }
+      });
+    });
+
+    toObservable(this.articleListQuery)
+      .pipe(
+        debounceTime(200),
+        switchMap((query) =>
+          this.api.listPage(query).pipe(
+            catchError((error: unknown) => {
+              this.state.set(loadFailureStatus(error, this.network.online()));
+              return EMPTY;
+            }),
+          ),
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((page) => {
+        this.articles.set(page.data.map(mapArticleListItem));
+        this.articlesTotal.set(page.meta?.total ?? page.data.length);
+        this.state.set('ready');
+      });
+
     this.load();
+  }
+
+  protected setArticleQuery(value: string): void {
+    this.articleQuery.set(value);
+  }
+
+  protected setArticleFilters(values: readonly string[]): void {
+    this.articleStatuses.set(values);
+  }
+
+  protected setArticlePage(event: { first?: number; rows?: number }): void {
+    this.articlePageSize.set(event.rows ?? this.articlePageSize());
+    this.articleFirst.set(event.first ?? 0);
   }
 
   protected setTab(value: string | number | undefined): void {
@@ -362,18 +415,16 @@ export class KnowledgeBoard {
 
   private load(): void {
     this.state.set('loading');
+    this.articleReload.update((value) => value + 1);
     forkJoin({
-      articles: this.api.list(),
       categories: this.api.listCategories(),
       stats: this.api.stats().pipe(catchError(() => of(null))),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: ({ articles, categories, stats }) => {
-          this.articles.set(articles);
+        next: ({ categories, stats }) => {
           this.rawCategories.set(categories);
           this.stats.set(stats);
-          this.state.set('ready');
         },
         error: (error: unknown) => this.state.set(loadFailureStatus(error, this.network.online())),
       });

@@ -14,7 +14,8 @@ import type {
   ProjectRequestStatusWriteDto,
 } from '../models/project-request.api';
 import type { Inquiry, InquiryStats } from '../models/inquiry.model';
-import type { ContactInboxApi } from './contact-inbox.api';
+import type { ContactInboxApi, ContactInboxPage, ContactInboxQuery } from './contact-inbox.api';
+import { inboxParams } from './inbox-query';
 import {
   mapProjectRequestDetail,
   mapProjectRequestListItem,
@@ -31,6 +32,20 @@ export class ProjectRequestsService implements ContactInboxApi {
 
   list(): Observable<Inquiry[]> {
     return this.fetchAll();
+  }
+
+  /** One server-side page; filtering and paging happen in the API. */
+  page(query: ContactInboxQuery = {}): Observable<ContactInboxPage> {
+    return this.http
+      .get<PaginatedEnvelope<ProjectRequestListDto>>(apiUrl(this.base, PATH), {
+        params: inboxParams(query),
+      })
+      .pipe(
+        map((envelope) => ({
+          items: (envelope.data ?? []).map(mapProjectRequestListItem),
+          total: envelope.meta?.total ?? 0,
+        })),
+      );
   }
 
   stats(): Observable<InquiryStats> {

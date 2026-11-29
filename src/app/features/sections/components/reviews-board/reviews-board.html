@@ -79,7 +79,7 @@
         [message]="lang.t('common.error')"
         (retry)="reload()"
       />
-    } @else if (visible().length === 0) {
+    } @else if (total() === 0) {
       <app-state-view mode="empty" [message]="lang.t('review.empty')" />
     } @else {
       <div class="reviews-board__grid">
@@ -113,6 +113,12 @@
           />
         }
       </div>
+      <app-paginator
+        [first]="first()"
+        [rows]="pageSize()"
+        [totalRecords]="total()"
+        (pageChange)="page($event)"
+      />
     }
   </section>
 

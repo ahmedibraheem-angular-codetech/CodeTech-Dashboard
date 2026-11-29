@@ -140,6 +140,8 @@ export class ArticlesPanel {
   readonly showEdit = input(true);
   readonly showDelete = input(true);
   readonly highlightedId = input('');
+  /** Total rows on the server, for the paginator. */
+  readonly totalRecords = input(0);
 
   readonly view = output<Article>();
   readonly edit = output<Article>();
@@ -147,6 +149,9 @@ export class ArticlesPanel {
   readonly toggleFeatured = output<Article>();
   readonly statusChange = output<ArticleStatusChange>();
   readonly exported = output<void>();
+  readonly queryChange = output<string>();
+  readonly filtersChange = output<readonly string[]>();
+  readonly pageChange = output<{ first: number; rows: number }>();
 
   readonly query = signal('');
   readonly selectedFilters = signal<readonly string[]>([]);
@@ -157,7 +162,7 @@ export class ArticlesPanel {
   constructor() {
     effect(() => {
       const id = this.highlightedId();
-      const list = this.filtered();
+      const list = this.articles();
       if (!id) {
         return;
       }
@@ -242,41 +247,12 @@ export class ArticlesPanel {
     ];
   });
 
-  private readonly filtered = computed(() => {
-    const locale = this.lang.language();
-    const query = this.query().trim().toLowerCase();
-    const selected = this.selectedFilters();
-    const categories = this.categories();
-    return this.articles()
-      .filter((item) => selected.length === 0 || selected.includes(item.status))
-      .filter((item) => {
-        if (!query) {
-          return true;
-        }
-        const category = categories.find((entry) => entry.id === item.categoryId);
-        const haystack = [
-          item.id,
-          item.code,
-          articleDisplayId(item),
-          item.titleAr,
-          item.titleEn,
-          item.excerptAr,
-          item.excerptEn,
-          categoryName(category, locale),
-        ]
-          .join(' ')
-          .toLowerCase();
-        return haystack.includes(query);
-      });
-  });
-
-  readonly total = computed(() => this.filtered().length);
+  readonly total = computed(() => this.totalRecords());
 
   readonly rows = computed<ArticleRow[]>(() => {
     const locale = this.lang.language();
     const categories = this.categories();
-    return this.filtered()
-      .slice(this.first(), this.first() + this.pageSize())
+    return this.articles()
       .map((item) => ({
         id: item.id,
         displayId: articleDisplayId(item),
@@ -313,16 +289,19 @@ export class ArticlesPanel {
   protected setQuery(value: string): void {
     this.query.set(value);
     this.first.set(0);
+    this.queryChange.emit(value);
   }
 
   protected setFilters(values: readonly string[]): void {
     this.selectedFilters.set(values);
     this.first.set(0);
+    this.filtersChange.emit(values);
   }
 
   protected page(event: { first?: number; rows?: number }): void {
     this.first.set(event.first ?? 0);
     this.pageSize.set(event.rows ?? this.pageSize());
+    this.pageChange.emit({ first: this.first(), rows: this.pageSize() });
   }
 
   protected openRow(row: ArticleRow): void {

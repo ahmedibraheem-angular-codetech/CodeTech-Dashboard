@@ -57,6 +57,13 @@
         (export)="exported()"
         (rowClick)="open($event)"
       >
+        <app-paginator
+          dtFooter
+          [first]="first()"
+          [rows]="pageSize()"
+          [totalRecords]="total()"
+          (pageChange)="page($event)"
+        />
         <ng-template appDataCell="product" let-row>
           <span class="inquiry-products">
             <span class="inquiry-products__label">{{ row.product }}</span>

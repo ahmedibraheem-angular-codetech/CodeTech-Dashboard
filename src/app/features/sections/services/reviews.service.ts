@@ -10,8 +10,24 @@ import {
 } from '../../../core/media/localized-media';
 import { MediaService } from '../../../core/media/media.service';
 import type { TestimonialDto, TestimonialPublishWriteDto } from '../models/review.api';
-import type { Review, ReviewContentDraft, ReviewMediaDraft } from '../models/review.model';
+import type {
+  Review,
+  ReviewContentDraft,
+  ReviewMediaDraft,
+  ReviewStatusFilter,
+} from '../models/review.model';
 import { mapTestimonial, toTestimonialWrite } from './review.mapper';
+
+export interface ReviewListQuery {
+  page?: number;
+  perPage?: number;
+  status?: ReviewStatusFilter;
+}
+
+export interface ReviewPage {
+  items: Review[];
+  total: number;
+}
 
 const PATH = 'admin/testimonials';
 const PAGE_SIZE = 100;
@@ -24,6 +40,24 @@ export class ReviewsService {
 
   list(): Observable<Review[]> {
     return this.fetchAll();
+  }
+
+  /** One server-side page; the status filter is applied by the API. */
+  page(query: ReviewListQuery = {}): Observable<ReviewPage> {
+    let params = new HttpParams()
+      .set('page', String(query.page ?? 1))
+      .set('per_page', String(query.perPage ?? PAGE_SIZE));
+    if (query.status && query.status !== 'all') {
+      params = params.set('filter[status]', query.status);
+    }
+    return this.http
+      .get<PaginatedEnvelope<TestimonialDto>>(apiUrl(this.base, PATH), { params })
+      .pipe(
+        map((envelope) => ({
+          items: (envelope.data ?? []).map(mapTestimonial),
+          total: envelope.meta?.total ?? 0,
+        })),
+      );
   }
 
   create(draft: ReviewContentDraft, media: ReviewMediaDraft): Observable<Review> {

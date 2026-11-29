@@ -1,4 +1,8 @@
 export const en = {
+  'notFound.title': 'Page Not Found',
+  'notFound.hint': 'The link you opened is wrong or the page was moved.',
+  'notFound.back': 'Back To Home',
+  'breadcrumb.details': 'Details',
   'nav.home': 'Home',
   'nav.about': 'About CodeTech',
   'nav.contact': 'Contact Requests',
@@ -29,6 +33,8 @@ export const en = {
   'header.toggleSidebar': 'Toggle Sidebar',
   'header.language': 'Change Language',
   'header.languageName': 'English',
+  'header.languageNameEn': 'English',
+  'header.languageNameAr': 'Arabic',
   'header.search': 'Search',
   'header.zoomIn': 'Zoom in',
   'header.zoomOut': 'Zoom out',

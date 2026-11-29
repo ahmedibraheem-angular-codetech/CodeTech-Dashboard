@@ -69,13 +69,15 @@ interface BoardHarness {
 async function settle(fixture: ComponentFixture<ReviewsBoard>): Promise<void> {
   fixture.detectChanges();
   await fixture.whenStable();
-  await new Promise((resolve) => setTimeout(resolve, 0));
+  // The board debounces its list query, so let the timer elapse before asserting.
+  await new Promise((resolve) => setTimeout(resolve, 200));
   fixture.detectChanges();
 }
 
 describe('ReviewsBoard', () => {
   async function render(api: Partial<ReviewsService> = {}) {
     const list = vi.fn(() => of([sample]));
+    const page = vi.fn(() => of({ items: [sample], total: 1 }));
     const create = vi.fn((draft: ReviewContentDraft, media: ReviewMediaDraft) =>
       of({
         ...sample,
@@ -104,6 +106,7 @@ describe('ReviewsBoard', () => {
           provide: ReviewsService,
           useValue: {
             list,
+            page,
             create,
             update,
             setPublished,
@@ -131,6 +134,7 @@ describe('ReviewsBoard', () => {
       board: fixture.componentInstance as unknown as BoardHarness,
       root: fixture.nativeElement as HTMLElement,
       list,
+      page,
       create,
       update,
       setPublished,
@@ -157,20 +161,21 @@ describe('ReviewsBoard', () => {
   });
 
   it('shows error state and reloads the list on retry', async () => {
-    const list$ = new Subject<Review[]>();
-    const list = vi.fn(() => list$.asObservable());
-    const { fixture, board, root } = await render({ list } as Partial<ReviewsService>);
+    const page$ = new Subject<{ items: Review[]; total: number }>();
+    const page = vi.fn(() => page$.asObservable());
+    const { fixture, board, root } = await render({ page } as Partial<ReviewsService>);
 
-    list$.error(new Error('boom'));
+    page$.error(new Error('boom'));
     await settle(fixture);
     expect(board.loadFailed()).toBe(true);
     expect(root.querySelector('app-state-view')).toBeTruthy();
 
-    const retry$ = new Subject<Review[]>();
-    list.mockImplementationOnce(() => retry$.asObservable());
+    const retry$ = new Subject<{ items: Review[]; total: number }>();
+    page.mockImplementationOnce(() => retry$.asObservable());
     board.reload();
     expect(board.loading()).toBe(true);
-    retry$.next([sample]);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    retry$.next({ items: [sample], total: 1 });
     retry$.complete();
     await settle(fixture);
     expect(board.loadFailed()).toBe(false);

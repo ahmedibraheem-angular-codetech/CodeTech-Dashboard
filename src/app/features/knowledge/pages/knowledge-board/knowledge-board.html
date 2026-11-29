@@ -41,7 +41,8 @@
   } @else {
     <div [hidden]="tab() !== 'articles'">
       <app-knowledge-articles-panel
-        [articles]="filteredArticles()"
+        [articles]="articles()"
+        [totalRecords]="articlesTotal()"
         [categories]="categories()"
         [stats]="stats()"
         [showEdit]="canUpdate()"
@@ -53,6 +54,9 @@
         (toggleFeatured)="toggleFeatured($event)"
         (statusChange)="changeStatus($event)"
         (exported)="exported()"
+        (queryChange)="setArticleQuery($event)"
+        (filtersChange)="setArticleFilters($event)"
+        (pageChange)="setArticlePage($event)"
       />
     </div>
     <div [hidden]="tab() !== 'categories'">

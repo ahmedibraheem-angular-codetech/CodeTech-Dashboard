@@ -5,13 +5,16 @@ import {
   Component,
   DestroyRef,
   computed,
+  effect,
   inject,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormsModule, Validators } from '@angular/forms';
 import { MessageService } from 'primeng/api';
+import { EMPTY, catchError, debounceTime, switchMap } from 'rxjs';
 import { Checkbox } from 'primeng/checkbox';
 import { Popover } from 'primeng/popover';
 
@@ -21,6 +24,8 @@ import { loadFailureStatus } from '../../../../core/http/api-error';
 import { NetworkStatusService } from '../../../../core/services/network-status.service';
 import { LanguageService } from '../../../../core/services/language.service';
 import { AppButton } from '../../../../shared/components/app-button/app-button';
+import { AppPaginator } from '../../../../shared/components/app-paginator/app-paginator';
+import type { AppPaginatorState } from '../../../../shared/components/app-paginator/app-paginator';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { Modal } from '../../../../shared/components/modal/modal';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
@@ -58,6 +63,7 @@ type LoadState = 'loading' | 'ready' | 'error' | 'offline';
     ReviewCard,
     StateView,
     ConfirmDialog,
+    AppPaginator,
     Modal,
     Popover,
     Checkbox,
@@ -81,6 +87,19 @@ export class ReviewsBoard {
 
   private readonly source = signal<Review[]>([]);
   readonly statusFilter = signal<ReviewStatusFilter>('all');
+  readonly first = signal(0);
+  readonly pageSize = signal(10);
+  readonly total = signal(0);
+  private readonly reloadTick = signal(0);
+
+  private readonly listQuery = computed(() => {
+    this.reloadTick();
+    return {
+      page: Math.floor(this.first() / this.pageSize()) + 1,
+      perPage: this.pageSize(),
+      status: this.statusFilter(),
+    };
+  });
   readonly filterOpen = signal(false);
   readonly loadState = signal<LoadState>('loading');
   readonly saving = signal(false);
@@ -106,6 +125,36 @@ export class ReviewsBoard {
   });
 
   constructor() {
+    effect(() => {
+      this.statusFilter();
+      untracked(() => {
+        if (this.first() !== 0) {
+          this.first.set(0);
+        }
+      });
+    });
+
+    toObservable(this.listQuery)
+      .pipe(
+        debounceTime(150),
+        switchMap((query) =>
+          this.api
+            .page(query)
+            .pipe(
+              catchError((error: unknown) => {
+                this.failLoad(error);
+                return EMPTY;
+              }),
+            ),
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((page) => {
+        this.source.set(page.items);
+        this.total.set(page.total);
+        this.loadState.set('ready');
+      });
+
     this.reload();
   }
 
@@ -125,19 +174,22 @@ export class ReviewsBoard {
     return this.filterOptions().find((option) => option.value === current)?.label ?? '';
   });
 
-  readonly visible = computed(() => {
-    const filter = this.statusFilter();
-    const rows = this.source();
-    if (filter === 'all') {
-      return rows;
-    }
-    const wantPublished = filter === 'published';
-    return rows.filter((row) => row.published === wantPublished);
-  });
+  /** The current page as the API returned it, already status-filtered. */
+  readonly visible = computed(() => this.source());
 
   readonly countLabel = computed(() =>
-    this.lang.t('review.count').replace('{count}', String(this.visible().length)),
+    this.lang.t('review.count').replace('{count}', String(this.total())),
   );
+
+  protected page(event: AppPaginatorState): void {
+    const rows = event.rows ?? this.pageSize();
+    if (rows !== this.pageSize()) {
+      this.pageSize.set(rows);
+      this.first.set(0);
+      return;
+    }
+    this.first.set(event.first ?? 0);
+  }
 
   readonly editorLocale = signal<AppLanguage>(this.lang.language());
 
@@ -221,24 +273,17 @@ export class ReviewsBoard {
 
   protected reload(): void {
     this.loadState.set('loading');
-    this.api
-      .list()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (rows) => {
-          this.source.set(rows);
-          this.loadState.set('ready');
-        },
-        error: (error: unknown) => {
-          if (this.source().length > 0) {
-            return;
-          }
-          this.loadState.set(loadFailureStatus(error, this.network.online()));
-          if (this.loadState() === 'error') {
-            this.messages.add({ severity: 'error', summary: this.lang.t('common.error') });
-          }
-        },
-      });
+    this.reloadTick.update((value) => value + 1);
+  }
+
+  private failLoad(error: unknown): void {
+    if (this.source().length > 0) {
+      return;
+    }
+    this.loadState.set(loadFailureStatus(error, this.network.online()));
+    if (this.loadState() === 'error') {
+      this.messages.add({ severity: 'error', summary: this.lang.t('common.error') });
+    }
   }
 
   protected exportRows(): void {
@@ -352,7 +397,7 @@ export class ReviewsBoard {
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
           next: (saved) => {
-            this.source.update((rows) => rows.map((row) => (row.id === saved.id ? saved : row)));
+            this.reload();
             this.saving.set(false);
             this.closeEditor();
             this.messages.add({ severity: 'success', summary: this.lang.t('review.saved') });
@@ -370,7 +415,7 @@ export class ReviewsBoard {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (saved) => {
-          this.source.update((rows) => [saved, ...rows.filter((row) => row.id !== saved.id)]);
+          this.reload();
           this.saving.set(false);
           this.closeEditor();
           this.messages.add({ severity: 'success', summary: this.lang.t('review.created') });
@@ -391,8 +436,8 @@ export class ReviewsBoard {
       .setPublished(review.id, published)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (saved) => {
-          this.source.update((rows) => rows.map((row) => (row.id === saved.id ? saved : row)));
+        next: () => {
+          this.reload();
           this.messages.add({ severity: 'success', summary: this.lang.t('review.updated') });
         },
         error: () => {
@@ -420,7 +465,7 @@ export class ReviewsBoard {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
-          this.source.update((rows) => rows.filter((row) => row.id !== review.id));
+          this.reload();
           this.messages.add({ severity: 'success', summary: this.lang.t('review.deleted') });
         },
         error: () => this.messages.add({ severity: 'error', summary: this.lang.t('common.error') }),
