@@ -34,9 +34,6 @@ export class ThumbnailCard {
   /** Starts on the interface language; each card can still switch its content language. */
   readonly locale = signal<SeoLocale>(this.lang.language());
 
-  protected ct(key: string): string {
-    return this.lang.lookup(key, this.locale()) ?? this.lang.t(key);
-  }
   readonly errorKey = signal('');
   readonly form = inject(FormBuilder).nonNullable.group({
     thumbTitle: '',

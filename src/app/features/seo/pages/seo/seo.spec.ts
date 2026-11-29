@@ -100,7 +100,7 @@ describe('SeoPage', () => {
     const meta = root.querySelectorAll('.seo-panel')[0];
     const body = () => meta.querySelector('.seo-panel__body');
 
-    expect(meta.textContent).toContain('عنوان SEO لصفحة SEO Settings');
+    expect(meta.textContent).toContain('عنوان SEO لصفحة إعدادات SEO');
     expect(body()?.getAttribute('dir')).toBe('rtl');
 
     meta.querySelectorAll<HTMLButtonElement>('.locale-switch__option')[0].click();
@@ -108,7 +108,14 @@ describe('SeoPage', () => {
 
     expect(meta.textContent).toContain('Meta Title');
     expect(body()?.getAttribute('dir')).toBe('ltr');
-    expect(root.querySelectorAll('.seo-panel')[1].textContent).toContain('رفع الصورة');
+
+    const thumbnail = root.querySelectorAll('.seo-panel')[1];
+    thumbnail.querySelectorAll<HTMLButtonElement>('.locale-switch__option')[0].click();
+    fixture.detectChanges();
+
+    expect(thumbnail.querySelector('h2')?.textContent).toContain('رفع الصورة المصغرة');
+    expect(thumbnail.querySelector('h3')?.textContent).toContain('رفع الصورة المصغرة');
+    expect(thumbnail.textContent).toContain('Thumbnail Title');
     http.verify();
   });
 

@@ -19,7 +19,7 @@ export const ar: { [K in keyof typeof en]: string } = {
   'nav.settings': 'الاعدادات',
   'nav.support': 'المساعدة والدعم',
   'nav.helpCenter': 'مركز المساعدة',
-  'nav.seo': 'SEO Settings',
+  'nav.seo': 'إعدادات SEO',
   'nav.inquiries': 'الاستفسارات',
   'nav.startProjects': 'بدء المشاريع',
   'nav.productsPage': 'إدارة صفحة المنتجات',

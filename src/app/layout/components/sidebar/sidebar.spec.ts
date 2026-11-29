@@ -78,7 +78,7 @@ describe('Sidebar Services matching', () => {
   }
 
   it('does not activate Services on other routes', async () => {
-    expect(await renderAt('/seo')).toEqual(['SEO Settings']);
+    expect(await renderAt('/seo')).toEqual(['إعدادات SEO']);
   });
 
   it('keeps the existing Products and Projects matching unchanged', async () => {

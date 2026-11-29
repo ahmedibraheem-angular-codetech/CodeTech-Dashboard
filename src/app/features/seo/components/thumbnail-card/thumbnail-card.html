@@ -1,12 +1,12 @@
 <app-seo-panel
-  [title]="ct('seo.thumbHeading')"
+  [title]="lang.t('seo.thumbHeading')"
   icon="pi pi-image"
   [locale]="locale()"
   (picked)="locale.set($event)"
 >
   <form class="seo-fields" [formGroup]="form">
     <h3 class="seo-fields__title">
-      <i class="pi pi-image" aria-hidden="true"></i> {{ text('seo.uploadHeading') }}
+      <i class="pi pi-image" aria-hidden="true"></i> {{ lang.t('seo.uploadHeading') }}
     </h3>
     <div class="field">
       <span class="field__label">{{ text('seo.uploadLabel') }}</span>
