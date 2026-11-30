@@ -8,9 +8,11 @@ import { MessageService } from 'primeng/api';
 import { firstValueFrom, map, NEVER, of, throwError, timer } from 'rxjs';
 
 import { flushUi } from '../../../../../testing/flush-ui';
+import { ApiError } from '../../../../core/http/api-error';
 import { PROJECT_STEPS } from '../../constants/project-steps';
 import { blankProject, localeText, type Project } from '../../models/project.model';
-import { ProjectsMemoryService } from '../../testing/projects.memory';
+import { mapProjectDetail, toProjectWrite } from '../../services/project.mapper';
+import { ProjectsMemoryService, projectDetailDto } from '../../testing/projects.memory';
 import { ProjectsService } from '../../services/projects.service';
 import { ProjectEditor } from './project-editor';
 
@@ -938,6 +940,129 @@ describe('ProjectEditor', () => {
 
       expect(toolsSection.querySelector('.tool-file')).toBeNull();
       expect(editor.draft().tools[0]?.image.ar.imageUrl).toBe('');
+    });
+  });
+
+  describe('overview cards', () => {
+    const loaded = () => mapProjectDetail(projectDetailDto(7));
+
+    it('shows the subject input in create mode only', async () => {
+      const subject = (root: HTMLElement) =>
+        root.querySelector('app-project-info-step .field--subject');
+
+      const created = await render('create');
+      expect(subject(created.nativeElement)).not.toBeNull();
+      TestBed.resetTestingModule();
+
+      const edited = await render('edit', '7', {
+        get: () => of(loaded()),
+        save: (project: Project) => of(project),
+      });
+      expect(subject(edited.nativeElement)).toBeNull();
+    });
+
+    it('saves the subject loaded from the API untouched when editing', async () => {
+      const save = vi.fn((project: Project) => of(project));
+      const fixture = await render('edit', '7', { get: () => of(loaded()), save });
+      const editor = fixture.componentInstance;
+
+      editor.finish();
+      await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+      expect(toProjectWrite(save.mock.calls[0]![0]).overview_cards?.[0]).toEqual(
+        expect.objectContaining({
+          id: 21,
+          subject: { ar: 'موضوع', en: 'Subject' },
+          title: { ar: 'لماذا هذا المشروع', en: 'Why this project' },
+        }),
+      );
+    });
+
+    it('shows overview_cards description errors on the description field and clears them on input', async () => {
+      const save = vi.fn(() =>
+        throwError(
+          () =>
+            new ApiError(422, 'invalid', {
+              'overview_cards.0.description.en': ['Description is required'],
+            }),
+        ),
+      );
+      const fixture = await render('edit', '7', { get: () => of(loaded()), save });
+      const editor = fixture.componentInstance;
+      const root: HTMLElement = fixture.nativeElement;
+
+      editor.finish();
+      await vi.waitFor(() => expect(editor.locale()).toBe('en'));
+      fixture.detectChanges();
+      expect(editor.aboutBodyError(0)).toBe('Description is required');
+      expect(editor.aboutTitleError(0)).toBe('');
+      const card = root.querySelector('.editor-section--tabs app-feature-card');
+      expect(card?.textContent).toContain('Description is required');
+
+      editor.setPoint('aboutCards', 0, 'body', inputEvent('Updated overview'));
+      fixture.detectChanges();
+      expect(editor.aboutBodyError(0)).toBe('');
+      expect(card?.textContent).not.toContain('Description is required');
+    });
+
+    it('clears only the English description error of the edited card and keeps the Arabic and other-card errors', async () => {
+      const base = loaded();
+      const twoCards: Project = {
+        ...base,
+        aboutCards: [base.aboutCards[0]!, { ...base.aboutCards[0]!, id: '22' }],
+      };
+      const save = vi.fn(() =>
+        throwError(
+          () =>
+            new ApiError(422, 'invalid', {
+              'overview_cards.0.description.ar': ['Arabic description is invalid'],
+              'overview_cards.0.description.en': ['English description is invalid'],
+              'overview_cards.1.description.en': ['Second card is invalid'],
+            }),
+        ),
+      );
+      const fixture = await render('edit', '7', { get: () => of(twoCards), save });
+      const editor = fixture.componentInstance;
+
+      editor.finish();
+      await vi.waitFor(() => expect(Object.keys(editor.serverErrors())).toHaveLength(3));
+      editor.useLocale('en');
+      expect(editor.aboutBodyError(0)).toBe('English description is invalid');
+      expect(editor.aboutBodyError(1)).toBe('Second card is invalid');
+
+      editor.setPoint('aboutCards', 0, 'body', inputEvent('Fixed English overview'));
+
+      expect(Object.keys(editor.serverErrors()).sort()).toEqual([
+        'overview_cards.0.description.ar',
+        'overview_cards.1.description.en',
+      ]);
+      expect(editor.aboutBodyError(0)).toBe('');
+      expect(editor.aboutBodyError(1)).toBe('Second card is invalid');
+
+      editor.useLocale('ar');
+      expect(editor.aboutBodyError(0)).toBe('Arabic description is invalid');
+      expect(editor.serverErrors()['overview_cards.0.description.ar']).toEqual([
+        'Arabic description is invalid',
+      ]);
+    });
+
+    it('keeps short_description errors on the other point lists', async () => {
+      const save = vi.fn(() =>
+        throwError(
+          () =>
+            new ApiError(422, 'invalid', {
+              'challenges.0.short_description.ar': ['Challenge text is required'],
+              'results.0.value.ar': ['Result value is required'],
+            }),
+        ),
+      );
+      const fixture = await render('edit', '7', { get: () => of(loaded()), save });
+      const editor = fixture.componentInstance;
+
+      editor.finish();
+      await vi.waitFor(() => expect(save).toHaveBeenCalled());
+      expect(editor.challengeBodyError(0)).toBe('Challenge text is required');
+      expect(editor.resultBodyError(0)).toBe('Result value is required');
+      expect(editor.aboutBodyError(0)).toBe('');
     });
   });
 });

@@ -383,10 +383,13 @@ export function toProjectWrite(project: Project): ProjectWriteDto {
     .filter((item) => localeFilled(item.title) || localeFilled(item.body) || hasMedia(item.image))
     .map((item): ProjectOverviewCardWriteDto => {
       const title = { ar: item.title.ar.trim(), en: item.title.en.trim() };
+      // The subject the user typed wins (even when cleared, then the title stands in, as the API
+      // requires an Arabic subject); an untouched card keeps the subject loaded from the API.
+      const subject = item.subjectInput ?? item.subject;
       const row: ProjectOverviewCardWriteDto = withOptionalId(item.id, {
         subject: {
-          ar: item.subjectInput?.ar.trim() || item.subject?.ar.trim() || title.ar,
-          en: item.subjectInput?.en.trim() || item.subject?.en.trim() || title.en,
+          ar: subject?.ar.trim() || title.ar,
+          en: subject?.en.trim() || title.en,
         },
         title,
         description: { ar: item.body.ar.trim(), en: item.body.en.trim() },

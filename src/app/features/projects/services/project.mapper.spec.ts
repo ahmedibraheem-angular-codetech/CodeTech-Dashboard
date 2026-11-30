@@ -282,6 +282,26 @@ describe('project.mapper per-language media', () => {
     );
   });
 
+  it('sends an edited subject of a loaded card and falls back to the title only when it is cleared', () => {
+    const project = mapProjectDetail(projectDetailDto(7));
+    const card = project.aboutCards[0]!;
+    const write = (subjectInput: ReturnType<typeof localeText>) =>
+      toProjectWrite({ ...project, aboutCards: [{ ...card, subjectInput }] }).overview_cards?.[0]
+        ?.subject;
+    expect(write(localeText('موضوع معدل', 'Subject'))).toEqual({
+      ar: 'موضوع معدل',
+      en: 'Subject',
+    });
+    expect(write(localeText('موضوع', ''))).toEqual({
+      ar: 'موضوع',
+      en: 'Why this project',
+    });
+    expect(write(localeText('', ''))).toEqual({
+      ar: 'لماذا هذا المشروع',
+      en: 'Why this project',
+    });
+  });
+
   it('writes the single slug from the synced draft value and clears it with null', () => {
     const project = mapProjectDetail(projectDetailDto(7, { slug: 'old-slug' }));
     expect(project.seo.slug).toEqual(localeText('old-slug', 'old-slug'));

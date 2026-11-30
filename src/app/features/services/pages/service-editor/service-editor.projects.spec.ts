@@ -104,7 +104,7 @@ describe('ServiceEditor', () => {
       };
       const { fixture, editor, root } = await render('edit', 'web-development', {
         services: { get: () => of(stale), save },
-        projects: { list },
+        projects: { listAll: list },
       });
       expect(editor.projectsStatus()).toBe('error');
       editor.select(4);
@@ -117,9 +117,29 @@ describe('ServiceEditor', () => {
       expect(save.mock.calls[0]?.[0].projectIds).toEqual(['wasly', 'deleted-project']);
     });
 
+    it('loads every project through listAll, including those past the first page', async () => {
+      const many = Array.from({ length: 25 }, (_, index) => projectNamed(`prj-${index + 1}`));
+      const listAll = vi.fn(() => of(many));
+      const save = vi.fn((service: Service) => of(service));
+      const stale: Service = { ...seed('web-development'), projectIds: ['prj-3', 'prj-25'] };
+      const { fixture, editor, root } = await render('edit', 'web-development', {
+        services: { get: () => of(stale), save },
+        projects: { listAll },
+      });
+      expect(listAll).toHaveBeenCalledTimes(1);
+      expect(editor.projects()).toHaveLength(25);
+      editor.select(4);
+      await settle(fixture);
+      expect(root.querySelectorAll('app-service-project-card')).toHaveLength(25);
+
+      editor.updatePublished(true);
+      await vi.waitFor(() => expect(save).toHaveBeenCalled());
+      expect(save.mock.calls[0]?.[0].projectIds).toEqual(['prj-3', 'prj-25']);
+    });
+
     it('shows an empty state when there are no projects to choose from', async () => {
       const { fixture, editor, root } = await render('create', '', {
-        projects: { list: () => of([]) },
+        projects: { listAll: () => of([]) },
       });
       editor.setField('name', inputEvent('خدمة'));
       editor.useLocale('en');
@@ -150,7 +170,7 @@ describe('ServiceEditor', () => {
       const save = vi.fn((service: Service) => of(service));
       const { fixture, editor } = await render('edit', 'web-development', {
         services: { get: () => of(stale()), save },
-        projects: { list },
+        projects: { listAll: list },
       });
       editor.loadProjects();
       await settle(fixture);

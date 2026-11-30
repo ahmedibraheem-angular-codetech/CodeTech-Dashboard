@@ -85,4 +85,15 @@ describe('project-draft helpers', () => {
     expect(next.aboutCards[0]?.subjectInput).toEqual(localeText('موضوع', ''));
     expect(next.aboutCards[0]?.title).toEqual(project.aboutCards[0]?.title);
   });
+
+  it('starts an edited card subject from the loaded one so the other language is kept', () => {
+    const project = blankProject();
+    const loaded = {
+      ...project,
+      aboutCards: [{ ...project.aboutCards[0]!, subject: localeText('موضوع', 'Subject') }],
+    };
+    const next = draftSetAboutSubject(loaded, 0, 'ar', 'موضوع جديد');
+    expect(next.aboutCards[0]?.subjectInput).toEqual(localeText('موضوع جديد', 'Subject'));
+    expect(next.aboutCards[0]?.subject).toEqual(localeText('موضوع', 'Subject'));
+  });
 });

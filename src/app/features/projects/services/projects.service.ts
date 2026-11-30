@@ -1,11 +1,22 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { type Observable, catchError, forkJoin, from, map, of, switchMap, throwError } from 'rxjs';
+import {
+  type Observable,
+  catchError,
+  forkJoin,
+  from,
+  map,
+  of,
+  switchMap,
+  tap,
+  throwError,
+} from 'rxjs';
 
 import { API_BASE_URL, apiUrl } from '../../../core/config/api';
 import { statusOf } from '../../../core/http/api-error';
 import type { ApiEnvelope, PaginatedEnvelope } from '../../../core/http/api.model';
 import { MediaService } from '../../../core/media/media.service';
+import { blobUrls } from '../../../shared/components/product-upload/object-urls';
 import type {
   ProjectDetailDto,
   ProjectListDto,
@@ -31,11 +42,16 @@ import {
 const PATH = 'admin/projects';
 const PAGE_PATH = 'admin/pages/projects';
 
+/** The API throws away an upload ticket no form claims within 24 hours; stay well inside that. */
+const UPLOAD_TICKET_MAX_AGE_MS = 23 * 60 * 60 * 1000;
+
 @Injectable({ providedIn: 'root' })
 export class ProjectsService {
   private readonly http = inject(HttpClient);
   private readonly media = inject(MediaService);
   private readonly base = inject(API_BASE_URL);
+  /** Upload tickets of blob previews that were uploaded but not yet claimed by a saved project. */
+  private readonly uploadTickets = new Map<string, { image: ProjectImage; at: number }>();
 
   readonly catalogVisible = signal(false);
 
@@ -66,6 +82,7 @@ export class ProjectsService {
   }
 
   save(project: Project): Observable<Project> {
+    this.pruneUploadTickets(project);
     return this.prepareUploads(project).pipe(
       switchMap((prepared) => {
         const body = toProjectWrite(prepared);
@@ -78,6 +95,7 @@ export class ProjectsService {
         );
       }),
       map((envelope) => mapProjectDetail(this.requireDetail(envelope))),
+      tap(() => this.forgetUploadTickets(project)),
     );
   }
 
@@ -263,14 +281,51 @@ export class ProjectsService {
     if (!isUploadUrl(image.imageUrl)) {
       return of(image);
     }
-    return from(this.blobToFile(image.imageUrl, image.imageName || 'image.png')).pipe(
+    const blobUrl = image.imageUrl;
+    const kept = this.keptUploadTicket(blobUrl);
+    if (kept) {
+      return of(kept);
+    }
+    return from(this.blobToFile(blobUrl, image.imageName || 'image.png')).pipe(
       switchMap((file) => this.media.upload('image', file)),
       map((uploaded) => ({
         imageUuid: uploaded.uuid,
         imageUrl: uploaded.url,
         imageName: uploaded.file_name || uploaded.name || image.imageName || 'image.png',
       })),
+      // The editor keeps the blob URL in its draft until a save succeeds, so remember the ticket
+      // here: a retry after a failed save reuses it instead of uploading the same file again.
+      tap((uploaded) => this.uploadTickets.set(blobUrl, { image: uploaded, at: Date.now() })),
     );
+  }
+
+  private keptUploadTicket(blobUrl: string): ProjectImage | null {
+    const kept = this.uploadTickets.get(blobUrl);
+    if (!kept) {
+      return null;
+    }
+    if (Date.now() - kept.at > UPLOAD_TICKET_MAX_AGE_MS) {
+      this.uploadTickets.delete(blobUrl);
+      return null;
+    }
+    return { ...kept.image };
+  }
+
+  /** Drops tickets of files the draft no longer holds (replaced or cleared after a failed save). */
+  private pruneUploadTickets(project: Project): void {
+    const live = blobUrls(project);
+    for (const url of [...this.uploadTickets.keys()]) {
+      if (!live.has(url)) {
+        this.uploadTickets.delete(url);
+      }
+    }
+  }
+
+  /** A saved project owns its files now, so their tickets are used up. */
+  private forgetUploadTickets(project: Project): void {
+    for (const url of blobUrls(project)) {
+      this.uploadTickets.delete(url);
+    }
   }
 
   private async blobToFile(url: string, name: string): Promise<File> {

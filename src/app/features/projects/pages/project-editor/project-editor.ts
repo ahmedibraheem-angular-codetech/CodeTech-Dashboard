@@ -74,6 +74,7 @@ import {
   type ProjectPointList,
 } from '../../utils/project-draft';
 import {
+  apiBodyField,
   clearServerErrorPaths,
   clearServerErrorPrefix,
   firstFieldErrorMessage,
@@ -520,8 +521,7 @@ export class ProjectEditor {
     );
     const apiList =
       list === 'categories' ? 'tags' : list === 'aboutCards' ? 'overview_cards' : list;
-    const apiField =
-      field === 'title' ? 'title' : list === 'results' ? 'value' : 'short_description';
+    const apiField = field === 'title' ? 'title' : apiBodyField(list);
     this.dropServerErrors(`${apiList}.${index}.${apiField}.${language}`);
   }
 

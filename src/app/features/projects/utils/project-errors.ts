@@ -130,8 +130,12 @@ function apiListName(list: PointErrorList): string {
   }
 }
 
-function apiBodyField(list: PointErrorList): string {
-  return list === 'results' ? 'value' : 'short_description';
+/** API field behind a point's "body" input: `value` for results, `description` for overview cards. */
+export function apiBodyField(list: PointErrorList): string {
+  if (list === 'results') {
+    return 'value';
+  }
+  return list === 'aboutCards' ? 'description' : 'short_description';
 }
 
 export function pointTitleBodyErrorMessage(
@@ -154,11 +158,7 @@ export function pointTitleBodyErrorMessage(
   }
   const apiList = apiListName(list);
   const apiField = field === 'title' ? 'title' : apiBodyField(list);
-  return firstServerMessage(
-    errors,
-    `${apiList}.${index}.${apiField}.ar`,
-    `${apiList}.${index}.${apiField}.${language}`,
-  );
+  return serverErrorMessage(errors, `${apiList}.${index}.${apiField}.${language}`);
 }
 
 export function identityTitleErrorMessage(
@@ -172,11 +172,7 @@ export function identityTitleErrorMessage(
   if (item && newIdentityTitleArMissing(item)) {
     return copy('project.required');
   }
-  return firstServerMessage(
-    errors,
-    `identity_items.${index}.title.ar`,
-    `identity_items.${index}.title.${language}`,
-  );
+  return serverErrorMessage(errors, `identity_items.${index}.title.${language}`);
 }
 
 export function identityBodyErrorMessage(
@@ -190,11 +186,7 @@ export function identityBodyErrorMessage(
   if (item && newIdentityBodyArMissing(item)) {
     return copy('project.required');
   }
-  return firstServerMessage(
-    errors,
-    `identity_items.${index}.short_description.ar`,
-    `identity_items.${index}.short_description.${language}`,
-  );
+  return serverErrorMessage(errors, `identity_items.${index}.short_description.${language}`);
 }
 
 export function firstFieldErrorMessage(errors: FieldErrors): string {

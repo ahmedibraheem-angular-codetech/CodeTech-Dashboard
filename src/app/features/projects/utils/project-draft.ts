@@ -151,7 +151,12 @@ export function draftSetAboutSubject(
     ...project,
     aboutCards: mapAtIndex(project.aboutCards, index, (item) => ({
       ...item,
-      subjectInput: writeLocaleText(item.subjectInput ?? { ar: '', en: '' }, language, value),
+      // Edit mode starts from the subject loaded from the API so the other language is kept.
+      subjectInput: writeLocaleText(
+        item.subjectInput ?? item.subject ?? { ar: '', en: '' },
+        language,
+        value,
+      ),
     })),
   };
 }

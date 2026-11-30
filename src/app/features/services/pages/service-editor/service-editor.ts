@@ -277,7 +277,7 @@ export class ServiceEditor {
   loadProjects(): void {
     this.projectsStatus.set('loading');
     this.projectsApi
-      .list()
+      .listAll()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (projects) => {

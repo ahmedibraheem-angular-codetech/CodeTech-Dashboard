@@ -21,7 +21,7 @@ import { ServiceEditor } from '../pages/service-editor/service-editor';
 export class ServiceEditorRouteStub {}
 
 export type ServicesApi = Pick<ServicesService, 'get' | 'save'>;
-export type ProjectsApi = Pick<ProjectsService, 'list'>;
+export type ProjectsApi = Pick<ProjectsService, 'listAll'>;
 
 export function installServiceEditorTestHooks(): void {
   beforeEach(() => {

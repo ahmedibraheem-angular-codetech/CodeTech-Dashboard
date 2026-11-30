@@ -31,7 +31,7 @@ import { ServiceDetailPage } from './service-detail';
 class RouteStub {}
 
 type ServicesApi = Pick<ServicesService, 'get'>;
-type ProjectsApi = Pick<ProjectsService, 'list'>;
+type ProjectsApi = Pick<ProjectsService, 'listAll'>;
 
 const SERVICE_GRANTS = [
   'services.view',
@@ -317,7 +317,9 @@ describe('ServiceDetailPage', () => {
       root.querySelector<HTMLButtonElement>('.service-detail__delete')?.click();
       await settle(harness);
 
-      expect(document.body.textContent).toContain('هل أنت متأكد من حذف هذه الخدمة؟ سيتم حذف جميع بيانات الخدمة والصور والمميزات المرتبطة بها بشكل نهائي.');
+      expect(document.body.textContent).toContain(
+        'هل أنت متأكد من حذف هذه الخدمة؟ سيتم حذف جميع بيانات الخدمة والصور والمميزات المرتبطة بها بشكل نهائي.',
+      );
       const cancel = [...document.body.querySelectorAll('button')].find((button) =>
         button.textContent?.includes('إلغاء'),
       );
@@ -551,7 +553,7 @@ describe('ServiceDetailPage', () => {
       const projects = deepFreeze(structuredClone(PROJECTS_SEED));
       const { harness, root } = await open('/services/web-development', {
         services: { get: () => of(service) },
-        projects: { list: () => of(projects) },
+        projects: { listAll: () => of(projects) },
       });
       await showTab(harness, root, 'مشاريع الخدمة');
       const names = [...root.querySelectorAll('.service-detail__project h3')].map((item) =>
@@ -563,6 +565,31 @@ describe('ServiceDetailPage', () => {
       ]);
       expect(text(root)).toContain('بعض المشاريع المرتبطة لم تعد متوفرة.');
       expect(service.projectIds).toEqual(['wasly', 'deleted-project', 'retail-pulse']);
+    });
+
+    it('resolves linked projects that sit past the first page by loading through listAll', async () => {
+      const template = PROJECTS_SEED[0];
+      const many = Array.from({ length: 25 }, (_, index) => ({
+        ...structuredClone(template),
+        id: `prj-${index + 1}`,
+        name: { ar: `مشروع ${index + 1}`, en: `Project ${index + 1}` },
+      }));
+      const listAll = vi.fn(() => of(many));
+      const service: Service = {
+        ...seed('web-development'),
+        projectIds: ['prj-2', 'prj-24'],
+      };
+      const { harness, root } = await open('/services/web-development', {
+        services: { get: () => of(service) },
+        projects: { listAll },
+      });
+      await showTab(harness, root, 'مشاريع الخدمة');
+      expect(listAll).toHaveBeenCalledTimes(1);
+      const names = [...root.querySelectorAll('.service-detail__project h3')].map((item) =>
+        item.textContent?.trim(),
+      );
+      expect(names).toEqual(['مشروع 2', 'مشروع 24']);
+      expect(text(root)).not.toContain('لم تعد متوفرة');
     });
 
     it('shows the empty message and the note when no reference resolves', async () => {
@@ -581,7 +608,7 @@ describe('ServiceDetailPage', () => {
       list.mockReturnValueOnce(throwError(() => new Error('offline')));
       list.mockReturnValue(of(PROJECTS_SEED));
       const { harness, root } = await open('/services/web-development', {
-        projects: { list },
+        projects: { listAll: list },
       });
       await showTab(harness, root, 'مشاريع الخدمة');
       expect(text(root)).toContain('تعذر تحميل المشاريع المرتبطة.');
@@ -600,7 +627,7 @@ describe('ServiceDetailPage', () => {
 
     it('shows a loading state while projects load, without hiding the rest of the page', async () => {
       const { harness, root } = await open('/services/web-development', {
-        projects: { list: () => NEVER },
+        projects: { listAll: () => NEVER },
       });
       await showTab(harness, root, 'مشاريع الخدمة');
       expect(root.querySelector('.detail-panel app-state-view')?.textContent).toContain(
