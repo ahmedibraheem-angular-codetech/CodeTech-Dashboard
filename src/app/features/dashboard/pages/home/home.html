@@ -3,7 +3,7 @@
 } @else if (status() === 'error' || status() === 'offline') {
   <app-state-view [mode]="status() === 'offline' ? 'offline' : 'error'" (retry)="reload()" />
 } @else {
-  <section class="page">
+  <section class="page home-page">
     <app-page-header [title]="lang.t('home.manage')" [subtitle]="lang.t('home.subtitle')" />
 
     <app-partners-section [partners]="partners()" (changed)="reload(true)" />

@@ -5,6 +5,7 @@ export const en = {
   'product.edit': 'Edit Product',
   'product.catalog': 'Products',
   'product.saveDraft': 'Save As Draft',
+  'product.undo': 'Undo',
   'product.publish': 'Publish',
   'product.unpublish': 'Unpublish',
   'product.next': 'Next',

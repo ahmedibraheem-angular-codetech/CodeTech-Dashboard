@@ -35,34 +35,115 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
 }
 
 .users-table__select.p-select {
   min-width: 148px;
-  height: 40px;
-  border: 1px solid var(--app-border);
-  border-radius: 12px;
+  height: 47px;
+  align-items: center;
+  border: 1px solid #e6ebf2;
+  border-radius: 16px;
   background: #fff;
+}
+
+.users-table__select.p-select::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin-inline-start: 14px;
+  background: #64748b;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M3 6h10M19 6h2M3 12h2M11 12h10M3 18h11M20 18h1'/%3E%3Ccircle cx='16' cy='6' r='2'/%3E%3Ccircle cx='8' cy='12' r='2'/%3E%3Ccircle cx='17' cy='18' r='2'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M3 6h10M19 6h2M3 12h2M11 12h10M3 18h11M20 18h1'/%3E%3Ccircle cx='16' cy='6' r='2'/%3E%3Ccircle cx='8' cy='12' r='2'/%3E%3Ccircle cx='17' cy='18' r='2'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 .users-table__select .p-select-label {
   display: flex;
   align-items: center;
-  padding-inline: 12px;
-  color: #334155;
+  padding-inline: 10px;
+  color: #64748b;
   font-size: 14px;
   font-weight: 500;
 }
 
-.users-table__more.p-button {
-  --p-button-icon-only-width: 36px;
-  --p-button-outlined-secondary-border-color: transparent;
-  --p-button-outlined-secondary-color: #94a3b8;
+.users-table .app-data-table__tools {
+  gap: 12px;
+}
 
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+.users-table .app-data-table__icon-btn.p-button {
+  --p-button-icon-only-width: 47px;
+  --p-button-border-radius: 16px;
+  --p-button-outlined-secondary-border-color: #e6ebf2;
+
+  width: 47px;
+  height: 47px;
+  border-radius: 16px;
+}
+
+.users-table .app-data-table__btn.p-button {
+  flex-direction: row-reverse;
+  height: 47px;
+  border: 1px solid #e6ebf2;
+  border-radius: 16px;
+  color: #64748b;
+  font-size: 14px;
+  font-weight: 500;
+  --p-button-outlined-secondary-color: #64748b;
+  --p-button-outlined-secondary-border-color: #e6ebf2;
+}
+
+.users-table .app-data-table__btn .p-button-label {
+  font-weight: 500;
+}
+
+.users-table .app-data-table__grid .p-datatable-thead > tr > th {
+  height: 60px;
+  color: #64748b;
+}
+
+.users-table .app-data-table__grid .p-datatable-tbody > tr > td {
+  height: 52px;
+}
+
+.users-table .app-data-table__grid .p-datatable-tbody > tr > td:first-child span {
+  color: #334155;
+  font-weight: 700;
+}
+
+.users-table .app-data-table .dt-icon-text > i {
+  width: 32px;
+  height: 32px;
+}
+
+.users-table .app-data-table .dt-badge.dt-badge {
+  width: auto;
+  min-width: 92px;
+  height: 32px;
+  padding: 4px 14px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.users-table .app-data-table .dt-badge.dt-badge::after {
+  order: -1;
+}
+
+.users-table .app-data-table .dt-when {
+  color: #44576f;
+  font-size: 14px;
+}
+
+.users-table__more.p-button {
+  --p-button-icon-only-width: 40px;
+  --p-button-outlined-secondary-border-color: transparent;
+  --p-button-outlined-secondary-color: #475569;
+  --p-button-outlined-secondary-hover-background: #eceff7;
+
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #f4f6fb;
 }
 
 .users-menu.p-popover {

@@ -84,17 +84,28 @@
 .manage-feature-card__actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
 }
 
-.manage-feature-card__icon,
-.manage-tool {
+.manage-feature-card__icon {
   display: grid;
   width: 40px;
   height: 40px;
   place-items: center;
   border: 0;
   border-radius: 50%;
+  font-size: 16px;
+  line-height: 1;
+}
+
+// Figma: edit/delete tools are 48px tinted rounded squares (page-scoped).
+.manage-tool {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 0;
+  border-radius: 16px;
   font-size: 16px;
   line-height: 1;
 }
@@ -121,7 +132,7 @@
 
 .manage-tool--delete {
   background: #fdecec;
-  color: #f04438;
+  color: #e5001e;
 }
 
 .manage-feature-card strong {
@@ -152,4 +163,11 @@
   .manage-feature-grid {
     grid-template-columns: 1fr;
   }
+}
+
+// Figma: outlined add button on the product page features/sectors panels (scoped; shared .app-add-btn untouched).
+.products-manage__head .app-add-btn.p-button {
+  border-color: #cae3fd;
+  background: #fff;
+  color: var(--app-accent);
 }

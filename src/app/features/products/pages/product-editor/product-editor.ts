@@ -210,7 +210,11 @@ export class ProductEditor {
     saveDraft: this.copy('product.saveDraft'),
     publish: this.copy('product.publish'),
     unpublish: this.copy('product.unpublish'),
-    save: this.copy('common.save'),
+    save: this.copy(this.mode() === 'edit' ? 'common.saveChanges' : 'common.save'),
+    // Figma edit header: visual-only. No remove/undo handler is bound in this editor, so these
+    // two buttons are shown but do nothing (no logic, API or workflow behind them yet).
+    remove: this.copy('about.delete'),
+    undo: this.copy('product.undo'),
     next: this.copy('product.next'),
     previous: this.copy('product.previous'),
     finish: this.copy('product.finish'),

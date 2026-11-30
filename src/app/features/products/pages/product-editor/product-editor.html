@@ -10,6 +10,8 @@
   [lastStep]="lastStep()"
   [locale]="locale()"
   [labels]="shellLabels()"
+  [removable]="mode() === 'edit'"
+  [undoable]="mode() === 'edit'"
   panelId="product-panel"
   tabIdPrefix="product-tab"
   (saveDraft)="saveDraft()"

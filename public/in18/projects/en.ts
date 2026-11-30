@@ -18,6 +18,7 @@ export const en = {
   'project.summaryPh': 'Write A Short Project Description',
   'project.back': 'Back To Projects',
   'project.saveDraft': 'Save As Draft',
+  'project.undo': 'Undo',
   'project.publish': 'Publish',
   'project.unpublish': 'Unpublish',
   'project.next': 'Next',

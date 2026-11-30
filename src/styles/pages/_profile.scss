@@ -132,9 +132,11 @@
 .profile-actions {
   display: flex;
   gap: 8px;
-  width: 50%;
-  min-width: 320px;
-  max-width: 100%;
+  width: 100%;
+}
+
+.profile-actions__save {
+  flex: 1.4;
 }
 
 .profile-actions > * {
@@ -216,7 +218,31 @@
 
   .profile-actions {
     flex-direction: column-reverse;
-    width: 100%;
-    min-width: 0;
   }
+}
+
+.profile-card .section-head__title h2 {
+  color: #0f2744;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.profile-card .icon-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.profile-actions__save,
+.profile-actions__cancel {
+  min-width: 0;
+}
+
+.profile-photo__edit {
+  --p-button-primary-background: #1c81d3;
+  --p-button-primary-border-color: #1c81d3;
+  --p-button-primary-hover-background: #1a73bd;
+  --p-button-primary-hover-border-color: #1a73bd;
+  --p-button-primary-active-background: #1767a9;
+  --p-button-primary-active-border-color: #1767a9;
 }

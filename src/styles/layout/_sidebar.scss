@@ -10,6 +10,7 @@
   min-height: calc(100vh - 56px);
   height: auto;
   padding: 22px 16px 16px;
+  padding-inline: 13px 28px;
   background: var(--app-sidebar-bg);
   color: var(--app-sidebar-text);
   border-radius: 28px;
@@ -20,6 +21,7 @@
 }
 
 .shell.is-collapsed .sidebar {
+  padding-inline: 16px;
   width: var(--app-sidebar-collapsed);
   flex-basis: var(--app-sidebar-collapsed);
 }
@@ -33,11 +35,12 @@
 }
 
 .sidebar .brand {
-  padding: 4px 8px 18px;
+  padding: 4px 4px 40px;
+  border-bottom: 1px solid var(--app-border);
 }
 
 .sidebar .brand__img {
-  height: 34px;
+  height: 40px;
 }
 
 .shell.is-collapsed .brand__img {
@@ -50,8 +53,8 @@
 .sidebar__nav {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  margin-top: 4px;
+  gap: 14px;
+  margin-top: 40px;
   overflow: visible;
 }
 
@@ -69,7 +72,7 @@
   background: transparent;
   color: var(--app-sidebar-link);
   text-align: start;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .sidebar__link > i:not(.sidebar__chevron),
@@ -110,14 +113,20 @@
   color: #fff;
 }
 
+.sidebar__link:hover,
+.sidebar__link:focus-visible,
+.sidebar__link.is-active {
+  font-weight: 700;
+}
+
 .sidebar__link:hover > i:not(.sidebar__chevron),
 .sidebar__link:focus-visible > i:not(.sidebar__chevron),
 .sidebar__link.is-active > i:not(.sidebar__chevron),
 .sidebar__child:hover > i,
 .sidebar__child:focus-visible > i,
 .sidebar__child.is-active > i {
-  border-radius: 50%;
-  background: #0e4f96;
+  border-radius: 12px;
+  background: var(--app-navy);
   color: #fff;
 }
 

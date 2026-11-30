@@ -26,7 +26,7 @@
   position: relative;
   display: block;
   overflow: hidden;
-  aspect-ratio: 2.2 / 1;
+  aspect-ratio: 484 / 209;
   border-radius: 18px;
   background: #eef3f8;
 }
@@ -41,15 +41,15 @@
 .product-card__actions,
 .product-card__more {
   position: absolute;
-  top: 12px;
-  left: 12px;
+  top: 10px;
+  left: 10px;
 }
 
 .product-card__actions {
   display: none;
   flex-direction: row;
   direction: ltr;
-  gap: 8px;
+  gap: 10px;
 }
 
 .product-card.is-revealed .product-card__actions,
@@ -146,7 +146,7 @@
   align-items: center;
   justify-content: flex-start;
   gap: 12px;
-  min-height: 86px;
+  min-height: 70px;
   padding: 14px 16px;
   background: #fff;
 }
@@ -167,8 +167,8 @@
 
 .feature-grid strong {
   display: block;
-  color: #12324f;
-  font-size: 15px;
+  color: #44576f;
+  font-size: 14px;
   font-weight: 700;
   line-height: 1.4;
 }
@@ -176,7 +176,7 @@
 .feature-grid article > div span {
   display: block;
   margin-top: 4px;
-  color: #8ea0b5;
+  color: #6f8bac;
   font-size: 13px;
   line-height: 1.4;
 }
@@ -184,12 +184,12 @@
 .feature-icon {
   display: grid;
   flex: none;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   place-items: center;
-  border: 1px solid #e3ebf3;
-  border-radius: 50%;
-  color: #7f93ab;
+  border-radius: 12px;
+  background: #f7f7f7;
+  color: #576e8a;
 }
 
 .feature-icon svg {
@@ -204,34 +204,35 @@
 
 :host ::ng-deep .product-card__action.p-button,
 :host ::ng-deep .product-card__more-button.p-button {
-  width: 36px;
-  height: 36px;
+  width: 48px;
+  height: 48px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: 16px;
   box-shadow: none;
 }
 
 :host ::ng-deep .product-card__action--danger.p-button {
-  background: #fff1f3;
-  color: #fb7185;
+  background: #fceeee;
+  color: #dc2626;
 }
 
 :host ::ng-deep .product-card__action--edit.p-button {
-  background: #f3f7ff;
-  color: #3b82f6;
+  background: #f4f9fd;
+  color: var(--app-accent);
 }
 
 :host ::ng-deep .product-card__action--view.p-button {
-  background: #f4f7fb;
-  color: #64748b;
+  background: #fff;
+  color: #1c274c;
 }
 
 :host ::ng-deep .product-card__more-button.p-button {
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
   background: #fff;
-  color: #334155;
+  color: #576e8a;
   box-shadow: 0 8px 18px rgb(15 23 42 / 12%);
 }
 

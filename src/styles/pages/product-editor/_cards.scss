@@ -54,7 +54,8 @@
 }
 
 .editor-section--features > .editor-section__body,
-.editor-section--stats > .editor-section__body {
+.editor-section--stats > .editor-section__body,
+.editor-section--tabs > .editor-section__body {
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
@@ -68,12 +69,14 @@
 }
 
 .editor-section--features .feature-card,
-.editor-section--stats .feature-card {
+.editor-section--stats .feature-card,
+.editor-section--tabs .feature-card {
   display: contents;
 }
 
 .editor-section--features .feature-card__tab,
-.editor-section--stats .feature-card__tab {
+.editor-section--stats .feature-card__tab,
+.editor-section--tabs .feature-card__tab {
   flex: 0 1 auto;
   width: auto;
   min-width: 115px;
@@ -82,14 +85,16 @@
 }
 
 .editor-section--features .feature-card__tab span,
-.editor-section--stats .feature-card__tab span {
+.editor-section--stats .feature-card__tab span,
+.editor-section--tabs .feature-card__tab span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .editor-section--features .feature-card.is-active .feature-card__tab,
-.editor-section--stats .feature-card.is-active .feature-card__tab {
+.editor-section--stats .feature-card.is-active .feature-card__tab,
+.editor-section--tabs .feature-card.is-active .feature-card__tab {
   z-index: 1;
   border-color: #edeeee;
   border-bottom-color: #f9fafb;
@@ -98,18 +103,21 @@
 }
 
 .editor-section--features .feature-card__body,
-.editor-section--stats .feature-card__body {
+.editor-section--stats .feature-card__body,
+.editor-section--tabs .feature-card__body {
   flex: 1 0 100%;
   order: 1;
 }
 
 .editor-section--features .feature-card:not(.is-active) .feature-card__body,
-.editor-section--stats .feature-card:not(.is-active) .feature-card__body {
+.editor-section--stats .feature-card:not(.is-active) .feature-card__body,
+.editor-section--tabs .feature-card:not(.is-active) .feature-card__body {
   display: none;
 }
 
 .editor-section--features .add-row,
-.editor-section--stats .add-row {
+.editor-section--stats .add-row,
+.editor-section--tabs .add-row {
   flex: 1 0 100%;
   order: 2;
 }
@@ -179,4 +187,9 @@
   border: 1px solid var(--app-border);
   border-radius: 16px;
   background: var(--app-surface);
+}
+
+.editor-section--tabs .feature-card.has-error .feature-card__tab {
+  border-color: var(--app-danger, #e5484d);
+  color: var(--app-danger, #e5484d);
 }

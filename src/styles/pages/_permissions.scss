@@ -40,7 +40,7 @@
 .permissions-panel h2 {
   margin: 0;
   color: #0f2744;
-  font-size: 16px;
+  font-size: 20px;
   font-weight: 700;
   line-height: 1.5;
 }
@@ -153,9 +153,9 @@
 
 .permissions-save.p-button,
 .permissions-delete.p-button {
-  height: 40px;
-  padding-inline: 14px;
-  border-radius: 12px;
+  height: 46px;
+  padding-inline: 18px;
+  border-radius: 16px;
   font-size: 14px;
   font-weight: 500;
 }
@@ -187,13 +187,14 @@
 .permissions-table__row {
   display: grid;
   align-items: center;
-  min-height: 52px;
+  min-height: 70px;
   padding: 0 16px;
 }
 
 .permissions-table__head {
+  min-height: 62px;
   background: #f4f7fb;
-  color: #12324f;
+  color: #64748b;
   font-size: 14px;
   font-weight: 500;
 }
@@ -201,9 +202,9 @@
 .permissions-table__row {
   border-top: 1px solid #edeeee;
   background: #fff;
-  color: #12324f;
+  color: #44576f;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 700;
 }
 
 .permissions-table__head span:not(:first-child),

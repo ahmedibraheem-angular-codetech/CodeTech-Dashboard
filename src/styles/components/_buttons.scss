@@ -16,7 +16,7 @@
 }
 
 .auth-submit {
-  --p-button-primary-background: #1c81d3;
+  --p-button-primary-background: var(--app-accent);
   --p-button-primary-hover-background: #1670b8;
   --p-button-primary-active-background: #125f9c;
   --p-button-primary-border-color: transparent;
@@ -48,7 +48,7 @@
 
 .app-add-btn.p-button,
 a.app-add-btn {
-  --p-button-primary-background: #1c81d3;
+  --p-button-primary-background: var(--app-accent);
   --p-button-primary-hover-background: #1670b8;
   --p-button-primary-active-background: #125f9c;
   --p-button-primary-border-color: var(--Text-100, #eceff3);
@@ -71,7 +71,7 @@ a.app-add-btn {
   gap: 10px;
   border: 1px solid var(--Text-100, #eceff3);
   border-radius: 16px;
-  background: #1c81d3;
+  background: var(--app-accent);
   color: #fff;
   font-size: 14px;
   font-weight: 500;
@@ -93,7 +93,7 @@ a.app-add-btn .pi {
   --p-button-secondary-border-color: #eceff3;
   --p-button-secondary-hover-border-color: #eceff3;
   --p-button-secondary-active-border-color: #dfe3e9;
-  --p-button-secondary-color: #94a3b8;
+  --p-button-secondary-color: var(--app-text-subtle);
   --p-button-secondary-hover-color: #64748b;
   --p-button-secondary-active-color: #64748b;
   --p-button-border-radius: 16px;

@@ -494,7 +494,7 @@ describe('ProjectEditor', () => {
         editor.updatePublished(false);
         editor.updatePublished(true);
         editor.finish();
-        for (const label of ['حفظ كمسودة', 'إلغاء النشر', 'حفظ']) {
+        for (const label of ['حفظ كمسودة', 'إلغاء النشر', 'حفظ التعديلات']) {
           clickButton(root, label);
         }
         await settle(fixture);
@@ -513,7 +513,7 @@ describe('ProjectEditor', () => {
       const before = await firstValueFrom(api.list());
       expect(fixture.componentInstance.status()).toBe('missing');
 
-      for (const label of ['حفظ كمسودة', 'إلغاء النشر', 'حفظ']) {
+      for (const label of ['حفظ كمسودة', 'إلغاء النشر', 'حفظ التعديلات']) {
         clickButton(root, label);
       }
       await settle(fixture);

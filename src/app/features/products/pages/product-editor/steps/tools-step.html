@@ -1,4 +1,4 @@
-<section class="editor-section editor-section--tools">
+<section class="editor-section editor-section--tools editor-section--tabs">
   <header class="editor-section__head">
     <span class="icon-badge" aria-hidden="true"><i class="pi pi-star"></i></span>
     <h2>{{ editor.copy('product.tools') }}</h2>
@@ -6,6 +6,9 @@
   <div class="editor-section__body">
     @for (tool of editor.draft().tools; track tool.id; let index = $index) {
       <app-feature-card
+        [active]="tab('tools', editor.draft().tools.length) === index"
+        (selected)="selectTab('tools', index)"
+        [invalid]="!!(editor.toolTitleError(index) || editor.toolBodyError(index))"
         [label]="editor.copy('product.featureItem') + ' ' + (index + 1)"
         [title]="editor.text(tool.title)"
         [titleLabel]="editor.copy('product.featureTitle')"
@@ -27,16 +30,16 @@
         (bodyChange)="editor.setMediaText('tools', index, 'body', $event)"
         (imageChange)="editor.setMediaImage('tools', index, $event)"
         (imageCleared)="editor.clearMediaImage('tools', index)"
-        (removed)="editor.removeMedia('tools', index)"
+        (removed)="editor.removeMedia('tools', index); selectTab('tools', index - 1)"
       />
     }
-    <button type="button" class="add-row" (click)="editor.addMedia('tools')">
+    <button type="button" class="add-row" (click)="editor.addMedia('tools'); selectTab('tools', editor.draft().tools.length - 1)">
       <span class="add-row__mark" aria-hidden="true"><i class="pi pi-plus"></i></span>
       {{ editor.copy('product.addFeature') }}
     </button>
   </div>
 </section>
-<section class="editor-section editor-section--tools">
+<section class="editor-section editor-section--tools editor-section--tabs">
   <header class="editor-section__head">
     <span class="icon-badge" aria-hidden="true"><i class="pi pi-code"></i></span>
     <h2>{{ editor.copy('product.integration') }}</h2>
@@ -44,6 +47,9 @@
   <div class="editor-section__body">
     @for (item of editor.draft().integrations; track item.id; let index = $index) {
       <app-feature-card
+        [active]="tab('integrations', editor.draft().integrations.length) === index"
+        (selected)="selectTab('integrations', index)"
+        [invalid]="!!(editor.integrationImageError(index))"
         [label]="editor.copy('product.toolItem') + ' ' + (index + 1)"
         [title]="editor.text(item.title)"
         [titleLabel]="editor.copy('product.featureTitle')"
@@ -64,10 +70,10 @@
         (bodyChange)="editor.setMediaText('integrations', index, 'body', $event)"
         (imageChange)="editor.setMediaImage('integrations', index, $event)"
         (imageCleared)="editor.clearMediaImage('integrations', index)"
-        (removed)="editor.removeMedia('integrations', index)"
+        (removed)="editor.removeMedia('integrations', index); selectTab('integrations', index - 1)"
       />
     }
-    <button type="button" class="add-row" (click)="editor.addMedia('integrations')">
+    <button type="button" class="add-row" (click)="editor.addMedia('integrations'); selectTab('integrations', editor.draft().integrations.length - 1)">
       <span class="add-row__mark" aria-hidden="true"><i class="pi pi-plus"></i></span>
       {{ editor.copy('product.addTool') }}
     </button>

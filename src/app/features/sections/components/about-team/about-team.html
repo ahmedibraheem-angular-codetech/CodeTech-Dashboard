@@ -37,7 +37,7 @@
         }
         <app-button
           *appHasPermission="'about.create'"
-          variant="outlined"
+          styleClass="home-cta"
           icon="pi pi-plus"
           [label]="lang.t('about.memberAdd')"
           (clicked)="open()"
@@ -103,8 +103,10 @@
                   />
                 </div>
               </div>
-              <h3>{{ view.name }}</h3>
-              <p>{{ view.role }}</p>
+              <div class="about-member__info">
+                <p>{{ view.role }}</p>
+                <h3>{{ view.name }}</h3>
+              </div>
             </article>
           </swiper-slide>
         }

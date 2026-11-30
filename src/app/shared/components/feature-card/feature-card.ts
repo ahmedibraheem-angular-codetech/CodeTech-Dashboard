@@ -25,6 +25,7 @@ export class FeatureCard {
   readonly bodyPlaceholder = input('');
   readonly bodyError = input('');
 
+  readonly invalid = input(false);
   readonly bodyRows = input(3);
   readonly iconLabel = input.required<string>();
   readonly imageName = input('');

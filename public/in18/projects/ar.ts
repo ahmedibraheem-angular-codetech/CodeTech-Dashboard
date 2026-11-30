@@ -2,7 +2,7 @@ import type { en } from './en';
 
 export const ar: { [K in keyof typeof en]: string } = {
   'project.manage': 'إدارة المشاريع',
-  'project.subtitle': 'إدارة المشاريع المعروضة بالموقع',
+  'project.subtitle': 'إدارة المشاريع المعروضة بالموقع.',
   'project.catalog': 'المشاريع',
   'project.add': 'إضافة مشروع جديد',
   'project.edit': 'تعديل المشروع',
@@ -20,6 +20,7 @@ export const ar: { [K in keyof typeof en]: string } = {
   'project.summaryPh': 'اكتب وصفًا مختصرًا للمشروع',
   'project.back': 'العودة للمشاريع',
   'project.saveDraft': 'حفظ كمسودة',
+  'project.undo': 'تراجع',
   'project.publish': 'نشر',
   'project.unpublish': 'إلغاء النشر',
   'project.next': 'التالي',

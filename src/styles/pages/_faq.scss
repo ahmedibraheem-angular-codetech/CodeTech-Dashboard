@@ -224,11 +224,11 @@
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  padding: 8px;
-  gap: 6px;
-  border: 1px solid #f0f1f3;
+  padding: 0;
+  gap: 10px;
+  border: 0;
   border-radius: 16px;
-  background: #fff;
+  background: transparent;
 }
 
 .faq-board__chip {
@@ -240,9 +240,10 @@
   box-sizing: border-box;
   width: auto;
   min-width: 0;
-  min-height: 24px;
-  padding: 4px 12px;
-  border: 1px solid transparent;
+  min-height: 44px;
+  padding: 9px 12px;
+  align-items: center;
+  border: 1px solid #f0f1f3;
   border-radius: 12px;
   background: transparent;
   color: #6f8bac;
@@ -450,8 +451,7 @@
   flex-direction: column;
   box-sizing: border-box;
   gap: 10px;
-  min-height: 219px;
-  padding: 16px;
+  padding: 20px 16px 16px;
   border: 1px solid #f2f2f2;
   border-radius: 20px;
   background: #f9fafb;
@@ -508,7 +508,7 @@
   box-sizing: border-box;
   width: 100%;
   margin: 0;
-  padding: 12px 14px;
+  padding: 17px 16px;
   overflow: hidden;
   border-radius: 12px;
   background: #fff;
@@ -535,7 +535,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  min-height: 48px;
+  min-height: 56px;
   padding: 10px 14px;
   border-radius: 12px;
   background: #fff;

@@ -180,7 +180,11 @@ export class ProjectEditor {
     saveDraft: this.copy('project.saveDraft'),
     publish: this.copy('project.publish'),
     unpublish: this.copy('project.unpublish'),
-    save: this.copy('common.save'),
+    save: this.copy(this.mode() === 'edit' ? 'common.saveChanges' : 'common.save'),
+    // Figma edit header: visual-only. No remove/undo handler is bound in this editor, so these
+    // two buttons are shown but do nothing (no logic, API or workflow behind them yet).
+    remove: this.copy('about.delete'),
+    undo: this.copy('project.undo'),
     next: this.copy('project.next'),
     previous: this.copy('project.previous'),
     finish: this.copy('project.finish'),

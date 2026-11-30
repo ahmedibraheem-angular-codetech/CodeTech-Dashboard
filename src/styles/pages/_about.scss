@@ -1,6 +1,6 @@
 .about-story {
   display: grid;
-  grid-template-columns: minmax(220px, 377px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 530fr) minmax(0, 478fr);
   gap: 12px;
   align-items: stretch;
   width: 100%;
@@ -30,13 +30,28 @@
 }
 
 .about-note {
-  padding: 16px;
+  padding: 20px;
   border: 1px solid #edeeee;
   border-radius: 16px;
   background: #fff;
 }
 
-.about-note h3,
+.about-note h3 {
+  margin: 0 0 18px;
+  color: var(--app-text);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 28px;
+}
+
+.about-note .check-list {
+  gap: 12px;
+}
+
+.about-note .check-list li {
+  line-height: 27px;
+}
+
 .about-member h3 {
   margin: 0 0 8px;
   color: var(--app-text);
@@ -47,7 +62,36 @@
 .about-split {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: 10px;
+}
+
+/* Figma shows Vision before Mission; the data order is mission first. */
+.about-split .about-note:first-child {
+  order: 2;
+}
+
+.about-note__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 24px;
+  padding-inline: 4px;
+}
+
+.about-note__head h3 {
+  margin: 0;
+}
+
+.about-note__chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #edf2f7;
+  color: #8aa0b8;
 }
 
 .about-highlight {
@@ -56,14 +100,11 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  min-height: 52px;
-  margin: 12px 0 0;
-  padding: 12px 20px;
+  min-height: 50px;
+  margin: 20px 0 0;
+  padding: 12px 14px;
   opacity: 1;
-  border-top-left-radius: 20px;
-  border-top-right-radius: 20px;
-  border-bottom-right-radius: 20px;
-  border-bottom-left-radius: 0;
+  border-radius: 20px;
   background: #edf5fb;
   color: var(--B-Lochmara-600-700, #1467ac);
   font-family: 'Thmanyah Sans', sans-serif;
@@ -98,7 +139,7 @@
   flex-direction: column;
   padding: 20px;
   align-items: flex-start;
-  gap: 12px;
+  gap: 8px;
   flex: 1 0 0;
   min-width: 0;
   border-radius: 16px;
@@ -127,7 +168,7 @@
 }
 
 .about-ceo__copy h3 {
-  margin: 0;
+  margin: 0 0 24px;
   color: #002951;
   font-family: 'Thmanyah Sans', sans-serif;
   font-size: 28px;
@@ -189,10 +230,14 @@
   height: 100%;
 }
 
+.about-quote__mark--open {
+  transform: translateY(-8px);
+}
+
 .about-quote__mark--close {
   display: inline-flex;
   margin-inline-start: 6px;
-  transform: rotate(180deg);
+  transform: translateY(10px) rotate(180deg);
 }
 
 .about-team-toolbar {
@@ -255,43 +300,59 @@
   display: flex;
   height: 100%;
   flex-direction: column;
-  gap: 4px;
-  padding: 8px;
-  border: 1px solid #edeeee;
-  border-radius: 16px;
-  background: #fff;
-  text-align: center;
+  gap: 8px;
   box-sizing: border-box;
 }
 
 .about-member__photo {
   position: relative;
   overflow: hidden;
-  border-radius: 12px;
+  padding: 8px;
+  border: 1px solid #edeeee;
+  border-radius: 16px;
+  background: #fff;
 }
 
 .about-member__photo img {
   display: block;
   width: 100%;
-  aspect-ratio: 1;
+  aspect-ratio: 232 / 311;
+  border-radius: 12px;
   object-fit: cover;
   background: #eef2f6;
 }
 
 .about-member__photo .partner-card__tools {
   position: absolute;
-  top: 8px;
-  left: 8px;
+  top: 16px;
+  left: 16px;
+}
+
+.about-member__info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 16px 12px;
+  border: 1px solid #edeeee;
+  border-radius: 16px;
+  background: #fff;
+  text-align: start;
 }
 
 .about-member h3 {
-  margin: 8px 0 0;
+  margin: 0;
+  color: #002951;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 28px;
 }
 
 .about-member p {
   margin: 0;
   color: var(--app-muted);
-  font-size: var(--app-font-sm);
+  font-size: 0.8125rem;
+  line-height: 20px;
 }
 
 @media (max-width: 900px) {

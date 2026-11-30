@@ -14,10 +14,10 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   border: 1px solid #edeeee;
-  border-radius: 50%;
+  border-radius: 10px;
   background: #f1f5f9;
   color: #94a3b8;
   object-fit: cover;
@@ -112,7 +112,7 @@
 
 .knowledge-table .app-data-table__grid th,
 .knowledge-table .app-data-table__grid td {
-  padding-block: 14px;
+  padding-block: 16px;
 }
 
 .kb-more.p-button {

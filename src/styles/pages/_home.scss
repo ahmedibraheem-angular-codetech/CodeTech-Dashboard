@@ -1,5 +1,5 @@
 .partners-panel {
-  padding: 12px;
+  padding: 16px;
   gap: 12px;
   border: 1px solid #edeeee;
   border-radius: 16px;
@@ -634,4 +634,9 @@ p-fileupload.home-empty-cta .p-button,
   color: var(--app-text);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+// Figma: 16px between the Home section cards (shared .page uses 8px).
+.page.home-page {
+  gap: 16px;
 }

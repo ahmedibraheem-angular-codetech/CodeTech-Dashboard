@@ -64,6 +64,7 @@ export const en = {
   'inquiry.customer': 'Customer Name',
   'inquiry.orgName': 'Organization',
   'inquiry.product': 'Product',
+  'inquiry.service': 'Requested Service',
   'inquiry.phone': 'Phone Number',
   'inquiry.email': 'Email',
   'inquiry.body': 'Inquiry Content',

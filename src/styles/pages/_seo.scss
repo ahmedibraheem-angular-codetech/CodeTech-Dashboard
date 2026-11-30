@@ -164,3 +164,31 @@
     grid-template-columns: 1fr;
   }
 }
+
+.seo-panel__head h2 {
+  margin: 0;
+  color: #0f2744;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.seo-panel__head .icon-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #f4f6fb;
+  color: #64748b;
+}
+
+.seo-panel .locale-switch {
+  border-color: #eceef1;
+  background: #fff;
+}
+
+.seo-panel .locale-switch__option.is-active {
+  background: #f4f6f8;
+  box-shadow: none;
+}

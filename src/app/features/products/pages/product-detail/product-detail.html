@@ -5,7 +5,7 @@
     <app-state-view mode="empty" [message]="lang.t('product.notFound')" />
   } @else if (item(); as product) {
     <app-page-header [title]="text(product.name)" [subtitle]="text(product.summary)">
-      <span class="detail-status" [class.is-draft]="!product.published">
+      <span pageHeaderBadge class="detail-status" [class.is-draft]="!product.published">
         {{ product.published ? lang.t('product.live') : lang.t('product.draft') }}
       </span>
       <a

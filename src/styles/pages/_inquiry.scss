@@ -81,7 +81,8 @@
   --p-button-outlined-secondary-color: #334155;
 
   height: 44px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 500;
 }
 
 .inquiry-btn--reply {
@@ -100,16 +101,16 @@
   justify-content: center;
   gap: 6px;
   box-sizing: border-box;
-  min-width: 104px;
-  padding: 4px 10px;
+  min-width: 92px;
+  padding: 4px 12px;
   border-radius: 999px;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 500;
   line-height: 1.4;
   white-space: nowrap;
 }
 
-.inquiry-badge::after {
+.inquiry-badge::before {
   content: '';
   width: 6px;
   height: 6px;
@@ -118,8 +119,8 @@
 }
 
 .inquiry-badge--new {
-  background: #f3e8ff;
-  color: #7c3aed;
+  background: #f1f7fc;
+  color: #1c81d3;
 }
 
 .inquiry-badge--progress {
@@ -156,6 +157,7 @@
 
 .inquiry-card--timeline {
   grid-area: timeline;
+  align-self: start;
 }
 
 .inquiry-card--message {
@@ -244,7 +246,7 @@
   min-width: 0;
   color: var(--app-text);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .inquiry-field__value {

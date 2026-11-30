@@ -40,6 +40,13 @@
   gap: 12px;
 }
 
+.login-row .p-button.p-button-link {
+  --p-button-link-color: var(--app-secondary);
+  --p-button-link-hover-color: var(--app-accent);
+  padding-inline: 0;
+  font-weight: 700;
+}
+
 .remember {
   display: inline-flex;
   align-items: center;
@@ -53,14 +60,14 @@
   display: flex;
   direction: ltr;
   justify-content: space-between;
-  gap: 14px;
+  gap: 9px;
   width: 100%;
 }
 
 .p-inputotp .p-inputtext {
   flex: 1;
   width: 100%;
-  height: 64px;
+  height: 56px;
   text-align: center;
   border-radius: 16px;
   border: 1px solid #e7edf4;

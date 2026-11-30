@@ -240,7 +240,7 @@ app-product-detail app-page-tabs .p-tab {
 .stat-tab__remove {
   display: grid;
   place-items: center;
-  color: #e11d48;
+  color: #e5001e;
   font-size: 13px;
   line-height: 1;
 }
@@ -569,4 +569,47 @@ app-product-detail app-page-tabs .p-tab {
   .logo-grid {
     grid-template-columns: 1fr 1fr;
   }
+}
+
+// Figma: header edit/delete on Product and Project details match the Service detail buttons
+// (44px, blue edit, #e5001e delete). Scoped to the detail hosts; the global .detail-* rules stay.
+app-product-detail,
+app-project-detail {
+  .detail-edit,
+  .detail-delete {
+    height: 44px;
+  }
+
+  .detail-edit {
+    color: var(--app-accent);
+  }
+
+  .detail-delete {
+    border-color: #e5001e33;
+    color: #e5001e;
+  }
+}
+
+// Figma: the published chip sits beside the title (page-header title row), 36px high, pale blue pill with a
+// blue dot. Scoped to the product detail; project/service detail chips keep the global .detail-status.
+app-product-detail .page-header__title-row {
+  gap: 24px;
+}
+
+app-product-detail .detail-status {
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 22px;
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+app-product-detail .detail-status:not(.is-draft) {
+  background: #f6f9fe;
+  color: #3269a9;
+}
+
+app-product-detail .detail-status::before {
+  width: 6px;
+  height: 6px;
 }

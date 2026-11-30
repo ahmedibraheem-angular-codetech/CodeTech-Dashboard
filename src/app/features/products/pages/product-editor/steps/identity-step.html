@@ -1,4 +1,4 @@
-<section class="editor-section editor-section--identity">
+<section class="editor-section editor-section--identity editor-section--tabs">
   <header class="editor-section__head">
     <span class="icon-badge" aria-hidden="true"><i class="pi pi-list"></i></span>
     <h2>{{ editor.copy('product.steps') }}</h2>
@@ -6,6 +6,9 @@
   <div class="editor-section__body">
     @for (item of editor.draft().steps; track item.id; let index = $index) {
       <app-feature-card
+        [active]="tab('steps', editor.draft().steps.length) === index"
+        (selected)="selectTab('steps', index)"
+        [invalid]="!!(editor.workflowStepTitleError(index) || editor.workflowStepBodyError(index))"
         [label]="editor.stepName(index)"
         [title]="editor.text(item.title)"
         [titleLabel]="editor.copy('product.stepTitle')"
@@ -27,16 +30,16 @@
         (bodyChange)="editor.setPoint('steps', index, 'body', $event)"
         (imageChange)="editor.setPointImage('steps', index, $event)"
         (imageCleared)="editor.clearPointImage('steps', index)"
-        (removed)="editor.removePoint('steps', index)"
+        (removed)="editor.removePoint('steps', index); selectTab('steps', index - 1)"
       />
     }
-    <button type="button" class="add-row" (click)="editor.addPoint('steps')">
+    <button type="button" class="add-row" (click)="editor.addPoint('steps'); selectTab('steps', editor.draft().steps.length - 1)">
       <span class="add-row__mark" aria-hidden="true"><i class="pi pi-plus"></i></span>
       {{ editor.copy('product.addStep') }}
     </button>
   </div>
 </section>
-<section class="editor-section editor-section--identity">
+<section class="editor-section editor-section--identity editor-section--tabs">
   <header class="editor-section__head">
     <span class="icon-badge" aria-hidden="true"><i class="pi pi-desktop"></i></span>
     <h2>{{ editor.copy('product.identityTitle') }}</h2>
@@ -44,6 +47,9 @@
   <div class="editor-section__body">
     @for (item of editor.draft().identity; track item.id; let index = $index) {
       <app-feature-card
+        [active]="tab('identity', editor.draft().identity.length) === index"
+        (selected)="selectTab('identity', index)"
+        [invalid]="!!(editor.identityTitleError(index))"
         [label]="editor.unitName(index)"
         [title]="editor.text(item.title)"
         [titleLabel]="editor.copy('product.unitTitle')"
@@ -64,10 +70,10 @@
         (bodyChange)="editor.setMediaText('identity', index, 'body', $event)"
         (imageChange)="editor.setMediaImage('identity', index, $event)"
         (imageCleared)="editor.clearMediaImage('identity', index)"
-        (removed)="editor.removeMedia('identity', index)"
+        (removed)="editor.removeMedia('identity', index); selectTab('identity', index - 1)"
       />
     }
-    <button type="button" class="add-row" (click)="editor.addMedia('identity')">
+    <button type="button" class="add-row" (click)="editor.addMedia('identity'); selectTab('identity', editor.draft().identity.length - 1)">
       <span class="add-row__mark" aria-hidden="true"><i class="pi pi-plus"></i></span>
       {{ editor.copy('product.addUnit') }}
     </button>

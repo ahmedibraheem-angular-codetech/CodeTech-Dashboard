@@ -3,7 +3,7 @@
   flex-direction: column;
   align-items: center;
   align-self: stretch;
-  gap: 12px;
+  gap: 16px;
   padding: 16px;
   border: 1px solid var(--Foundation-grey-scale-Light, #f0f1f3);
   border-radius: 16px;
@@ -35,8 +35,8 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: #12324f;
-  font-size: 15px;
+  color: var(--app-navy);
+  font-size: 20px;
   font-weight: 700;
 }
 
@@ -73,4 +73,12 @@
   .product-grid {
     grid-template-columns: 1fr;
   }
+}
+
+// Figma: outlined add button on the products board (scoped; the shared .app-add-btn is untouched).
+.product-board__toolbar .app-add-btn {
+  min-width: 160px;
+  border-color: #cae3fd;
+  background: #fff;
+  color: var(--app-accent);
 }

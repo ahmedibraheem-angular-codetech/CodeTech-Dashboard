@@ -432,3 +432,11 @@ app-service-detail {
     height: 72px;
   }
 }
+
+// Figma: delete uses the same #e5001e red as the product/project detail delete.
+.service-detail__delete.p-button {
+  --p-button-outlined-danger-color: #e5001e;
+  --p-button-outlined-danger-hover-background: #e5001e14;
+  border-color: #e5001e33;
+  color: #e5001e;
+}

@@ -15,6 +15,7 @@
         <app-button
           class="editor-draft"
           styleClass="editor-draft__button"
+          icon="pi pi-undo"
           variant="outlined"
           [disabled]="saving()"
           [label]="labels().undo ?? ''"
@@ -40,6 +41,7 @@
         (clicked)="publishChange.emit(!published())"
       />
       <app-button
+        icon="pi pi-save"
         [disabled]="saving()"
         [loading]="saving()"
         [label]="labels().save"

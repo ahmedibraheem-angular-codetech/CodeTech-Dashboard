@@ -23,7 +23,10 @@
     />
 
     <div class="inquiry-layout" [class.has-notes]="inquiry.notes.length > 0">
-      <app-inquiry-detail-details [inquiry]="inquiry" />
+      <app-inquiry-detail-details
+        [inquiry]="inquiry"
+        [productLabelKey]="inbox() === 'project_requests' ? 'inquiry.service' : 'inquiry.product'"
+      />
 
       <app-inquiry-detail-timeline [steps]="steps()" />
 

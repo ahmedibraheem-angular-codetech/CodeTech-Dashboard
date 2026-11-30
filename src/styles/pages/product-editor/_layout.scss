@@ -143,3 +143,87 @@ app-product-editor .locale-switch__option.is-active {
 .editor-section--stats {
   grid-area: stats;
 }
+
+/* Figma 4-المنتجات "add product" info step: columns 656/402, 14px gaps, 130px description. */
+.editor-layout--product {
+  grid-template-columns: minmax(0, 656fr) minmax(0, 402fr);
+  gap: 14px;
+}
+
+.editor-layout--product > .editor-layout__main,
+.editor-layout--product > .editor-layout__side {
+  gap: 14px;
+}
+
+.editor-layout--product .editor-section--info textarea {
+  height: 130px;
+  min-height: 130px;
+}
+
+// Figma edit header: only save, undo and delete (in that order from the title side).
+// Draft and publish/unpublish stay in the shell (logic untouched); in edit mode they are the 2nd and 3rd
+// last actions, so they are hidden here per editor host. Create mode has a single action and is unaffected.
+app-product-editor,
+app-service-editor,
+app-project-editor {
+  .page-header__actions > .editor-draft:nth-last-child(2),
+  .page-header__actions > .editor-draft:nth-last-child(3) {
+    display: none;
+  }
+
+  .page-header__actions > :last-child:not(:first-child) {
+    order: -3;
+  }
+
+  .page-header__actions > .editor-draft:nth-last-child(4) {
+    order: -2;
+  }
+
+  .page-header__actions > app-button:last-child:not(:first-child) .p-button {
+    height: 46px;
+    border-radius: 14px;
+    font-weight: 700;
+  }
+
+  .page-header__actions > app-button:first-child:not(.editor-draft):not(:last-child) {
+    --p-button-outlined-danger-color: #e5001e;
+    --p-button-outlined-danger-border-color: #e5001e33;
+    --p-button-border-radius: 14px;
+  }
+}
+
+// Figma edit header sizing (about 51px high, ~13px gap, widths 157/130/129). Products and Projects only;
+// the Services editor header keeps the 46px sizing above.
+app-product-editor,
+app-project-editor {
+  .page-header__actions {
+    gap: 13px;
+  }
+
+  .page-header__actions > app-button:last-child:not(:first-child) .p-button,
+  .page-header__actions > .editor-draft:nth-last-child(4) .p-button,
+  .page-header__actions > app-button:first-child:not(.editor-draft):not(:last-child) .p-button {
+    height: 51px;
+    padding-inline: 24px;
+  }
+
+  .page-header__actions > app-button:last-child:not(:first-child) .p-button {
+    min-width: 157px;
+  }
+
+  .page-header__actions > .editor-draft:nth-last-child(4) .p-button {
+    min-width: 130px;
+  }
+
+  .page-header__actions > app-button:first-child:not(.editor-draft):not(:last-child) .p-button {
+    min-width: 129px;
+  }
+}
+
+// The save icon adds width; trim the save padding so the button stays at the Figma ~157px.
+app-product-editor,
+app-project-editor {
+  .page-header__actions > app-button:last-child:not(:first-child) .p-button {
+    padding-inline: 16px;
+  }
+}

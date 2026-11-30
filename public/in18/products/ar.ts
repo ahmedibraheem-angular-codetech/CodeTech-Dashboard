@@ -7,6 +7,7 @@ export const ar: { [K in keyof typeof en]: string } = {
   'product.edit': 'تعديل بيانات المنتج',
   'product.catalog': 'المنتجات',
   'product.saveDraft': 'حفظ كمسودة',
+  'product.undo': 'تراجع',
   'product.publish': 'نشر',
   'product.unpublish': 'إلغاء النشر',
   'product.next': 'التالي',

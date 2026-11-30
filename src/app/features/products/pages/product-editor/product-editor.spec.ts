@@ -176,7 +176,7 @@ describe('ProductEditor', () => {
     expect(root.textContent).toContain('إلغاء النشر');
     expect(router.url).toBe('/');
 
-    clickButton(root, 'حفظ');
+    clickButton(root, 'حفظ التعديلات');
     await settle(fixture);
     expect((await firstValueFrom(api.get('info-system')))?.published).toBe(true);
     expect(router.url).toBe('/products');
@@ -388,7 +388,7 @@ describe('ProductEditor', () => {
         editor.updatePublished(false);
         editor.updatePublished(true);
         editor.finish();
-        for (const label of ['حفظ كمسودة', 'إلغاء النشر', 'حفظ']) {
+        for (const label of ['حفظ كمسودة', 'إلغاء النشر', 'حفظ التعديلات']) {
           clickButton(root, label);
         }
         await settle(fixture);
@@ -407,7 +407,7 @@ describe('ProductEditor', () => {
       const before = await firstValueFrom(api.list());
       expect(fixture.componentInstance.status()).toBe('missing');
 
-      for (const label of ['حفظ كمسودة', 'إلغاء النشر', 'حفظ']) {
+      for (const label of ['حفظ كمسودة', 'إلغاء النشر', 'حفظ التعديلات']) {
         clickButton(root, label);
       }
       await settle(fixture);

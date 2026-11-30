@@ -66,7 +66,20 @@
         <div class="about-split">
           @for (group of view(); track group.id) {
             <div class="about-note">
-              <h3>{{ group.title }}</h3>
+              <div class="about-note__head">
+                <span class="about-note__chip" aria-hidden="true">
+                  @if (group.id === 'vision') {
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                      <circle cx="8" cy="8" r="5" stroke="currentColor" stroke-width="1.5" />
+                    </svg>
+                  } @else {
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                      <path d="M3 5h10M3 8h10M3 11h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                    </svg>
+                  }
+                </span>
+                <h3>{{ group.title }}</h3>
+              </div>
               <ul class="check-list">
                 @for (point of group.points; track $index) {
                   <li>

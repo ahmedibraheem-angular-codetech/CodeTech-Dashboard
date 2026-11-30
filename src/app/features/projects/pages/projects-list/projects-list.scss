@@ -6,8 +6,8 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: #12324f;
-  font-size: 15px;
+  color: var(--app-navy);
+  font-size: 20px;
   font-weight: 700;
 }
 
@@ -28,7 +28,7 @@
 .project-grid {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
   width: 100%;
   padding: 16px;
   border: 1px solid #f0f1f3;
@@ -47,7 +47,7 @@
 .project-grid__cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 16px;
 }
 
 .project-tile {
@@ -84,9 +84,10 @@
 
 .project-tile__actions {
   position: absolute;
-  top: 12px;
-  left: 12px;
+  top: 24px;
+  left: 24px;
   display: flex;
+  direction: ltr;
   gap: 8px;
 }
 
@@ -109,7 +110,7 @@
 
 .project-tile__icon--danger {
   background: #fceeee;
-  color: #e11d48;
+  color: #e5001e;
 }
 
 .project-tile__body {
@@ -132,14 +133,18 @@
 
 .project-tile__head p-toggleswitch {
   flex-shrink: 0;
+  --p-toggleswitch-width: 36px;
+  --p-toggleswitch-height: 20px;
+  --p-toggleswitch-handle-size: 14px;
+  --p-toggleswitch-gap: 3px;
 }
 
 .project-tile__head h2 {
   margin: 0;
   color: #002951;
-  font-size: 16px;
+  font-size: 20px;
   font-weight: 700;
-  line-height: 1.6;
+  line-height: 1.2;
 }
 
 .project-tile__head a {
@@ -149,9 +154,9 @@
 
 .project-tile__body > p {
   margin: 0;
-  color: #64748b;
-  font-size: 13px;
-  line-height: 1.7;
+  color: #576e8a;
+  font-size: 12px;
+  line-height: 20px;
 }
 
 .project-tile__tags {
@@ -172,13 +177,13 @@
   justify-content: center;
   gap: 8px;
   min-width: 0;
-  height: 40px;
+  height: 36px;
   padding: 8px 12px;
   border-radius: 12px;
   background: #f7f7f7;
   backdrop-filter: blur(17.6px);
   color: #64748b;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
@@ -189,4 +194,12 @@
   .project-grid__cards {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+// Figma: outlined add button on the projects board (scoped; shared .app-add-btn untouched).
+.project-grid__toolbar .app-add-btn {
+  min-width: 160px;
+  border-color: #cae3fd;
+  background: #fff;
+  color: var(--app-accent);
 }

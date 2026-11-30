@@ -638,3 +638,105 @@ app-social-link-card {
     grid-column: auto;
   }
 }
+
+/* Figma match (section 9, social links): scoped to .social-page */
+.social-page .locale-switch__option.is-active {
+  background: #f4f6f8;
+}
+
+.social-page .social-panel__head {
+  gap: 12px;
+}
+
+.social-page .social-panel__head h2 {
+  font-size: 20px;
+}
+
+.social-page .social-panel__icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #f4f6fb;
+  color: #64748b;
+  font-size: 16px;
+}
+
+.social-page .social-fields .field__label {
+  color: #44576f;
+  font-size: 14px;
+}
+
+[dir='rtl'] .social-page .social-panel .p-iconfield .p-inputicon {
+  inset-inline-start: auto;
+  inset-inline-end: auto;
+  right: auto;
+  left: 16px;
+}
+
+[dir='rtl'] .social-page .social-panel .p-iconfield input,
+[dir='rtl'] .social-page .social-panel .p-iconfield input[dir='ltr'] {
+  padding-right: 16px;
+  padding-left: 44px;
+  text-align: right;
+}
+
+.social-page .social-card__head h3 {
+  color: #44576f;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+[dir='rtl'] .social-page .social-card__input {
+  text-align: right;
+}
+
+.social-page .social-card__icon-btn:first-child {
+  color: #1c81d3;
+}
+
+.social-page .social-card__icon-btn:last-child {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: #f1f3f5;
+}
+
+.social-page .social-footer__actions {
+  flex: 0 1 592px;
+  flex-wrap: nowrap;
+  gap: 10px;
+}
+
+.social-page .social-footer__meta {
+  color: #44576f;
+  font-size: 14px;
+}
+
+@media (max-width: 767px) {
+  .social-page .social-footer__actions {
+    flex: 1 1 100%;
+  }
+}
+
+.social-page .social-footer__actions app-button {
+  display: block;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.social-page .social-footer__actions .p-button {
+  width: 100%;
+  height: 48px;
+  border-radius: 16px;
+}
+
+.social-page .social-page__cancel.p-button {
+  border-color: #eceef1;
+  background: #f8f8f9;
+  color: #94a3b8;
+  font-weight: 400;
+}
+
+.social-page .social-page__cancel.p-button .p-button-label {
+  font-weight: 400;
+}

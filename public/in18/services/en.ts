@@ -16,6 +16,8 @@ export const en = {
   'service.notFound': 'This Service Could Not Be Found.',
   'service.back': 'Back To Services',
   'service.saveDraft': 'Save As Draft',
+  'service.undo': 'Undo',
+  'service.saveChanges': 'Save changes',
   'service.publish': 'Publish',
   'service.unpublish': 'Unpublish',
   'service.next': 'Next',
