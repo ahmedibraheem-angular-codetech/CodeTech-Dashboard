@@ -62,7 +62,7 @@ describe('ArticlesPanel statistics cards', () => {
 
   it('shows zeros for every card when the article list is empty', () => {
     const cards = setup([]).componentInstance.cards();
-    expect(cards.map((card) => card.id)).toEqual(['total', 'published', 'draft', 'unpublished']);
+    expect(cards.map((card) => card.id)).toEqual(['total', 'published', 'featured', 'unpublished']);
     expect(cards.map((card) => card.value)).toEqual(['0', '0', '0', '0']);
   });
 
@@ -78,7 +78,7 @@ describe('ArticlesPanel statistics cards', () => {
 
     expect(cards.find((card) => card.id === 'total')?.value).toBe('6');
     expect(cards.find((card) => card.id === 'published')?.value).toBe('2');
-    expect(cards.find((card) => card.id === 'draft')?.value).toBe('3');
+    expect(cards.find((card) => card.id === 'featured')?.value).toBe('0');
     expect(cards.find((card) => card.id === 'unpublished')?.value).toBe('1');
   });
 
@@ -91,8 +91,8 @@ describe('ArticlesPanel statistics cards', () => {
       id: 'total',
       title: 'knowledge.stat.total',
       icon: 'pi pi-file',
-      iconColor: '#e11d48',
-      iconBackground: '#ffe4e6',
+      iconColor: '#16a34a',
+      iconBackground: '#dcfce7',
       trend: undefined,
       caption: '',
     });
@@ -100,22 +100,22 @@ describe('ArticlesPanel statistics cards', () => {
       id: 'published',
       title: 'knowledge.stat.published',
       icon: 'pi pi-check-circle',
-      iconColor: '#f59e0b',
-      iconBackground: '#ffedd5',
-    });
-    expect(draft).toMatchObject({
-      id: 'draft',
-      title: 'knowledge.stat.draft',
-      icon: 'pi pi-file-edit',
       iconColor: '#3b82f6',
       iconBackground: '#dbeafe',
+    });
+    expect(draft).toMatchObject({
+      id: 'featured',
+      title: 'knowledge.stat.featured',
+      icon: 'pi pi-star',
+      iconColor: '#f59e0b',
+      iconBackground: '#ffedd5',
     });
     expect(unpublished).toMatchObject({
       id: 'unpublished',
       title: 'knowledge.stat.unpublished',
       icon: 'pi pi-eye-slash',
-      iconColor: '#16a34a',
-      iconBackground: '#dcfce7',
+      iconColor: '#e11d48',
+      iconBackground: '#ffe4e6',
     });
   });
 
@@ -142,7 +142,11 @@ describe('ArticlesPanel statistics cards', () => {
       trend: undefined,
       caption: '',
     });
-    expect(cards.find((c) => c.id === 'draft')).toMatchObject({ trend: undefined, caption: '' });
+    expect(cards.find((c) => c.id === 'featured')).toMatchObject({
+      value: '3',
+      trend: undefined,
+      caption: '',
+    });
   });
 
   it('recomputes card values when the articles input changes', () => {
@@ -150,7 +154,7 @@ describe('ArticlesPanel statistics cards', () => {
     expect(fixture.componentInstance.cards().map((card) => card.value)).toEqual([
       '1',
       '0',
-      '1',
+      '0',
       '0',
     ]);
 
@@ -165,7 +169,7 @@ describe('ArticlesPanel statistics cards', () => {
     expect(fixture.componentInstance.cards().map((card) => card.value)).toEqual([
       '4',
       '1',
-      '1',
+      '0',
       '2',
     ]);
   });

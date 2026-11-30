@@ -120,12 +120,17 @@
   border-radius: 50%;
 }
 
+// Figma topbar breadcrumb: white 48px pill; ancestors are muted and regular,
+// the current page is dark and bold; the home icon sits in a bordered circle.
 .crumbs {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+  max-width: 100%;
   min-height: 48px;
   padding: 0 16px;
+  overflow: hidden;
   border: 1px solid var(--app-border);
   border-radius: 16px;
   background: var(--app-surface);
@@ -133,17 +138,44 @@
   font-size: var(--app-font-sm);
 }
 
+.crumbs > .pi-home {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  border: 1px solid #b8c3d4;
+  border-radius: 50%;
+  color: #7087a8;
+  font-size: 12px;
+}
+
 .crumbs a {
+  flex: none;
+  color: var(--app-muted);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.crumbs a:hover {
   color: var(--app-text);
-  font-weight: 700;
+}
+
+.crumbs > .pi-angle-left,
+.crumbs > .pi-angle-right {
+  flex: none;
+  font-size: 11px;
 }
 
 .crumbs [aria-current='page'] {
-  display: -webkit-box;
-  min-width: 8ch;
+  flex: 1 1 0;
+  min-width: 0;
   overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  color: var(--app-text);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .search-pop {

@@ -16,7 +16,21 @@
       <span class="app-confirm__badge" aria-hidden="true"><i class="pi pi-trash"></i></span>
     }
     <h2 class="app-confirm__title" [id]="titleId">{{ title() }}</h2>
-    <p class="app-confirm__message">{{ message() }}</p>
+    <p class="app-confirm__message">{{ messageParts().before }}@if (messageParts().hit) {<span class="app-confirm__emphasis">{{ messageParts().hit }}</span>}{{ messageParts().after }}</p>
+    @if (summary().length) {
+      <div class="app-confirm__summary" [class.app-confirm__summary--inset]="summaryInset()">
+        @for (row of summary(); track row.label) {
+          <div class="app-confirm__summary-row">
+            <span class="app-confirm__summary-label">{{ row.label }}</span>
+            @if (row.chip) {
+              <span class="app-confirm__summary-chip">{{ row.value }}</span>
+            } @else {
+              <span class="app-confirm__summary-value">{{ row.value }}</span>
+            }
+          </div>
+        }
+      </div>
+    }
   </div>
   <ng-template #footer>
     <app-button

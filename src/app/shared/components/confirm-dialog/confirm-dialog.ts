@@ -3,11 +3,18 @@ import {
   Component,
   HostListener,
   ViewEncapsulation,
+  computed,
   signal,
 } from '@angular/core';
 import { Dialog } from 'primeng/dialog';
 
 import { AppButton } from '../app-button/app-button';
+
+export interface ConfirmSummaryRow {
+  label: string;
+  value: string;
+  chip?: boolean;
+}
 
 export interface ConfirmOptions {
   title: string;
@@ -15,6 +22,9 @@ export interface ConfirmOptions {
   confirmLabel: string;
   cancelLabel: string;
   danger?: boolean;
+  summary?: readonly ConfirmSummaryRow[];
+  summaryInset?: boolean;
+  emphasis?: string;
 }
 
 let nextTitleId = 0;
@@ -35,6 +45,18 @@ export class ConfirmDialog {
   readonly confirmLabel = signal('');
   readonly cancelLabel = signal('');
   readonly danger = signal(false);
+  readonly summary = signal<readonly ConfirmSummaryRow[]>([]);
+  readonly summaryInset = signal(false);
+  readonly emphasis = signal('');
+  readonly messageParts = computed(() => {
+    const text = this.message();
+    const hit = this.emphasis();
+    const at = hit ? text.indexOf(hit) : -1;
+    if (at < 0) {
+      return { before: text, hit: '', after: '' };
+    }
+    return { before: text.slice(0, at), hit, after: text.slice(at + hit.length) };
+  });
   private pending: ((value: boolean) => void) | undefined;
   private settled = false;
 
@@ -44,6 +66,9 @@ export class ConfirmDialog {
     this.confirmLabel.set(options.confirmLabel);
     this.cancelLabel.set(options.cancelLabel);
     this.danger.set(options.danger ?? false);
+    this.summary.set(options.summary ?? []);
+    this.summaryInset.set(options.summaryInset ?? false);
+    this.emphasis.set(options.emphasis ?? '');
     this.settled = false;
     this.visible.set(true);
     return new Promise((resolve) => {

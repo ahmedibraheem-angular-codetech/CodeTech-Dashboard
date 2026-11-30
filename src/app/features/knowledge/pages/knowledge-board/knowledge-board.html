@@ -1,31 +1,33 @@
 <section class="page knowledge-board">
   <app-page-header [title]="lang.t('nav.knowledge')" [subtitle]="subtitle()">
-    <p-datepicker
-      styleClass="knowledge-board__datepicker"
-      inputStyleClass="knowledge-board__datepicker-input"
-      panelStyleClass="knowledge-board__datepicker-panel"
-      dateFormat="yy-mm-dd"
-      dataType="string"
-      iconDisplay="button"
-      appendTo="body"
-      [ngModel]="dateFilter()"
-      (ngModelChange)="setDateFilter($event)"
-      [showIcon]="true"
-      [showOnFocus]="false"
-      [showButtonBar]="true"
-      [disabled]="state() === 'loading'"
-      [placeholder]="lang.t('knowledge.filterByDate')"
-      [ariaLabel]="lang.t('knowledge.filterByDate')"
-      [iconAriaLabel]="lang.t('knowledge.filterByDate')"
-    />
     <app-button
       *appHasPermission="'knowledge_center.create'"
       icon="pi pi-plus"
-      iconPos="end"
+      iconPos="start"
       styleClass="app-add-btn"
       [label]="addLabel()"
       (clicked)="add()"
     />
+    @if (tab() === 'articles') {
+      <p-datepicker
+        styleClass="knowledge-board__datepicker"
+        inputStyleClass="knowledge-board__datepicker-input"
+        panelStyleClass="knowledge-board__datepicker-panel"
+        dateFormat="yy-mm-dd"
+        dataType="string"
+        iconDisplay="button"
+        appendTo="body"
+        [ngModel]="dateFilter()"
+        (ngModelChange)="setDateFilter($event)"
+        [showIcon]="true"
+        [showOnFocus]="false"
+        [showButtonBar]="true"
+        [disabled]="state() === 'loading'"
+        [placeholder]="lang.t('knowledge.filterByDate')"
+        [ariaLabel]="lang.t('knowledge.filterByDate')"
+        [iconAriaLabel]="lang.t('knowledge.filterByDate')"
+      />
+    }
   </app-page-header>
 
   <app-page-tabs [tabs]="tabs()" [value]="tab()" (valueChange)="setTab($event)" />

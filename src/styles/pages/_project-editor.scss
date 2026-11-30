@@ -118,3 +118,7 @@ app-project-editor .editor-section--features .feature-card__tab {
     grid-template-columns: 1fr;
   }
 }
+
+app-project-info-step .editor-section--soft .feature-card {
+  position: relative;
+}

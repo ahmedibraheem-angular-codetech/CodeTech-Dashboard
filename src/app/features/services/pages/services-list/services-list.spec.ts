@@ -304,7 +304,7 @@ describe('ServicesPage', () => {
     expect(ask).toHaveBeenCalledTimes(1);
     expect(ask.mock.calls[0]![0]).toMatchObject({
       title: 'حذف الخدمة',
-      message: 'هل تريد حذف هذه الخدمة؟',
+      message: 'هل أنت متأكد من حذف هذه الخدمة؟ سيتم حذف جميع بيانات الخدمة والصور والمميزات المرتبطة بها بشكل نهائي.',
       danger: true,
     });
     expect(cards(root)).toHaveLength(6);

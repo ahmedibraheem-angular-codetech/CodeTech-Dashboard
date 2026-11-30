@@ -10,7 +10,7 @@ export const ar: { [K in keyof typeof en]: string } = {
   'service.deleteAction': 'حذف الخدمة',
   'service.publishToggle': 'عرض الخدمة في الموقع',
   'service.deleteTitle': 'حذف الخدمة',
-  'service.deleteMessage': 'هل تريد حذف هذه الخدمة؟',
+  'service.deleteMessage': 'هل أنت متأكد من حذف هذه الخدمة؟ سيتم حذف جميع بيانات الخدمة والصور والمميزات المرتبطة بها بشكل نهائي.',
   'service.deleted': 'تم حذف الخدمة',
   'service.saved': 'تم حفظ الخدمة',
   'service.draftSaved': 'تم حفظ المسودة',

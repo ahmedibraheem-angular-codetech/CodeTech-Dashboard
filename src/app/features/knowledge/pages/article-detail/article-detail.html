@@ -58,7 +58,8 @@
         variant="danger"
         [outlined]="true"
         icon="pi pi-trash"
-        [ariaLabel]="lang.t('knowledge.delete')"
+        iconPos="end"
+        [label]="lang.t('knowledge.delete')"
         (clicked)="remove()"
       />
     </app-page-header>
@@ -71,19 +72,6 @@
             <h2>{{ lang.t('knowledge.dataCard') }}</h2>
           </header>
           <div class="kb-detail__fields">
-            <app-info-field [label]="lang.t('knowledge.idLabel')">
-              <span class="kb-detail__id" dir="ltr">
-                <bdi>{{ displayId() }}</bdi>
-                <button
-                  type="button"
-                  class="kb-detail__copy"
-                  [attr.aria-label]="lang.t('knowledge.copyId')"
-                  (click)="copyId()"
-                >
-                  <i class="pi pi-copy" aria-hidden="true"></i>
-                </button>
-              </span>
-            </app-info-field>
             <app-info-field [label]="lang.t('knowledge.fieldTitle')">
               <i class="pi pi-align-right kb-detail__field-icon" aria-hidden="true"></i>
               <span>{{ title() || '—' }}</span>
@@ -169,11 +157,11 @@
               <div class="kb-detail__media-empty">—</div>
             }
             <div class="kb-detail__fields kb-detail__fields--stack">
-              <app-info-field [label]="lang.t('knowledge.fieldImageTitle')">
+              <app-info-field [label]="lang.t('knowledge.coverImageTitle')">
                 <i class="pi pi-align-right kb-detail__field-icon" aria-hidden="true"></i>
                 <span>{{ imageText('coverTitle') }}</span>
               </app-info-field>
-              <app-info-field [label]="lang.t('knowledge.fieldImageAlt')">
+              <app-info-field [label]="lang.t('knowledge.coverImageAlt')">
                 <i class="pi pi-align-right kb-detail__field-icon" aria-hidden="true"></i>
                 <span>{{ imageText('coverAlt') }}</span>
               </app-info-field>
@@ -197,11 +185,11 @@
               <div class="kb-detail__media-empty">—</div>
             }
             <div class="kb-detail__fields kb-detail__fields--stack">
-              <app-info-field [label]="lang.t('knowledge.fieldImageTitle')">
+              <app-info-field [label]="lang.t('knowledge.thumbImageTitle')">
                 <i class="pi pi-align-right kb-detail__field-icon" aria-hidden="true"></i>
                 <span>{{ imageText('thumbnailTitle') }}</span>
               </app-info-field>
-              <app-info-field [label]="lang.t('knowledge.fieldImageAlt')">
+              <app-info-field [label]="lang.t('knowledge.thumbImageAlt')">
                 <i class="pi pi-align-right kb-detail__field-icon" aria-hidden="true"></i>
                 <span>{{ imageText('thumbnailAlt') }}</span>
               </app-info-field>

@@ -8,7 +8,7 @@ export const en = {
   'service.deleteAction': 'Delete Service',
   'service.publishToggle': 'Show Service On The Site',
   'service.deleteTitle': 'Delete Service',
-  'service.deleteMessage': 'Do You Want To Delete This Service?',
+  'service.deleteMessage': 'Are you sure you want to delete this service? All service data, images and features linked to it will be permanently deleted.',
   'service.deleted': 'Service Deleted',
   'service.saved': 'Service Saved',
   'service.draftSaved': 'Draft Saved',

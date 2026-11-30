@@ -40,7 +40,6 @@ import {
   articleExcerpt,
   articleTitle,
   categoryName,
-  formatStampDate,
   formatStampTime,
 } from '../../utils/knowledge-format';
 
@@ -69,7 +68,7 @@ interface ArticleStatDef {
   readonly iconColor: string;
   readonly iconBackground: string;
 
-  readonly metric: 'total' | ArticleStatus;
+  readonly metric: 'total' | 'published' | 'featured' | 'unpublished';
 }
 
 const ARTICLE_STAT_DEFS: readonly ArticleStatDef[] = [
@@ -77,32 +76,32 @@ const ARTICLE_STAT_DEFS: readonly ArticleStatDef[] = [
     id: 'total',
     titleKey: 'knowledge.stat.total',
     icon: 'pi pi-file',
-    iconColor: '#e11d48',
-    iconBackground: '#ffe4e6',
+    iconColor: '#16a34a',
+    iconBackground: '#dcfce7',
     metric: 'total',
   },
   {
     id: 'published',
     titleKey: 'knowledge.stat.published',
     icon: 'pi pi-check-circle',
-    iconColor: '#f59e0b',
-    iconBackground: '#ffedd5',
+    iconColor: '#3b82f6',
+    iconBackground: '#dbeafe',
     metric: 'published',
   },
   {
-    id: 'draft',
-    titleKey: 'knowledge.stat.draft',
-    icon: 'pi pi-file-edit',
-    iconColor: '#3b82f6',
-    iconBackground: '#dbeafe',
-    metric: 'draft',
+    id: 'featured',
+    titleKey: 'knowledge.stat.featured',
+    icon: 'pi pi-star',
+    iconColor: '#f59e0b',
+    iconBackground: '#ffedd5',
+    metric: 'featured',
   },
   {
     id: 'unpublished',
     titleKey: 'knowledge.stat.unpublished',
     icon: 'pi pi-eye-slash',
-    iconColor: '#16a34a',
-    iconBackground: '#dcfce7',
+    iconColor: '#e11d48',
+    iconBackground: '#ffe4e6',
     metric: 'unpublished',
   },
 ];
@@ -193,7 +192,7 @@ export class ArticlesPanel {
             ? (remote?.published ?? byStatus.published)
             : def.metric === 'unpublished'
               ? (remote?.unpublished ?? byStatus.unpublished)
-              : byStatus.draft;
+              : (remote?.featured ?? 0);
       const trend =
         def.metric === 'total'
           ? (remote?.totalChangePct ?? undefined)
@@ -201,7 +200,7 @@ export class ArticlesPanel {
             ? (remote?.publishedChangePct ?? undefined)
             : def.metric === 'unpublished'
               ? (remote?.unpublishedChangePct ?? undefined)
-              : undefined;
+              : (remote?.featuredChangePct ?? undefined);
       return this.toStatCard(def, value, caption, trend);
     });
   });
@@ -220,23 +219,23 @@ export class ArticlesPanel {
   readonly columns = computed<DataTableColumn<ArticleRow>[]>(() => {
     this.lang.language();
     return [
-      { key: 'id', header: 'ID', field: 'displayId', width: '110px', dir: 'ltr' },
-      { key: 'article', header: this.lang.t('knowledge.col.article'), width: '380px' },
+      { key: 'id', header: 'ID', field: 'displayId', width: '104px', dir: 'ltr' },
+      { key: 'article', header: this.lang.t('knowledge.col.article'), width: '300px' },
       { key: 'category', header: this.lang.t('knowledge.col.category'), field: 'category' },
-      { key: 'reading', header: this.lang.t('knowledge.col.reading'), width: '130px' },
+      { key: 'reading', header: this.lang.t('knowledge.col.reading'), width: '110px' },
       {
         key: 'status',
         header: this.lang.t('knowledge.col.status'),
         field: 'status',
         kind: 'badge',
-        width: '140px',
+        width: '136px',
       },
       {
         key: 'when',
         header: this.lang.t('knowledge.col.date'),
         field: 'when',
         kind: 'datetime',
-        width: '240px',
+        width: '210px',
       },
       {
         key: 'actions',
@@ -274,7 +273,7 @@ export class ArticlesPanel {
           tone: STATUS_TONE[item.status],
         },
         when: {
-          date: formatStampDate(item.publishedAt, locale),
+          date: item.publishedAt.slice(0, 10),
           time: formatStampTime(item.publishedAt, locale),
         },
         source: item,

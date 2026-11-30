@@ -51,13 +51,15 @@
 
 .inquiry__heading h1 {
   margin: 0;
+  color: #002951;
+  font-size: 28px;
 }
 
 .inquiry__when {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: #94a3b8;
+  color: #6f8bac;
   font-size: 13px;
 }
 
@@ -77,22 +79,35 @@
   --p-button-border-radius: 14px;
   --p-button-padding-y: 0;
   --p-button-padding-x: 14px;
-  --p-button-outlined-secondary-border-color: var(--app-border);
-  --p-button-outlined-secondary-color: #334155;
+  --p-button-outlined-secondary-border-color: #dce3eb;
+  --p-button-outlined-secondary-color: #576e8a;
 
-  height: 44px;
-  font-size: 14px;
+  height: 48px;
+  font-size: 13px;
   font-weight: 500;
 }
 
+.inquiry-btn .p-button-label {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.inquiry__heading .inquiry-badge {
+  padding-block: 2px;
+}
+
+.inquiry__heading .inquiry-badge--new {
+  background: #f4f9fd;
+}
+
 .inquiry-btn--reply {
-  --p-button-outlined-secondary-color: #2f6fed;
-  --p-button-outlined-secondary-border-color: #d6e4fb;
+  --p-button-outlined-secondary-color: #1c81d3;
+  --p-button-outlined-secondary-border-color: #cae3fd;
 }
 
 .inquiry-btn--danger {
-  --p-button-outlined-danger-color: #e11d48;
-  --p-button-outlined-danger-border-color: #f9d5dc;
+  --p-button-outlined-danger-color: #dc2626;
+  --p-button-outlined-danger-border-color: #fecaca;
 }
 
 .inquiry-badge {
@@ -231,7 +246,7 @@
 }
 
 .inquiry-field__label {
-  color: #94a3b8;
+  color: #6f8bac;
   font-size: 12px;
   font-weight: 500;
 }
@@ -244,9 +259,9 @@
   justify-content: flex-start;
   gap: 8px;
   min-width: 0;
-  color: var(--app-text);
+  color: #323e52;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .inquiry-field__value {

@@ -55,3 +55,9 @@ app-services-page {
     padding: 10px;
   }
 }
+
+// Figma: the add button on the services board measures about 175x43 (scoped; shared .app-add-btn untouched).
+.services-board app-page-header .app-add-btn.p-button {
+  min-width: 175px;
+  height: 43px;
+}

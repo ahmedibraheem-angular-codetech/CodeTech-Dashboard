@@ -82,6 +82,31 @@
   letter-spacing: 0.02em;
 }
 
+// Figma: stat cards sit above the articles/categories tabs. Reorder with flex
+// order only; the [hidden] guard keeps tab switching intact.
+.page.knowledge-board > div[hidden] {
+  display: none !important;
+}
+
+.page.knowledge-board > div:not([hidden]),
+.page.knowledge-board app-knowledge-articles-panel {
+  display: contents;
+}
+
+.page.knowledge-board app-statistics-cards {
+  order: 1;
+}
+
+.page.knowledge-board app-page-tabs {
+  order: 2;
+}
+
+.page.knowledge-board .knowledge-table,
+.page.knowledge-board app-knowledge-categories-panel,
+.page.knowledge-board app-state-view {
+  order: 3;
+}
+
 .page.knowledge-board app-statistics-cards .stats {
   gap: 12px;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -113,6 +138,11 @@
 .knowledge-table .app-data-table__grid th,
 .knowledge-table .app-data-table__grid td {
   padding-block: 16px;
+}
+
+.knowledge-table .app-data-table__grid .p-datatable-thead > tr > th,
+.knowledge-table .app-data-table__grid .p-datatable-tbody > tr > td {
+  padding-inline: 12px;
 }
 
 .kb-more.p-button {
@@ -201,4 +231,17 @@
     transform: rotate(45deg);
     pointer-events: none;
   }
+}
+
+/* Knowledge delete-category dialog: white inset count row + status dot (feature-scoped) */
+.app-confirm__summary--inset .app-confirm__summary-row + .app-confirm__summary-row {
+  padding: 10px 14px;
+  border: 1px solid #e4ebf5;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.app-confirm__summary--inset .app-confirm__summary-chip::after {
+  content: "•";
+  margin-inline-start: 6px;
 }

@@ -35,6 +35,7 @@ import {
   type ArticleStatusChange,
 } from '../../components/articles-panel/articles-panel';
 import { CategoriesPanel } from '../../components/categories-panel/categories-panel';
+import { categoryName } from '../../utils/knowledge-format';
 import { mapArticleListItem } from '../../services/knowledge.mapper';
 import type { ArticleListQuery, ArticleStatus } from '../../models/knowledge.model';
 import {
@@ -375,9 +376,20 @@ export class KnowledgeBoard {
       this.messages.add({ severity: 'warn', summary: this.lang.t('knowledge.categoryInUse') });
       return;
     }
+    const name = categoryName(category, this.lang.language());
     const accepted = await this.confirm().ask({
-      title: this.lang.t('knowledge.deleteCategoryTitle'),
-      message: this.lang.t('knowledge.deleteCategoryMessage'),
+      title: this.lang.t('knowledge.deleteCategoryTitleNamed').replace('{name}', name),
+      message: this.lang.t('knowledge.deleteCategoryMessageNamed').replace('{name}', name),
+      emphasis: name,
+      summaryInset: true,
+      summary: [
+        {
+          label: name,
+          value: this.lang.t(category.published ? 'knowledge.active' : 'knowledge.inactive'),
+          chip: true,
+        },
+        { label: this.lang.t('knowledge.articleCount'), value: `${category.articleCount}` },
+      ],
       confirmLabel: this.lang.t('knowledge.delete'),
       cancelLabel: this.lang.t('common.cancel'),
       danger: true,

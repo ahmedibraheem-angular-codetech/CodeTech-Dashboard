@@ -317,7 +317,7 @@ describe('ServiceDetailPage', () => {
       root.querySelector<HTMLButtonElement>('.service-detail__delete')?.click();
       await settle(harness);
 
-      expect(document.body.textContent).toContain('هل تريد حذف هذه الخدمة؟');
+      expect(document.body.textContent).toContain('هل أنت متأكد من حذف هذه الخدمة؟ سيتم حذف جميع بيانات الخدمة والصور والمميزات المرتبطة بها بشكل نهائي.');
       const cancel = [...document.body.querySelectorAll('button')].find((button) =>
         button.textContent?.includes('إلغاء'),
       );

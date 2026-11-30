@@ -1,16 +1,23 @@
 <section class="page kb-editor">
-  <app-page-header [title]="title()" [subtitle]="ct('knowledge.editorSubtitle')">
+  <app-page-header [title]="title()">
     @if (mode === 'edit') {
       <app-button
-        *appHasPermission="'knowledge_center.delete'"
-        styleClass="kb-editor__action"
-        variant="danger"
-        [outlined]="true"
-        icon="pi pi-trash"
+        styleClass="kb-editor__primary"
+        [icon]="justSaved() ? 'pi pi-pencil' : 'pi pi-save'"
         iconPos="end"
-        [label]="ct('knowledge.delete')"
+        [label]="justSaved() ? ct('knowledge.edit') : ct('common.saveChanges')"
+        [loading]="saving()"
+        [disabled]="status() !== 'ready'"
+        (clicked)="save()"
+      />
+      <app-button
+        styleClass="kb-editor__action"
+        variant="outlined"
+        icon="pi pi-undo"
+        iconPos="end"
+        [label]="ct('knowledge.undo')"
         [disabled]="saving() || status() !== 'ready'"
-        (clicked)="remove()"
+        (clicked)="undo()"
       />
       <app-button
         *appHasPermission="'knowledge_center.update'"
@@ -23,24 +30,25 @@
         (clicked)="toggleFeatured()"
       />
       <app-button
+        *appHasPermission="'knowledge_center.delete'"
         styleClass="kb-editor__action"
-        variant="outlined"
-        icon="pi pi-undo"
+        variant="danger"
+        [outlined]="true"
+        icon="pi pi-trash"
         iconPos="end"
-        [label]="ct('knowledge.undo')"
+        [label]="ct('knowledge.delete')"
         [disabled]="saving() || status() !== 'ready'"
-        (clicked)="undo()"
-      />
-      <app-button
-        styleClass="kb-editor__primary"
-        [icon]="justSaved() ? 'pi pi-pencil' : 'pi pi-save'"
-        iconPos="end"
-        [label]="justSaved() ? ct('knowledge.edit') : ct('common.saveChanges')"
-        [loading]="saving()"
-        [disabled]="status() !== 'ready'"
-        (clicked)="save()"
+        (clicked)="remove()"
       />
     } @else {
+      <app-button
+        styleClass="kb-editor__primary"
+        icon="pi pi-send"
+        iconPos="end"
+        [label]="ct('knowledge.publish')"
+        [loading]="saving()"
+        (clicked)="publish()"
+      />
       <app-button
         styleClass="kb-editor__action"
         variant="outlined"
@@ -49,14 +57,6 @@
         [label]="ct('knowledge.saveDraft')"
         [disabled]="saving()"
         (clicked)="saveDraft()"
-      />
-      <app-button
-        styleClass="kb-editor__primary"
-        icon="pi pi-send"
-        iconPos="end"
-        [label]="ct('knowledge.publish')"
-        [loading]="saving()"
-        (clicked)="publish()"
       />
     }
   </app-page-header>
@@ -144,7 +144,7 @@
                     appendTo="body"
                     [fluid]="true"
                     [showIcon]="true"
-                    [placeholder]="ct('knowledge.fieldDate')"
+                    [placeholder]="ct('knowledge.fieldDatePh')"
                   />
                 </label>
 
@@ -157,8 +157,29 @@
                     [options]="readingOptions()"
                     optionLabel="label"
                     optionValue="value"
-                    [placeholder]="ct('knowledge.fieldReading')"
+                    [placeholder]="ct('knowledge.fieldReadingPh')"
                   />
+                </label>
+
+                <label class="field">
+                  <span class="field__label">{{ ct('knowledge.fieldExcerpt') }}</span>
+                  @if (locale() === 'ar') {
+                    <textarea
+                      pTextarea
+                      [fluid]="true"
+                      rows="4"
+                      formControlName="excerptAr"
+                      [placeholder]="ct('knowledge.fieldExcerptPh')"
+                    ></textarea>
+                  } @else {
+                    <textarea
+                      pTextarea
+                      [fluid]="true"
+                      rows="4"
+                      formControlName="excerptEn"
+                      [placeholder]="ct('knowledge.fieldExcerptPh')"
+                    ></textarea>
+                  }
                 </label>
 
                 <label class="field">
@@ -183,27 +204,6 @@
                       />
                       <p-inputicon class="pi pi-user" />
                     </p-iconfield>
-                  }
-                </label>
-
-                <label class="field">
-                  <span class="field__label">{{ ct('knowledge.fieldExcerpt') }}</span>
-                  @if (locale() === 'ar') {
-                    <textarea
-                      pTextarea
-                      [fluid]="true"
-                      rows="4"
-                      formControlName="excerptAr"
-                      [placeholder]="ct('knowledge.fieldExcerptPh')"
-                    ></textarea>
-                  } @else {
-                    <textarea
-                      pTextarea
-                      [fluid]="true"
-                      rows="4"
-                      formControlName="excerptEn"
-                      [placeholder]="ct('knowledge.fieldExcerptPh')"
-                    ></textarea>
                   }
                 </label>
 
@@ -232,12 +232,22 @@
                   <span class="field__label">{{ ct('knowledge.fieldSeoTitle') }}</span>
                   @if (locale() === 'ar') {
                     <p-iconfield>
-                      <input pInputText [fluid]="true" formControlName="seoTitleAr" />
+                      <input
+                        pInputText
+                        [fluid]="true"
+                        formControlName="seoTitleAr"
+                        [placeholder]="ct('knowledge.fieldSeoTitlePh')"
+                      />
                       <p-inputicon class="pi pi-align-left" />
                     </p-iconfield>
                   } @else {
                     <p-iconfield>
-                      <input pInputText [fluid]="true" formControlName="seoTitleEn" />
+                      <input
+                        pInputText
+                        [fluid]="true"
+                        formControlName="seoTitleEn"
+                        [placeholder]="ct('knowledge.fieldSeoTitlePh')"
+                      />
                       <p-inputicon class="pi pi-align-left" />
                     </p-iconfield>
                   }
@@ -246,7 +256,13 @@
                 <label class="field">
                   <span class="field__label">{{ ct('knowledge.fieldSlug') }}</span>
                   <p-iconfield>
-                    <input pInputText dir="ltr" [fluid]="true" formControlName="slug" />
+                    <input
+                      pInputText
+                      dir="ltr"
+                      [fluid]="true"
+                      formControlName="slug"
+                      [placeholder]="ct('knowledge.fieldSlugPh')"
+                    />
                     <p-inputicon class="pi pi-link" />
                   </p-iconfield>
                   @if (slugInvalid()) {
@@ -291,6 +307,7 @@
                       rows="4"
                       maxlength="160"
                       formControlName="seoDescriptionAr"
+                      [placeholder]="ct('knowledge.fieldSeoDescriptionPh')"
                     ></textarea>
                   } @else {
                     <textarea
@@ -299,6 +316,7 @@
                       rows="4"
                       maxlength="160"
                       formControlName="seoDescriptionEn"
+                      [placeholder]="ct('knowledge.fieldSeoDescriptionPh')"
                     ></textarea>
                   }
                   <span class="kb-seo-count" aria-live="polite">
@@ -314,30 +332,50 @@
           <article class="kb-card kb-card--media">
             <header class="kb-card__head">
               <span class="kb-card__icon" aria-hidden="true"><i class="pi pi-image"></i></span>
-              <h2>{{ ct('knowledge.thumbnailCard') }}</h2>
+              <h2>{{ ct('knowledge.thumbUploadCard') }}</h2>
             </header>
             <div class="kb-card__body">
               <ng-container
                 [ngTemplateOutlet]="uploader"
-                [ngTemplateOutletContext]="{ slot: 'thumbnail', label: '' }"
+                [ngTemplateOutletContext]="{ slot: 'thumbnail', label: ct('knowledge.uploadImage') }"
               />
               @if (locale() === 'ar') {
                 <label class="field">
-                  <span class="field__label">{{ ct('knowledge.fieldImageTitle') }}</span>
-                  <input pInputText [fluid]="true" formControlName="thumbnailTitleAr" />
+                  <span class="field__label">{{ ct('knowledge.thumbImageTitle') }}</span>
+                  <input
+                    pInputText
+                    [fluid]="true"
+                    formControlName="thumbnailTitleAr"
+                    [placeholder]="ct('knowledge.thumbImageTitlePh')"
+                  />
                 </label>
                 <label class="field">
-                  <span class="field__label">{{ ct('knowledge.fieldImageAlt') }}</span>
-                  <input pInputText [fluid]="true" formControlName="thumbnailAltAr" />
+                  <span class="field__label">{{ ct('knowledge.thumbImageAlt') }}</span>
+                  <input
+                    pInputText
+                    [fluid]="true"
+                    formControlName="thumbnailAltAr"
+                    [placeholder]="ct('knowledge.thumbImageAltPh')"
+                  />
                 </label>
               } @else {
                 <label class="field">
-                  <span class="field__label">{{ ct('knowledge.fieldImageTitle') }}</span>
-                  <input pInputText [fluid]="true" formControlName="thumbnailTitleEn" />
+                  <span class="field__label">{{ ct('knowledge.thumbImageTitle') }}</span>
+                  <input
+                    pInputText
+                    [fluid]="true"
+                    formControlName="thumbnailTitleEn"
+                    [placeholder]="ct('knowledge.thumbImageTitlePh')"
+                  />
                 </label>
                 <label class="field">
-                  <span class="field__label">{{ ct('knowledge.fieldImageAlt') }}</span>
-                  <input pInputText [fluid]="true" formControlName="thumbnailAltEn" />
+                  <span class="field__label">{{ ct('knowledge.thumbImageAlt') }}</span>
+                  <input
+                    pInputText
+                    [fluid]="true"
+                    formControlName="thumbnailAltEn"
+                    [placeholder]="ct('knowledge.thumbImageAltPh')"
+                  />
                 </label>
               }
             </div>
@@ -346,30 +384,50 @@
           <article class="kb-card kb-card--media">
             <header class="kb-card__head">
               <span class="kb-card__icon" aria-hidden="true"><i class="pi pi-images"></i></span>
-              <h2>{{ ct('knowledge.coverCard') }}</h2>
+              <h2>{{ ct('knowledge.coverUploadCard') }}</h2>
             </header>
             <div class="kb-card__body">
               <ng-container
                 [ngTemplateOutlet]="uploader"
-                [ngTemplateOutletContext]="{ slot: 'cover', label: '' }"
+                [ngTemplateOutletContext]="{ slot: 'cover', label: ct('knowledge.uploadImage') }"
               />
               @if (locale() === 'ar') {
                 <label class="field">
-                  <span class="field__label">{{ ct('knowledge.fieldImageTitle') }}</span>
-                  <input pInputText [fluid]="true" formControlName="coverTitleAr" />
+                  <span class="field__label">{{ ct('knowledge.coverImageTitle') }}</span>
+                  <input
+                    pInputText
+                    [fluid]="true"
+                    formControlName="coverTitleAr"
+                    [placeholder]="ct('knowledge.coverImageTitlePh')"
+                  />
                 </label>
                 <label class="field">
-                  <span class="field__label">{{ ct('knowledge.fieldImageAlt') }}</span>
-                  <input pInputText [fluid]="true" formControlName="coverAltAr" />
+                  <span class="field__label">{{ ct('knowledge.coverImageAlt') }}</span>
+                  <input
+                    pInputText
+                    [fluid]="true"
+                    formControlName="coverAltAr"
+                    [placeholder]="ct('knowledge.coverImageAltPh')"
+                  />
                 </label>
               } @else {
                 <label class="field">
-                  <span class="field__label">{{ ct('knowledge.fieldImageTitle') }}</span>
-                  <input pInputText [fluid]="true" formControlName="coverTitleEn" />
+                  <span class="field__label">{{ ct('knowledge.coverImageTitle') }}</span>
+                  <input
+                    pInputText
+                    [fluid]="true"
+                    formControlName="coverTitleEn"
+                    [placeholder]="ct('knowledge.coverImageTitlePh')"
+                  />
                 </label>
                 <label class="field">
-                  <span class="field__label">{{ ct('knowledge.fieldImageAlt') }}</span>
-                  <input pInputText [fluid]="true" formControlName="coverAltEn" />
+                  <span class="field__label">{{ ct('knowledge.coverImageAlt') }}</span>
+                  <input
+                    pInputText
+                    [fluid]="true"
+                    formControlName="coverAltEn"
+                    [placeholder]="ct('knowledge.coverImageAltPh')"
+                  />
                 </label>
               }
             </div>
