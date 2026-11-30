@@ -14,9 +14,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { MessageService } from 'primeng/api';
 
+import { loadFailureStatus } from '../../../../core/http/api-error';
 import type { AppLanguage } from '../../../../core/i18n/translations';
 import { BreadcrumbService } from '../../../../core/services/breadcrumb.service';
 import { LanguageService } from '../../../../core/services/language.service';
+import { NetworkStatusService } from '../../../../core/services/network-status.service';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { PageTabs, type PageTab } from '../../../../shared/components/page-tabs/page-tabs';
@@ -57,12 +59,14 @@ export class ProductDetailPage {
   private readonly router = inject(Router);
   private readonly breadcrumbs = inject(BreadcrumbService);
   private readonly messages = inject(MessageService);
+  private readonly network = inject(NetworkStatusService);
   private readonly confirm = viewChild.required(ConfirmDialog);
+  private loadSeq = 0;
   readonly lang = inject(LanguageService);
   readonly id = input.required<string>();
   readonly locale = signal<AppLanguage>(this.lang.language());
   readonly item = signal<Product | null>(null);
-  readonly status = signal<'loading' | 'ready' | 'missing'>('loading');
+  readonly status = signal<'loading' | 'ready' | 'missing' | 'error' | 'offline'>('loading');
   readonly tab = signal('info');
   readonly statIndex = signal(0);
   readonly unitIndex = signal(0);
@@ -104,7 +108,14 @@ export class ProductDetailPage {
   }
 
   protected async copyCode(code: string): Promise<void> {
-    await navigator.clipboard.writeText(code);
+    try {
+      if (!navigator.clipboard?.writeText) {
+        throw new Error('Clipboard API is unavailable');
+      }
+      await navigator.clipboard.writeText(code);
+    } catch {
+      this.messages.add({ severity: 'error', summary: this.lang.t('common.error') });
+    }
   }
 
   protected openEditor(): void {
@@ -115,7 +126,20 @@ export class ProductDetailPage {
     void this.router.navigate(['/products', product.id, 'edit']);
   }
 
-  protected onRemoveItem(event: ProductDetailRemoveEvent): void {
+  protected async onRemoveItem(event: ProductDetailRemoveEvent): Promise<void> {
+    if ((this.item()?.[event.list]?.length ?? 0) < 2) {
+      return;
+    }
+    const accepted = await this.confirm().ask({
+      title: this.lang.t('product.detail.deleteItemTitle'),
+      message: this.lang.t('product.detail.deleteItemMessage'),
+      confirmLabel: this.lang.t('about.delete'),
+      cancelLabel: this.lang.t('common.cancel'),
+      danger: true,
+    });
+    if (!accepted) {
+      return;
+    }
     this.removeItem(event.list, event.index);
   }
 
@@ -129,6 +153,7 @@ export class ProductDetailPage {
     const next = { ...product, [key]: nextList };
     this.item.set(next);
     const selected = this.selection(key);
+    const previousSelection = selected?.();
     if (selected) {
       if (selected() >= nextList.length) {
         selected.set(Math.max(0, nextList.length - 1));
@@ -136,7 +161,27 @@ export class ProductDetailPage {
         selected.update((current) => current - 1);
       }
     }
-    this.api.save(next).pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
+    this.api
+      .save(next)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        error: () => {
+          this.messages.add({ severity: 'error', summary: this.lang.t('common.error') });
+          if (this.item()?.id !== product.id) {
+            return;
+          }
+          if (this.item() === next) {
+            this.item.set(product);
+            if (selected && previousSelection !== undefined) {
+              selected.set(previousSelection);
+            }
+            return;
+          }
+          // Another edit was applied on top of this one, so reverting only this item is not
+          // possible: reload the server copy instead.
+          this.load(product.id);
+        },
+      });
   }
 
   private selection(key: ProductDetailRemovable): WritableSignal<number> | undefined {
@@ -170,13 +215,23 @@ export class ProductDetailPage {
     this.api
       .remove(product.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
-        this.messages.add({ severity: 'success', summary: this.lang.t('product.deleted') });
-        void this.router.navigate(['/products']);
+      .subscribe({
+        next: () => {
+          this.messages.add({ severity: 'success', summary: this.lang.t('product.deleted') });
+          void this.router.navigate(['/products']);
+        },
+        error: () => {
+          this.messages.add({ severity: 'error', summary: this.lang.t('common.error') });
+        },
       });
   }
 
+  protected retry(): void {
+    this.load(this.id());
+  }
+
   private load(id: string): void {
+    const seq = ++this.loadSeq;
     this.status.set('loading');
     this.statIndex.set(0);
     this.unitIndex.set(0);
@@ -184,9 +239,21 @@ export class ProductDetailPage {
     this.api
       .get(id)
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((product) => {
-        this.item.set(product);
-        this.status.set(product ? 'ready' : 'missing');
+      .subscribe({
+        next: (product) => {
+          if (seq !== this.loadSeq) {
+            return;
+          }
+          this.item.set(product);
+          this.status.set(product ? 'ready' : 'missing');
+        },
+        error: (error: unknown) => {
+          if (seq !== this.loadSeq) {
+            return;
+          }
+          this.item.set(null);
+          this.status.set(loadFailureStatus(error, this.network.online()));
+        },
       });
   }
 }

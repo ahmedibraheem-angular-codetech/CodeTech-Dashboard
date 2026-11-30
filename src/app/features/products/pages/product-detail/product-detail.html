@@ -1,6 +1,12 @@
 <section class="page">
   @if (status() === 'loading') {
     <app-state-view mode="loading" [message]="lang.t('common.loading')" />
+  } @else if (status() === 'error' || status() === 'offline') {
+    <app-state-view
+      [mode]="status() === 'offline' ? 'offline' : 'error'"
+      [message]="lang.t('common.error')"
+      (retry)="retry()"
+    />
   } @else if (status() === 'missing' || !item()) {
     <app-state-view mode="empty" [message]="lang.t('product.notFound')" />
   } @else if (item(); as product) {

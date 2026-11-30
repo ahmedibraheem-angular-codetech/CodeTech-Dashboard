@@ -2,6 +2,7 @@ import { type Routes } from '@angular/router';
 
 import { authGuard, guestGuard, verifyGuard } from './core/guards/auth.guard';
 import { permissionGuard } from './core/guards/permission.guard';
+import { productEditorLeaveGuard } from './features/products/utils/product-editor-leave.guard';
 import { projectEditorLeaveGuard } from './features/projects/utils/project-editor-leave.guard';
 import type { LegalDocumentKind } from './features/sections/models/legal-document.model';
 
@@ -226,6 +227,7 @@ export const routes: Routes = [
           {
             path: 'new',
             canActivate: [permissionGuard()],
+            canDeactivate: [productEditorLeaveGuard],
             loadComponent: () =>
               import('./features/products/pages/product-editor/product-editor').then(
                 (m) => m.ProductEditor,
@@ -240,6 +242,7 @@ export const routes: Routes = [
           {
             path: ':id/edit',
             canActivate: [permissionGuard()],
+            canDeactivate: [productEditorLeaveGuard],
             loadComponent: () =>
               import('./features/products/pages/product-editor/product-editor').then(
                 (m) => m.ProductEditor,

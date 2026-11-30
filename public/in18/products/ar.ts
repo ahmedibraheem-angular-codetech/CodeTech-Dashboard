@@ -11,6 +11,13 @@ export const ar: { [K in keyof typeof en]: string } = {
   'product.draftConfirmMessage':
     'حفظ البيانات الحالية كمسودة مؤقتة للرجوع إليها وتعديلها لاحقًا قبل النشر أو الاعتماد النهائي.',
   'product.undo': 'تراجع',
+  'product.leaveTitle': 'مغادرة بدون حفظ؟',
+  'product.leaveMessage': 'لديك تعديلات غير محفوظة، وستفقدها إذا غادرت الصفحة الآن.',
+  'product.leaveConfirm': 'مغادرة',
+  'product.undone': 'تمت استعادة آخر نسخة محفوظة',
+  'product.undoTitle': 'التراجع عن التعديلات؟',
+  'product.undoMessage': 'ستُمسح تعديلاتك غير المحفوظة ويعود المنتج إلى آخر نسخة محفوظة.',
+  'product.undoConfirm': 'تراجع',
   'product.publish': 'نشر',
   'product.unpublish': 'إلغاء النشر',
   'product.next': 'التالي',
@@ -173,6 +180,8 @@ export const ar: { [K in keyof typeof en]: string } = {
   'product.deleteMessage':
     'هل أنت متأكد من حذف هذا المنتج؟ سيتم حذف جميع بيانات المنتج والصور والمميزات المرتبطة به بشكل نهائي.',
   'product.deleted': 'تم حذف المنتج',
+  'product.detail.deleteItemTitle': 'حذف العنصر',
+  'product.detail.deleteItemMessage': 'هل تريد حذف هذا العنصر؟ سيتم حفظ التغيير مباشرة.',
   'product.page.subtitle': 'إدارة محتوى صفحة المنتجات المعروضة بالموقع.',
   'product.page.why': 'لماذا منتجات كود التقنية؟',
   'product.page.addFeature': 'إضافة ميزة جديدة',

@@ -8,6 +8,7 @@ import { firstValueFrom, map, NEVER, of, Subject, throwError, timer } from 'rxjs
 import { API_LATENCY_MS } from '../../../../core/config/latency';
 import { ApiError } from '../../../../core/http/api-error';
 import { flushUi } from '../../../../../testing/flush-ui';
+import { PRODUCT_STEPS } from '../../constants/product-steps';
 import { blankProduct, localeText, type Product } from '../../models/product.model';
 import { ProductsMemoryService } from '../../testing/products.memory';
 import { ProductsService } from '../../services/products.service';
@@ -1074,6 +1075,289 @@ describe('ProductEditor', () => {
     const payload = save.mock.calls[0]?.[0] as Product;
     expect(payload.features[0]?.id).toBe('12');
     expect(payload.integrations[0]?.image.ar.imageUuid).toBe('img-1');
+  });
+
+  describe('unsaved changes', () => {
+    const ask = () => vi.mocked(ConfirmDialog.prototype.ask);
+
+    function beforeUnload(): Event {
+      const event = new Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(event);
+      return event;
+    }
+
+    beforeEach(() => ask().mockClear());
+
+    describe('dirty', () => {
+      it('is false for a fresh create form', async () => {
+        const fixture = await render('create');
+
+        expect(fixture.componentInstance.status()).toBe('ready');
+        expect(fixture.componentInstance.dirty()).toBe(false);
+      });
+
+      it('is false for a product loaded in edit mode', async () => {
+        const fixture = await render('edit', 'info-system');
+
+        expect(fixture.componentInstance.status()).toBe('ready');
+        expect(fixture.componentInstance.draft().id).toBe('info-system');
+        expect(fixture.componentInstance.dirty()).toBe(false);
+      });
+
+      it('stays false while moving through all eight steps', async () => {
+        const fixture = await render('edit', 'info-system');
+        const editor = fixture.componentInstance;
+        expect(PRODUCT_STEPS).toHaveLength(8);
+
+        for (let index = 0; index < PRODUCT_STEPS.length; index += 1) {
+          editor.select(index);
+          await settle(fixture);
+          expect(editor.step()).toBe(index);
+          expect(editor.dirty()).toBe(false);
+        }
+        for (let index = PRODUCT_STEPS.length - 1; index > 0; index -= 1) {
+          editor.previous();
+          await settle(fixture);
+          expect(editor.dirty()).toBe(false);
+        }
+        editor.next();
+        await settle(fixture);
+        expect(editor.step()).toBe(1);
+        expect(editor.dirty()).toBe(false);
+      });
+
+      it('stays false after switching the content language', async () => {
+        const fixture = await render('edit', 'info-system');
+        const root: HTMLElement = fixture.nativeElement;
+        const editor = fixture.componentInstance;
+
+        switchToEnglish(root);
+        await settle(fixture);
+        expect(editor.locale()).toBe('en');
+        expect(editor.dirty()).toBe(false);
+
+        editor.useLocale('ar');
+        await settle(fixture);
+        expect(editor.locale()).toBe('ar');
+        expect(editor.dirty()).toBe(false);
+      });
+
+      it('becomes true after a real edit in edit mode', async () => {
+        const fixture = await render('edit', 'info-system');
+        enterName(fixture.nativeElement, 'اسم معدل');
+        fixture.detectChanges();
+
+        expect(fixture.componentInstance.dirty()).toBe(true);
+      });
+
+      it('becomes true after a real edit in create mode', async () => {
+        const fixture = await render('create');
+        enterName(fixture.nativeElement, 'منتج جديد');
+        fixture.detectChanges();
+
+        expect(fixture.componentInstance.dirty()).toBe(true);
+      });
+
+      it('is false again after a successful save that stays on the page', async () => {
+        const fixture = await render('edit', 'info-system');
+        const root: HTMLElement = fixture.nativeElement;
+        const editor = fixture.componentInstance;
+        const router = TestBed.inject(Router);
+
+        enterName(root, 'اسم معدل');
+        fixture.detectChanges();
+        expect(editor.dirty()).toBe(true);
+
+        clickButton(root, 'حفظ كمسودة');
+        await settle(fixture);
+
+        expect(router.url).toBe('/');
+        expect(editor.draft().name.ar).toBe('اسم معدل');
+        expect(editor.dirty()).toBe(false);
+      });
+
+      it('stays true when the save fails', async () => {
+        const save = vi.fn(() => throwError(() => new Error('offline')));
+        const fixture = await render('edit', 'info-system', {
+          get: () => of(named('info-system', 'منتج')),
+          save,
+        });
+        const root: HTMLElement = fixture.nativeElement;
+        const editor = fixture.componentInstance;
+
+        enterName(root, 'اسم معدل');
+        fixture.detectChanges();
+        clickButton(root, 'حفظ كمسودة');
+        await settle(fixture);
+
+        expect(save).toHaveBeenCalledTimes(1);
+        expect(editor.saving()).toBe(false);
+        expect(editor.dirty()).toBe(true);
+        expect(editor.draft().name.ar).toBe('اسم معدل');
+      });
+    });
+
+    describe('canLeave', () => {
+      it('allows leaving without asking when nothing changed', async () => {
+        const fixture = await render('edit', 'info-system');
+
+        expect(await fixture.componentInstance.canLeave()).toBe(true);
+        expect(ask()).not.toHaveBeenCalled();
+      });
+
+      it('asks when there are unsaved changes and follows the answer', async () => {
+        const fixture = await render('edit', 'info-system');
+        const editor = fixture.componentInstance;
+        enterName(fixture.nativeElement, 'اسم معدل');
+        fixture.detectChanges();
+
+        ask().mockResolvedValueOnce(true);
+        expect(await editor.canLeave()).toBe(true);
+        ask().mockResolvedValueOnce(false);
+        expect(await editor.canLeave()).toBe(false);
+
+        expect(ask()).toHaveBeenCalledTimes(2);
+        expect(ask()).toHaveBeenCalledWith(
+          expect.objectContaining({
+            title: 'مغادرة بدون حفظ؟',
+            confirmLabel: 'مغادرة',
+            danger: true,
+          }),
+        );
+        expect(editor.dirty()).toBe(true);
+      });
+
+      it('does not ask once the editor is leaving after a save', async () => {
+        const fixture = await render('edit', 'info-system');
+        const root: HTMLElement = fixture.nativeElement;
+        const editor = fixture.componentInstance;
+        const router = TestBed.inject(Router);
+
+        clickButton(root, 'حفظ التعديلات');
+        await settle(fixture);
+        expect(router.url).toBe('/products');
+        enterName(root, 'تعديل بعد الحفظ');
+        fixture.detectChanges();
+        expect(editor.dirty()).toBe(true);
+
+        expect(await editor.canLeave()).toBe(true);
+        expect(ask()).not.toHaveBeenCalled();
+      });
+
+      it('does not ask a second time after the delete confirmation', async () => {
+        const fixture = await render('edit', 'info-system');
+        const editor = fixture.componentInstance;
+        const router = TestBed.inject(Router);
+        enterName(fixture.nativeElement, 'اسم معدل');
+        fixture.detectChanges();
+
+        await editor.remove();
+        await settle(fixture);
+
+        expect(router.url).toBe('/products');
+        expect(ask()).toHaveBeenCalledTimes(1);
+        expect(ask()).toHaveBeenCalledWith(expect.objectContaining({ title: 'حذف المنتج' }));
+        expect(await editor.canLeave()).toBe(true);
+        expect(ask()).toHaveBeenCalledTimes(1);
+      });
+
+      it('leaves the question to the guard when the back button leaves the first create step', async () => {
+        const fixture = await render('create');
+        const editor = fixture.componentInstance;
+        const router = TestBed.inject(Router);
+        enterName(fixture.nativeElement, 'منتج جديد');
+        fixture.detectChanges();
+
+        editor.previous();
+        await settle(fixture);
+
+        expect(router.url).toBe('/products');
+        expect(ask()).not.toHaveBeenCalled();
+        expect(await editor.canLeave()).toBe(true);
+        expect(ask()).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    describe('beforeunload', () => {
+      it('does not block when nothing changed', async () => {
+        await render('edit', 'info-system');
+
+        expect(beforeUnload().defaultPrevented).toBe(false);
+      });
+
+      it('blocks when there are unsaved changes', async () => {
+        const fixture = await render('edit', 'info-system');
+        enterName(fixture.nativeElement, 'اسم معدل');
+        fixture.detectChanges();
+
+        expect(beforeUnload().defaultPrevented).toBe(true);
+      });
+
+      it('does not block once the editor is leaving', async () => {
+        const fixture = await render('edit', 'info-system');
+        const root: HTMLElement = fixture.nativeElement;
+
+        clickButton(root, 'حفظ التعديلات');
+        await settle(fixture);
+        enterName(root, 'تعديل بعد الحفظ');
+        fixture.detectChanges();
+        expect(fixture.componentInstance.dirty()).toBe(true);
+
+        expect(beforeUnload().defaultPrevented).toBe(false);
+      });
+    });
+
+    describe('when the navigation after leaving does not happen', () => {
+      it('guards again after a save whose navigation was cancelled', async () => {
+        const fixture = await render('edit', 'info-system');
+        const root: HTMLElement = fixture.nativeElement;
+        const editor = fixture.componentInstance;
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(false);
+
+        clickButton(root, 'حفظ التعديلات');
+        await settle(fixture);
+        expect(navigate).toHaveBeenCalledWith(['/products']);
+
+        enterName(root, 'تعديل بعد الحفظ');
+        fixture.detectChanges();
+        expect(beforeUnload().defaultPrevented).toBe(true);
+        expect(await editor.canLeave()).toBe(true);
+        expect(ask()).toHaveBeenCalledTimes(1);
+      });
+
+      it('guards again after a delete whose navigation was cancelled', async () => {
+        const fixture = await render('edit', 'info-system');
+        const editor = fixture.componentInstance;
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(false);
+
+        await editor.remove();
+        await settle(fixture);
+        expect(navigate).toHaveBeenCalledWith(['/products']);
+        ask().mockClear();
+
+        enterName(fixture.nativeElement, 'تعديل بعد الحذف');
+        fixture.detectChanges();
+        expect(beforeUnload().defaultPrevented).toBe(true);
+        expect(await editor.canLeave()).toBe(true);
+        expect(ask()).toHaveBeenCalledTimes(1);
+      });
+
+      it('stays silent when the navigation succeeds', async () => {
+        const fixture = await render('edit', 'info-system');
+        const root: HTMLElement = fixture.nativeElement;
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+        clickButton(root, 'حفظ التعديلات');
+        await settle(fixture);
+        expect(navigate).toHaveBeenCalledTimes(1);
+        enterName(root, 'تعديل بعد الحفظ');
+        fixture.detectChanges();
+
+        expect(beforeUnload().defaultPrevented).toBe(false);
+        expect(await fixture.componentInstance.canLeave()).toBe(true);
+        expect(ask()).not.toHaveBeenCalled();
+      });
+    });
   });
 });
 

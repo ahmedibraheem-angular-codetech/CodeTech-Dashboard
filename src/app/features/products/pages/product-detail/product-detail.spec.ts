@@ -1,19 +1,31 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { MessageService } from 'primeng/api';
+import { Subject, of, throwError } from 'rxjs';
 
 import { authSession } from '../../../../core/auth/auth-session.fixture';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { API_LATENCY_MS } from '../../../../core/config/latency';
 import type { ProductDetailRemovable } from './product-detail.types';
-import { ProductsMemoryService } from '../../testing/products.memory';
+import type { Product } from '../../models/product.model';
+import { PRODUCTS_SEED, ProductsMemoryService } from '../../testing/products.memory';
 import { ProductsService } from '../../services/products.service';
 import { ProductDetailPage } from './product-detail';
 
 type DetailHarness = ProductDetailPage & {
   selectTab(value: string | number | undefined): void;
   removeItem(key: ProductDetailRemovable, index: number): void;
+  onRemoveItem(event: { list: ProductDetailRemovable; index: number }): Promise<void>;
+  removeProduct(): Promise<void>;
+  copyCode(code: string): Promise<void>;
+  retry(): void;
 };
+
+function confirmOf(component: ProductDetailPage) {
+  return (
+    component as unknown as { confirm(): { ask(options: unknown): Promise<boolean> } }
+  ).confirm();
+}
 
 const PRODUCT_GRANTS = [
   'products.view',
@@ -36,7 +48,7 @@ describe('ProductDetailPage', () => {
 
   afterEach(() => vi.unstubAllGlobals());
 
-  async function render(id = 'info-system') {
+  async function render(id = 'info-system', prepare?: (api: ProductsService) => void) {
     TestBed.configureTestingModule({
       imports: [ProductDetailPage],
       providers: [
@@ -55,6 +67,7 @@ describe('ProductDetailPage', () => {
         permissions: [...PRODUCT_GRANTS],
       }),
     );
+    prepare?.(TestBed.inject(ProductsService));
     const fixture = TestBed.createComponent(ProductDetailPage);
     fixture.componentRef.setInput('id', id);
     fixture.detectChanges();
@@ -220,5 +233,216 @@ describe('ProductDetailPage', () => {
 
     expect(component.item()!.stats).toHaveLength(1);
     expect(component.item()!.stats[0]).toEqual(only);
+  });
+
+  describe('load failures', () => {
+    it('shows an error state with a retry instead of a permanent spinner', async () => {
+      const fixture = await render('info-system', (api) => {
+        vi.spyOn(api, 'get').mockReturnValue(throwError(() => new Error('boom')));
+      });
+      const component = page(fixture);
+      const root: HTMLElement = fixture.nativeElement;
+
+      expect(component.status()).toBe('error');
+      expect(component.item()).toBeNull();
+      expect(root.querySelector('app-state-view p-progress-spinner')).toBeNull();
+      expect(root.querySelector('app-state-view .pi-exclamation-circle')).not.toBeNull();
+      expect(root.querySelector('app-state-view button')).not.toBeNull();
+    });
+
+    it('reloads the product when retry is pressed', async () => {
+      const fixture = await render('info-system', (api) => {
+        vi.spyOn(api, 'get').mockReturnValueOnce(throwError(() => new Error('boom')));
+      });
+      const component = page(fixture);
+      expect(component.status()).toBe('error');
+
+      component.retry();
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(component.status()).toBe('ready');
+      expect(component.item()?.id).toBe('info-system');
+      expect(fixture.nativeElement.querySelector('app-state-view')).toBeNull();
+    });
+
+    it('keeps the not-found state for a missing product', async () => {
+      const fixture = await render('does-not-exist');
+      expect(page(fixture).status()).toBe('missing');
+      expect(fixture.nativeElement.querySelector('app-state-view .pi-inbox')).not.toBeNull();
+    });
+
+    it('ignores a stale response that arrives after a newer load', async () => {
+      const pending: { id: string; subject: Subject<Product | null> }[] = [];
+      const fixture = await render('info-system', (api) => {
+        vi.spyOn(api, 'get').mockImplementation((id: string) => {
+          const subject = new Subject<Product | null>();
+          pending.push({ id, subject });
+          return subject;
+        });
+      });
+      const component = page(fixture);
+      fixture.componentRef.setInput('id', 'info-system-2');
+      fixture.detectChanges();
+      expect(pending.map((call) => call.id)).toEqual(['info-system', 'info-system-2']);
+
+      const find = (id: string) => structuredClone(PRODUCTS_SEED.find((item) => item.id === id)!);
+      pending[1]!.subject.next(find('info-system-2'));
+      pending[0]!.subject.next(find('info-system'));
+      fixture.detectChanges();
+
+      expect(component.item()?.id).toBe('info-system-2');
+      expect(component.status()).toBe('ready');
+    });
+  });
+
+  describe('removing a list item', () => {
+    const askMock = (component: ProductDetailPage, answer: boolean) =>
+      vi.spyOn(confirmOf(component), 'ask').mockResolvedValue(answer);
+
+    it('asks for confirmation and does not remove or save when it is declined', async () => {
+      const fixture = await render();
+      const component = page(fixture);
+      const save = vi.spyOn(TestBed.inject(ProductsService), 'save');
+      const ask = askMock(component, false);
+      const before = component.item()!.stats.length;
+
+      await component.onRemoveItem({ list: 'stats', index: 0 });
+
+      expect(ask).toHaveBeenCalledTimes(1);
+      expect(component.item()!.stats).toHaveLength(before);
+      expect(save).not.toHaveBeenCalled();
+    });
+
+    it('removes and saves once the confirmation is accepted', async () => {
+      const fixture = await render();
+      const component = page(fixture);
+      const save = vi.spyOn(TestBed.inject(ProductsService), 'save');
+      askMock(component, true);
+      const before = component.item()!.stats.length;
+
+      await component.onRemoveItem({ list: 'stats', index: 0 });
+
+      expect(component.item()!.stats).toHaveLength(before - 1);
+      expect(save).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not ask when the list has a single item left', async () => {
+      const fixture = await render();
+      const component = page(fixture);
+      while (component.item()!.stats.length > 1) {
+        component.removeItem('stats', 0);
+      }
+      const ask = askMock(component, true);
+
+      await component.onRemoveItem({ list: 'stats', index: 0 });
+
+      expect(ask).not.toHaveBeenCalled();
+    });
+
+    it('rolls the list and the selection back and shows an error when saving fails', async () => {
+      const fixture = await render();
+      const component = page(fixture);
+      const toast = vi.spyOn(TestBed.inject(MessageService), 'add');
+      vi.spyOn(TestBed.inject(ProductsService), 'save').mockReturnValue(
+        throwError(() => new Error('offline')),
+      );
+      const original = component.item()!;
+      const before = original.stats.length;
+      component.statIndex.set(before - 1);
+
+      component.removeItem('stats', before - 1);
+
+      expect(component.item()).toBe(original);
+      expect(component.item()!.stats).toHaveLength(before);
+      expect(component.statIndex()).toBe(before - 1);
+      expect(toast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'error' }));
+    });
+
+    it('reloads the server copy when a later edit was stacked on the failed one', async () => {
+      const fixture = await render();
+      const component = page(fixture);
+      const api = TestBed.inject(ProductsService);
+      const first = new Subject<Product>();
+      vi.spyOn(api, 'save').mockReturnValueOnce(first).mockReturnValue(of(component.item()!));
+      const get = vi.spyOn(api, 'get');
+      const before = component.item()!.stats.length;
+
+      component.removeItem('stats', 0);
+      component.removeItem('stats', 0);
+      expect(component.item()!.stats).toHaveLength(before - 2);
+      first.error(new Error('offline'));
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      await fixture.whenStable();
+
+      expect(get).toHaveBeenCalledWith('info-system');
+      expect(component.item()!.stats).toHaveLength(before);
+    });
+  });
+
+  describe('deleting the product', () => {
+    it('shows an error and stays on the page when the delete fails', async () => {
+      const fixture = await render();
+      const component = page(fixture);
+      const api = TestBed.inject(ProductsService);
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigate');
+      const toast = vi.spyOn(TestBed.inject(MessageService), 'add');
+      vi.spyOn(confirmOf(component), 'ask').mockResolvedValue(true);
+      vi.spyOn(api, 'remove').mockReturnValue(throwError(() => new Error('offline')));
+
+      await component.removeProduct();
+
+      expect(toast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'error' }));
+      expect(toast).not.toHaveBeenCalledWith(expect.objectContaining({ severity: 'success' }));
+      expect(navigate).not.toHaveBeenCalled();
+      expect(component.item()?.id).toBe('info-system');
+    });
+
+    it('navigates back to the list after a successful delete', async () => {
+      const fixture = await render();
+      const component = page(fixture);
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      vi.spyOn(confirmOf(component), 'ask').mockResolvedValue(true);
+
+      await component.removeProduct();
+      await new Promise((resolve) => setTimeout(resolve, 20));
+
+      expect(navigate).toHaveBeenCalledWith(['/products']);
+    });
+  });
+
+  describe('copying the product code', () => {
+    it('writes the code to the clipboard', async () => {
+      const writeText = vi.fn().mockResolvedValue(undefined);
+      vi.stubGlobal('navigator', { clipboard: { writeText } });
+      const component = page(await render());
+
+      await component.copyCode('info-system');
+
+      expect(writeText).toHaveBeenCalledWith('info-system');
+    });
+
+    it('shows an error instead of throwing when the clipboard rejects', async () => {
+      const component = page(await render());
+      vi.stubGlobal('navigator', {
+        clipboard: { writeText: vi.fn().mockRejectedValue(new Error('denied')) },
+      });
+      const toast = vi.spyOn(TestBed.inject(MessageService), 'add');
+
+      await expect(component.copyCode('info-system')).resolves.toBeUndefined();
+
+      expect(toast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'error' }));
+    });
+
+    it('shows an error when the Clipboard API is unavailable', async () => {
+      const component = page(await render());
+      vi.stubGlobal('navigator', { clipboard: undefined });
+      const toast = vi.spyOn(TestBed.inject(MessageService), 'add');
+
+      await component.copyCode('info-system');
+
+      expect(toast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'error' }));
+    });
   });
 });

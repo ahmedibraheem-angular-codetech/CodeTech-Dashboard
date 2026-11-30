@@ -157,6 +157,9 @@ import { ProductsService } from '../../services/products.service';
   ],
   templateUrl: './product-editor.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(window:beforeunload)': 'warnBeforeUnload($event)',
+  },
 })
 export class ProductEditor {
   private readonly api = inject(ProductsService);
@@ -199,6 +202,15 @@ export class ProductEditor {
   );
   readonly serverErrors = signal<FieldErrors>({});
   private readonly reload = signal(0);
+  /** Deep copy of the last loaded or saved product. */
+  private readonly baseline = signal<Product | null>(null);
+  /** The draft object that matches the baseline; any edit replaces the draft reference. */
+  private readonly pristine = signal<Product | null>(null);
+  /** Set once the editor is leaving on purpose (saved or deleted), so the guard stays silent. */
+  private leaving = false;
+  readonly dirty = computed(
+    () => this.status() === 'ready' && this.pristine() !== null && this.draft() !== this.pristine(),
+  );
 
   readonly mode = toSignal(
     this.route.data.pipe(map((data) => (data['mode'] === 'edit' ? 'edit' : 'create'))),
@@ -234,7 +246,7 @@ export class ProductEditor {
       .subscribe({
         next: () => {
           this.messages.add({ severity: 'success', summary: this.copy('product.deleted') });
-          void this.router.navigate(['/products']);
+          this.leaveForList();
         },
         error: () => {
           this.messages.add({ severity: 'error', summary: this.copy('common.error') });
@@ -335,6 +347,26 @@ export class ProductEditor {
 
   private ordinal(prefix: 'product.unitOrder' | 'product.stepOrder', index: number): string {
     return this.lang.lookup(`${prefix}.${index + 1}`, this.locale()) ?? `${index + 1}`;
+  }
+
+  /** Route guard hook: asks before unsaved changes are dropped. */
+  async canLeave(): Promise<boolean> {
+    if (this.leaving || !this.dirty()) {
+      return true;
+    }
+    return this.confirm().ask({
+      title: this.copy('product.leaveTitle'),
+      message: this.copy('product.leaveMessage'),
+      confirmLabel: this.copy('product.leaveConfirm'),
+      cancelLabel: this.copy('common.cancel'),
+      danger: true,
+    });
+  }
+
+  warnBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.dirty() && !this.leaving) {
+      event.preventDefault();
+    }
   }
 
   retry(): void {
@@ -891,11 +923,12 @@ export class ProductEditor {
         next: (saved) => {
           this.objectUrls.sync(previous, saved);
           this.draft.set(saved);
+          this.markSaved(saved);
           this.nameError.set(false);
           this.serverErrors.set({});
           this.messages.add({ severity: 'success', summary: this.lang.t(message) });
           if (leave) {
-            void this.router.navigate(['/products']);
+            this.leaveForList();
           }
         },
         error: (error: unknown) => {
@@ -983,8 +1016,30 @@ export class ProductEditor {
     }
   }
 
+  /** Leaves after a save or delete; the leave guard stays silent unless the navigation fails. */
+  private leaveForList(): void {
+    this.leaving = true;
+    void this.router.navigate(['/products']).then(
+      (navigated) => {
+        if (!navigated) {
+          this.leaving = false;
+        }
+      },
+      (error: unknown) => {
+        this.leaving = false;
+        throw error;
+      },
+    );
+  }
+
+  private markSaved(product: Product): void {
+    this.baseline.set(structuredClone(product));
+    this.pristine.set(product);
+  }
+
   private applyLoadState(state: ProductEditorLoadState): void {
     this.draft.set(state.draft);
+    this.markSaved(state.draft);
     this.step.set(state.step);
     this.passed.set(state.passed);
     this.nameError.set(state.nameError);
