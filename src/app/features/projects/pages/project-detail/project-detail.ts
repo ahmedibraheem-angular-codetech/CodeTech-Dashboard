@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  computed,
   inject,
   input,
   signal,
@@ -10,10 +11,12 @@ import {
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { MessageService } from 'primeng/api';
-import { switchMap } from 'rxjs';
+import { catchError, map, of, switchMap } from 'rxjs';
 
+import { loadFailureStatus } from '../../../../core/http/api-error';
 import { BreadcrumbService } from '../../../../core/services/breadcrumb.service';
 import { LanguageService } from '../../../../core/services/language.service';
+import { NetworkStatusService } from '../../../../core/services/network-status.service';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { PageTabs, type PageTab } from '../../../../shared/components/page-tabs/page-tabs';
@@ -51,37 +54,64 @@ export class ProjectDetailPage {
   private readonly router = inject(Router);
   private readonly breadcrumbs = inject(BreadcrumbService);
   private readonly messages = inject(MessageService);
+  private readonly network = inject(NetworkStatusService);
   private readonly confirm = viewChild.required(ConfirmDialog);
   readonly lang = inject(LanguageService);
   readonly id = input.required<string>();
   readonly item = signal<Project | null>(null);
-  readonly status = signal<'loading' | 'ready' | 'missing'>('loading');
+  readonly status = signal<'loading' | 'ready' | 'missing' | 'error' | 'offline'>('loading');
   readonly tab = signal<string>(PROJECT_STEPS[0].id);
   readonly tabs: readonly PageTab[] = PROJECT_STEPS.map(({ id, labelKey }) => ({
     id,
     labelKey: id === 'challenges' ? 'project.step.challengesEdit' : labelKey,
   }));
+  private readonly reload = signal(0);
+  private readonly request = computed(() => ({ id: this.id(), reload: this.reload() }));
+  private labeledUrl = '';
 
   constructor() {
-    toObservable(this.id)
+    toObservable(this.request)
       .pipe(
-        switchMap((id) => {
+        switchMap(({ id }) => {
           this.status.set('loading');
+          this.item.set(null);
           this.tab.set(PROJECT_STEPS[0].id);
-          return this.api.get(id);
+          return this.api.get(id).pipe(
+            map((project) => ({ ok: true as const, id, project })),
+            catchError((error: unknown) => of({ ok: false as const, id, error })),
+          );
         }),
         takeUntilDestroyed(),
       )
-      .subscribe((project) => {
-        this.item.set(project);
-        this.status.set(project ? 'ready' : 'missing');
-        if (project) {
-          this.breadcrumbs.setLabel(this.router.url.split('?')[0], this.title(project));
+      .subscribe((result) => {
+        if (!result.ok) {
+          this.relabel('', '');
+          this.status.set(loadFailureStatus(result.error, this.network.online()));
+          return;
         }
+        this.item.set(result.project);
+        this.status.set(result.project ? 'ready' : 'missing');
+        this.relabel(
+          result.project ? `/projects/${result.id}` : '',
+          result.project ? this.title(result.project) : '',
+        );
       });
-    this.destroyRef.onDestroy(() => {
-      this.breadcrumbs.clearLabel(this.router.url.split('?')[0]);
-    });
+    this.destroyRef.onDestroy(() => this.relabel('', ''));
+  }
+
+  protected retry(): void {
+    this.reload.update((value) => value + 1);
+  }
+
+  /** Keeps exactly one breadcrumb label: the one for the project currently shown. */
+  private relabel(url: string, label: string): void {
+    if (this.labeledUrl && this.labeledUrl !== url) {
+      this.breadcrumbs.clearLabel(this.labeledUrl);
+    }
+    this.labeledUrl = url;
+    if (url) {
+      this.breadcrumbs.setLabel(url, label);
+    }
   }
 
   protected title(project: Project): string {
@@ -95,29 +125,6 @@ export class ProjectDetailPage {
   protected chooseTab(value: string | number | undefined): void {
     if (typeof value === 'string') {
       this.tab.set(value);
-    }
-  }
-
-  // Display only: the backend feature action does not exist yet, so confirming only logs.
-  protected readonly featured = signal(false);
-
-  protected async featureProject(): Promise<void> {
-    const project = this.item();
-    if (!project || this.featured()) {
-      return;
-    }
-    const accepted = await this.confirm().ask({
-      title: this.lang.t('project.featureAction'),
-      message: this.lang.t('project.featureMessage'),
-      confirmLabel: this.lang.t('project.featureAction'),
-      cancelLabel: this.lang.t('common.cancel'),
-      featured: true,
-    });
-    if (accepted) {
-      this.featured.set(true);
-      console.log('[TODO feature-project] confirmed, no backend call yet', {
-        projectId: project.id,
-      });
     }
   }
 

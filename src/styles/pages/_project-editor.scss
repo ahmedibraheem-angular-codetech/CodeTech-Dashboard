@@ -100,6 +100,13 @@ app-project-editor .locale-switch__option.is-active {
   color: #c8ccd3;
 }
 
+/* Longer English labels ("Challenge 1") must not touch the trash button. */
+app-project-editor .feature-card__tab {
+  gap: 8px;
+  width: auto;
+  min-width: 115px;
+}
+
 app-project-editor .editor-section--features .feature-card__tab {
   flex: 0 1 auto;
   width: auto;
@@ -123,13 +130,15 @@ app-project-info-step .editor-section--soft .feature-card {
   position: relative;
 }
 
-// Figma: the project tab strip fits on one row (no scroll arrow).
+// Figma: the project tab strip fills one row; when the labels no longer fit
+// (tablet / phone) it scrolls instead of letting labels overlap.
 app-project-detail app-page-tabs .p-tab,
 app-project-editor app-page-tabs .p-tab {
-  flex: 1 1 0;
-  min-width: 0;
-  padding: 4px 6px;
+  flex: 1 0 auto;
+  min-width: max-content;
+  padding: 4px 10px;
   font-size: 12px;
+  white-space: nowrap;
 }
 
 // Figma: the result value ("40%") is a single-line field.
@@ -145,6 +154,53 @@ app-project-editor .wizard__label {
   line-height: 1.35;
 }
 
+// Icon fields (the uploads with the "upload icon / choose from library" switch) show the
+// whole icon centred; photos elsewhere keep the cover crop.
+app-project-editor app-product-upload:has(.uploader__actions) .uploader__preview {
+  width: auto;
+  max-width: 96px;
+  height: 96px;
+  max-height: 96px;
+  margin-inline: auto;
+  object-fit: contain;
+  border-radius: 0;
+}
+
+app-project-editor.project-editor--create
+  .feature-card
+  app-product-upload:has(.uploader__actions)
+  .uploader
+  .uploader__preview {
+  flex: none;
+  width: auto;
+  height: 72px;
+  max-height: 72px;
+}
+
+// Figma: each identity slot is captioned "صورة 1..4" above its dropzone.
+app-project-editor .identity-grid .gallery-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+app-project-editor .identity-grid .gallery-tile__label {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  color: var(--app-muted);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+// Actions sit 10px inside the preview, below the caption; only rendered when an image exists.
+app-project-editor .identity-grid .gallery-tile .gallery-tile__actions {
+  inset-block-start: 48px;
+  left: 18px;
+}
+
 app-project-editor .identity-grid .uploader {
   box-sizing: border-box;
   min-height: 112px;
@@ -157,6 +213,8 @@ app-project-editor .identity-grid .uploader {
 app-project-editor .identity-grid .uploader:has(.uploader__preview) {
   height: 276px;
   justify-content: flex-start;
+  border: 1px solid #edeeee;
+  background: #fff;
 }
 
 app-project-editor .identity-grid .uploader:has(.uploader__preview) .uploader__preview {
@@ -204,24 +262,273 @@ app-project-editor.project-editor--create
   min-height: 52px;
 }
 
-/* Add frames: active tab is neutral (same tone as its card) and the trash stays fully red. */
+/* Add frames: the active tab is neutral (same tone as its card) in every step. */
 app-project-editor.project-editor--create
   .editor-section--split
   .feature-card.is-active
   .feature-card__tab,
 app-project-editor.project-editor--create
-  .editor-section--soft.editor-section--tabs
+  .editor-section--tabs
+  .feature-card.is-active
+  .feature-card__tab,
+app-project-editor.project-editor--create
+  .editor-section--features
   .feature-card.is-active
   .feature-card__tab {
   background: #f9fafb;
   color: var(--app-text);
 }
 
-app-project-editor.project-editor--create .editor-section--split .feature-card__remove:disabled,
-app-project-editor.project-editor--create
+app-project-editor .editor-section--tabs .feature-card__remove {
+  color: var(--app-danger);
+}
+
+/* One disabled look for every delete button (last remaining item, saving). */
+app-project-editor .feature-card__remove:disabled,
+app-project-editor .gallery-tile__remove:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+app-project-editor .gallery-tile .gallery-tile__remove {
+  color: var(--app-danger);
+}
+
+/* The tag icon sits at the inline end, so reserve its space there in both RTL and LTR. */
+app-project-seo-step .seo-field--chips {
+  padding-block: 6px;
+  padding-inline: 12px 42px;
+}
+
+app-project-seo-step .seo-chip {
+  padding-block: 6px;
+  padding-inline: 12px;
+}
+
+/* Figma step 3: the solution description is a short two-line box. */
+app-project-solutions-step .feature-card__body textarea {
+  height: 76px;
+  min-height: 76px;
+}
+
+/* Figma edit frames (node 143-218992 & step 4): wider text column (~61%) beside a clean image card (~39%). */
+app-project-editor:not(.project-editor--create)
+  .editor-section--split.editor-section--tabs
+  .feature-card.is-active
+  .feature-card__body:has(> .field:nth-child(3)) {
+  grid-template-columns: minmax(0, 1.58fr) minmax(0, 1fr);
+}
+
+app-project-editor:not(.project-editor--create)
+  :is(app-project-challenges-step, app-project-features-step)
+  .feature-card__body
+  textarea {
+  height: 150px;
+  min-height: 150px;
+}
+
+app-project-editor:not(.project-editor--create)
+  :is(app-project-challenges-step, app-project-features-step)
+  .feature-card__body
+  > .field:nth-child(3) {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+}
+
+app-project-editor:not(.project-editor--create)
+  :is(app-project-challenges-step, app-project-features-step)
+  .feature-card__body
+  > .field:nth-child(3)
+  app-product-upload {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+app-project-editor:not(.project-editor--create)
+  :is(app-project-challenges-step, app-project-features-step)
+  .feature-card__body
+  > .field:nth-child(3)
+  :is(.uploader-shell, .uploader) {
+  flex: 1;
+}
+
+app-project-editor:not(.project-editor--create)
+  :is(app-project-challenges-step, app-project-features-step)
+  .feature-card__body
+  > .field:nth-child(3)
+  .uploader-shell {
+  display: flex;
+  flex-direction: column;
+}
+
+app-project-editor:not(.project-editor--create)
+  :is(app-project-challenges-step, app-project-features-step)
+  .feature-card__body
+  > .field:nth-child(3)
+  .uploader:has(.uploader__preview) {
+  padding: 12px;
+  border: 1px solid #edeeee;
+  border-radius: 16px;
+  background: #fff;
+}
+
+app-project-editor:not(.project-editor--create)
+  :is(app-project-challenges-step, app-project-features-step)
+  .feature-card__body
+  > .field:nth-child(3)
+  .uploader:has(.uploader__preview)
+  > span:not(.uploader__mark),
+app-project-editor:not(.project-editor--create)
+  :is(app-project-challenges-step, app-project-features-step)
+  .feature-card__body
+  > .field:nth-child(3)
+  .uploader:has(.uploader__preview)
+  > small {
+  display: none;
+}
+
+app-project-editor:not(.project-editor--create)
+  :is(app-project-challenges-step, app-project-features-step)
+  .feature-card__body
+  > .field:nth-child(3)
+  .uploader__preview {
+  flex: 1 1 0;
+  width: 100%;
+  height: 0;
+  min-height: 0;
+  max-height: none;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+@media (max-width: 720px) {
+  app-project-editor:not(.project-editor--create)
+    .editor-section--split.editor-section--tabs
+    .feature-card.is-active
+    .feature-card__body:has(> .field:nth-child(3)) {
+    grid-template-columns: 1fr;
+  }
+
+  app-project-editor:not(.project-editor--create)
+    .editor-section--split.editor-section--tabs
+    .feature-card__body
+    > .field:nth-child(3) {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  app-project-editor:not(.project-editor--create)
+    :is(app-project-challenges-step, app-project-features-step)
+    .feature-card__body
+    > .field:nth-child(3)
+    .uploader__preview {
+    height: auto;
+    min-height: 160px;
+    max-height: 220px;
+  }
+}
+
+/* Figma edit frame (step 1 bottom): about card background renders as a clean full banner. */
+app-project-editor:not(.project-editor--create)
+  app-project-info-step
   .editor-section--soft.editor-section--tabs
-  .feature-card__remove:disabled {
-  opacity: 1;
+  .uploader:has(.uploader__preview) {
+  height: 168px;
+  justify-content: flex-start;
+  padding: 8px;
+  border: 1px solid #edeeee;
+  border-radius: 16px;
+  background: #fff;
+}
+
+app-project-editor:not(.project-editor--create)
+  app-project-info-step
+  .editor-section--soft.editor-section--tabs
+  .uploader:has(.uploader__preview)
+  .uploader__preview {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+app-project-editor:not(.project-editor--create)
+  app-project-info-step
+  .editor-section--soft.editor-section--tabs
+  .uploader:has(.uploader__preview)
+  > span:not(.uploader__mark),
+app-project-editor:not(.project-editor--create)
+  app-project-info-step
+  .editor-section--soft.editor-section--tabs
+  .uploader:has(.uploader__preview)
+  > small {
+  display: none;
+}
+
+/* Figma step 2 tools (node 143-218992): clean dropzone above an attachment file pill. */
+app-project-editor
+  app-project-challenges-step
+  .editor-section--tabs:not(.editor-section--split)
+  .uploader {
+  box-sizing: border-box;
+  height: 121px;
+  min-height: 121px;
+  padding: 18px 16px;
+  gap: 12px;
+  border-radius: 16px;
+}
+
+app-project-editor .tool-file {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border: 1px solid #edeeee;
+  border-radius: 14px;
+  background: #fff;
+}
+
+app-project-editor .tool-file__thumb {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  padding: 4px;
+  border: 1px solid #edeeee;
+  border-radius: 10px;
+  background: #f9fafb;
+  object-fit: contain;
+}
+
+app-project-editor .tool-file__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--app-navy);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+app-project-editor .tool-file__remove {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: #fceeee;
+  color: var(--app-danger);
+  font-size: 14px;
+  cursor: pointer;
 }
 
 /* Dropzone (Figma inspect: 121px, radius 16, padding 18/16, gap 12), add mode, those three sections. */
@@ -317,6 +624,8 @@ app-project-editor .gallery-grid .uploader:has(.uploader__preview) {
 
 app-project-editor .gallery-grid .uploader:has(.uploader__preview) {
   height: 170px;
+  border: 1px solid #edeeee;
+  background: #fff;
 }
 
 app-project-editor
@@ -350,7 +659,7 @@ app-project-editor .gallery-grid .uploader:has(.uploader__preview) > small {
 
 app-project-editor
   .editor-section.editor-section--soft.editor-section--gallery
-  > .editor-section__body {
+  > .editor-section__body:has(.gallery-grid--single) {
   box-sizing: border-box;
   gap: 12px;
   padding: 18px 16px;

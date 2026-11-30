@@ -135,9 +135,15 @@ export interface ProjectToolWriteDto {
   image?: string | null;
 }
 
+/** Per-language upload ticket; a language set to null clears its file. */
+export interface ProjectLocalizedMediaWriteDto {
+  ar?: string | null;
+  en?: string | null;
+}
+
 export interface ProjectGalleryWriteDto {
   id?: number;
-  image?: string | null;
+  image?: ProjectLocalizedMediaWriteDto;
 }
 
 export interface ProjectResultWriteDto {
@@ -163,13 +169,13 @@ export interface ProjectWriteDto {
   status?: string;
   title: { ar: string; en: string };
   description?: { ar: string; en: string };
-  cover?: string | null;
+  cover?: ProjectLocalizedMediaWriteDto;
   cover_title?: { ar: string; en: string };
   cover_alt?: { ar: string; en: string };
-  thumbnail?: string | null;
+  thumbnail?: ProjectLocalizedMediaWriteDto;
   thumbnail_title?: { ar: string; en: string };
   thumbnail_alt?: { ar: string; en: string };
-  solutions_image?: string | null;
+  solutions_image?: ProjectLocalizedMediaWriteDto;
   solutions_image_title?: { ar: string; en: string };
   solutions_image_alt?: { ar: string; en: string };
   tags?: ProjectTagWriteDto[];

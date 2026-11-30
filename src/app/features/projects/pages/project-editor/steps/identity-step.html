@@ -21,38 +21,45 @@
         [iconLabel]="editor.copy('project.identityImage')"
         [showIcon]="false"
         [removeDisabled]="editor.draft().identityButtons.length === 1 || editor.saving()"
-        [removeLabel]="editor.copy('project.deleteTitle')"
+        [removeLabel]="editor.copy('project.removeItem')"
         (titleChange)="editor.setIdentityButtonText(buttonIndex, 'title', $event)"
         (bodyChange)="editor.setIdentityButtonText(buttonIndex, 'body', $event)"
-        (removed)="editor.removeIdentityButton(buttonIndex); selectTab('identity', buttonIndex - 1)"
+        (removed)="
+          editor.removeIdentityButton(buttonIndex);
+          tabRemoved('identity', buttonIndex, editor.draft().identityButtons.length)
+        "
       >
         <div class="identity-grid">
           @for (image of button.images; track image.id; let imageIndex = $index) {
             <div class="field gallery-tile">
-              <div class="gallery-tile__actions">
-                <button
-                  type="button"
-                  class="gallery-tile__remove"
-                  [attr.aria-label]="editor.copy('project.galleryDeleteTitle')"
-                  (click)="editor.clearIdentityButtonImage(buttonIndex, imageIndex)"
-                >
-                  <i class="pi pi-trash" aria-hidden="true"></i>
-                </button>
-                <button
-                  type="button"
-                  class="gallery-tile__download"
-                  [attr.aria-label]="editor.copy('project.galleryDownload')"
-                  (click)="editor.downloadIdentityImage(buttonIndex, imageIndex)"
-                >
-                  <i class="pi pi-download" aria-hidden="true"></i>
-                </button>
-              </div>
               <span class="field__label gallery-tile__label"
                 >{{ editor.copy('project.identityImage') }} {{ imageIndex + 1 }}</span
               >
+              @if (image.image[editor.locale()].imageUrl) {
+                <div class="gallery-tile__actions">
+                  <button
+                    type="button"
+                    class="gallery-tile__remove"
+                    [attr.aria-label]="editor.copy('project.galleryDeleteTitle')"
+                    [title]="editor.copy('project.galleryDeleteTitle')"
+                    (click)="editor.clearIdentityButtonImage(buttonIndex, imageIndex)"
+                  >
+                    <i class="pi pi-trash" aria-hidden="true"></i>
+                  </button>
+                  <button
+                    type="button"
+                    class="gallery-tile__download"
+                    [attr.aria-label]="editor.copy('project.galleryDownload')"
+                    [title]="editor.copy('project.galleryDownload')"
+                    (click)="editor.downloadIdentityImage(buttonIndex, imageIndex)"
+                  >
+                    <i class="pi pi-download" aria-hidden="true"></i>
+                  </button>
+                </div>
+              }
               <app-product-upload
                 [keyPrefix]="uploadPrefix"
-                [locale]="editor.locale()"
+                [locale]="editor.lang.language()"
                 [actions]="false"
                 [clearable]="true"
                 [name]="image.image[editor.locale()].imageName"
@@ -69,7 +76,7 @@
       type="button"
       class="add-row"
       (click)="
-        editor.addIdentityButton(); selectTab('identity', editor.draft().identityButtons.length)
+        editor.addIdentityButton(); tabAdded('identity', editor.draft().identityButtons.length)
       "
     >
       <span class="add-row__mark" aria-hidden="true"><i class="pi pi-plus"></i></span>

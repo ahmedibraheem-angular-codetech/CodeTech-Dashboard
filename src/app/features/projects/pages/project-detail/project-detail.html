@@ -1,6 +1,12 @@
 <section class="page project-detail">
   @if (status() === 'loading') {
     <app-state-view mode="loading" [message]="lang.t('common.loading')" />
+  } @else if (status() === 'error' || status() === 'offline') {
+    <app-state-view
+      [mode]="status() === 'offline' ? 'offline' : 'error'"
+      [message]="lang.t('project.loadFailed')"
+      (retry)="retry()"
+    />
   } @else if (status() === 'missing' || !item()) {
     <app-state-view mode="empty" [message]="lang.t('project.notFound')" />
   } @else if (item(); as project) {
@@ -16,16 +22,6 @@
         <i class="pi pi-pen-to-square" aria-hidden="true"></i>
         {{ lang.t('project.editAction') }}
       </a>
-      <button
-        *appHasPermission="'projects.update'"
-        type="button"
-        class="detail-feature"
-        [class.is-featured]="featured()"
-        (click)="featureProject()"
-      >
-        <i class="pi" [class.pi-star]="!featured()" [class.pi-star-fill]="featured()" aria-hidden="true"></i>
-        {{ lang.t(featured() ? 'project.featuredState' : 'project.featureAction') }}
-      </button>
       <button
         *appHasPermission="'projects.delete'"
         type="button"

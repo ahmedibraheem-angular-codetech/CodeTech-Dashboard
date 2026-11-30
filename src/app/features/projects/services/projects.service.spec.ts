@@ -170,6 +170,80 @@ describe('ProjectsService (HTTP)', () => {
     vi.unstubAllGlobals();
   });
 
+  it('treats a picked library icon like products and services: no upload and no icon field', async () => {
+    const draft = {
+      ...blankProject(),
+      id: '7',
+      name: localeText('مشروع', 'Project'),
+      categories: [
+        {
+          id: '11',
+          title: localeText('ويب', 'Web'),
+          body: localeText('', ''),
+          image: {
+            ar: { imageUrl: 'icon:fi-br-globe', imageName: 'fi-br-globe', imageUuid: null },
+            en: { imageUrl: 'icon:fi-br-globe', imageName: 'fi-br-globe', imageUuid: null },
+          },
+        },
+      ],
+      aboutCards: [],
+      challenges: [],
+      tools: [],
+      solutions: [],
+      gallery: [],
+      features: [],
+      results: [],
+      identityButtons: [],
+    };
+
+    const result = firstValueFrom(service.save(draft));
+    const put = await expectRequest(`${LIST}/7`);
+    http.expectNone(MEDIA);
+    expect(put.request.body.tags[0]).toEqual(expect.objectContaining({ id: 11 }));
+    expect(put.request.body.tags[0]).not.toHaveProperty('icon');
+    put.flush({ data: projectDetailDto(7) });
+    await result;
+  });
+
+  it('uploads a shared item image once even though both language tabs show it', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({ ok: true, blob: async () => new Blob(['x'], { type: 'image/png' }) })),
+    );
+    const shared = { imageUrl: 'blob:https://local/feature', imageName: 'f.png', imageUuid: null };
+    const draft = {
+      ...blankProject(),
+      id: '7',
+      name: localeText('مشروع', 'Project'),
+      categories: [],
+      aboutCards: [],
+      challenges: [],
+      tools: [],
+      solutions: [],
+      gallery: [],
+      results: [],
+      identityButtons: [],
+      features: [
+        {
+          id: '71',
+          title: localeText('خاصية', 'Feature'),
+          body: localeText('وصف', 'Body'),
+          image: { ar: { ...shared }, en: { ...shared } },
+        },
+      ],
+    };
+    const result = firstValueFrom(service.save(draft));
+    const upload = await expectRequest(MEDIA);
+    upload.flush({ data: fileDto({ uuid: 'feature-uuid' }) });
+    const put = await expectRequest(`${LIST}/7`);
+    expect(put.request.body.features[0]).toEqual(
+      expect.objectContaining({ id: 71, image: 'feature-uuid' }),
+    );
+    put.flush({ data: projectDetailDto(7) });
+    await result;
+    vi.unstubAllGlobals();
+  });
+
   it('publishes through the status endpoint', async () => {
     const result = firstValueFrom(service.setPublished('7', false));
     const req = await expectRequest(`${LIST}/7/status`);

@@ -1,5 +1,9 @@
 import type { AppLanguage } from '../../../core/i18n/language';
 import {
+  ICON_LIBRARY_IDS,
+  iconLibrarySrc,
+} from '../../../shared/components/product-upload/icon-library';
+import {
   readMedia,
   type LocalizedMedia,
   type ProjectImage,
@@ -33,6 +37,9 @@ export function projectImageVisual(media: ProjectImage): ProjectPointVisual {
   }
   if (url.startsWith('icon:')) {
     const icon = url.slice('icon:'.length);
+    if ((ICON_LIBRARY_IDS as readonly string[]).includes(icon)) {
+      return { icon: '', image: iconLibrarySrc(icon) };
+    }
     return { icon: ICON_CLASS.test(icon) ? icon : '', image: '' };
   }
   return { icon: '', image: url };

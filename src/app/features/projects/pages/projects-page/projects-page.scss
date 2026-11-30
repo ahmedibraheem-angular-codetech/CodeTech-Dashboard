@@ -211,6 +211,25 @@
   width: 100%;
 }
 
+// Values such as "8+" stay LTR but keep the Arabic field alignment.
+.projects-numbers-editor:dir(rtl) .field input[dir='ltr'] {
+  text-align: right;
+}
+
+.projects-numbers-editor__hint {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fff7e6;
+  color: #8a5a00;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.projects-numbers__card bdi {
+  unicode-bidi: isolate;
+}
+
 @media (max-width: 1000px) {
   .projects-numbers__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

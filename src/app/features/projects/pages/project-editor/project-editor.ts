@@ -35,9 +35,12 @@ import { PROJECT_STEPS } from '../../constants/project-steps';
 import {
   blankProject,
   readLocale,
+  readMedia,
   type LocaleText,
   type Project,
+  type ProjectImage,
 } from '../../models/project.model';
+import { downloadProjectImage } from '../../utils/project-image-download';
 import { ProjectsService } from '../../services/projects.service';
 import {
   draftAddGallery,
@@ -129,7 +132,10 @@ import {
   ],
   templateUrl: './project-editor.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.project-editor--create]': "mode() === 'create'" },
+  host: {
+    '[class.project-editor--create]': "mode() === 'create'",
+    '(window:beforeunload)': 'warnBeforeUnload($event)',
+  },
 })
 export class ProjectEditor {
   private readonly api = inject(ProjectsService);
@@ -171,6 +177,14 @@ export class ProjectEditor {
   );
   readonly serverErrors = signal<FieldErrors>({});
   private readonly reload = signal(0);
+  /** Deep copy of the last loaded or saved project; undo restores from it. */
+  private readonly baseline = signal<Project | null>(null);
+  /** The draft object that matches the baseline; any edit replaces the draft reference. */
+  private readonly pristine = signal<Project | null>(null);
+  private leaving = false;
+  readonly dirty = computed(
+    () => this.status() === 'ready' && this.pristine() !== null && this.draft() !== this.pristine(),
+  );
 
   readonly mode = toSignal(
     this.route.data.pipe(map((data) => (data['mode'] === 'edit' ? 'edit' : 'create'))),
@@ -206,6 +220,7 @@ export class ProjectEditor {
       .subscribe({
         next: () => {
           this.messages.add({ severity: 'success', summary: this.copy('project.deleted') });
+          this.leaving = true;
           void this.router.navigate(['/projects']);
         },
         error: () => {
@@ -292,12 +307,52 @@ export class ProjectEditor {
     return readLocale(value, this.locale());
   }
 
+  /** Editor chrome follows the interface language; only field values follow `locale()`. */
   copy(key: string): string {
-    return this.lang.lookup(key, this.locale()) ?? key;
+    return this.lang.lookup(key, this.lang.language()) ?? key;
   }
 
   useLocale(language: AppLanguage): void {
     this.locale.set(language);
+  }
+
+  undo(): void {
+    const baseline = this.baseline();
+    if (this.mode() !== 'edit' || !baseline || this.saving()) {
+      return;
+    }
+    if (!this.dirty()) {
+      this.messages.add({ severity: 'info', summary: this.copy('project.nothingToUndo') });
+      return;
+    }
+    const current = this.draft();
+    const restored = structuredClone(baseline);
+    this.draft.set(restored);
+    this.pristine.set(restored);
+    this.objectUrls.abandon(current);
+    this.nameError.set(false);
+    this.serverErrors.set({});
+    this.messages.add({ severity: 'info', summary: this.copy('project.undone') });
+  }
+
+  /** Route guard hook: asks before unsaved changes are dropped. */
+  async canLeave(): Promise<boolean> {
+    if (this.leaving || !this.dirty()) {
+      return true;
+    }
+    return this.confirm().ask({
+      title: this.copy('project.leaveTitle'),
+      message: this.copy('project.leaveMessage'),
+      confirmLabel: this.copy('project.leaveConfirm'),
+      cancelLabel: this.copy('common.cancel'),
+      danger: true,
+    });
+  }
+
+  warnBeforeUnload(event: BeforeUnloadEvent): void {
+    if (!this.leaving && this.dirty()) {
+      event.preventDefault();
+    }
   }
 
   retry(): void {
@@ -488,13 +543,11 @@ export class ProjectEditor {
   }
 
   setPointImage(list: ProjectPointList, index: number, file: { name: string; url: string }): void {
-    const language = this.locale();
-    this.draft.update((current) => draftSetPointImage(current, list, index, language, file));
+    this.draft.update((current) => draftSetPointImage(current, list, index, file));
   }
 
   setMediaImage(list: ProjectMediaList, index: number, file: { name: string; url: string }): void {
-    const language = this.locale();
-    this.draft.update((current) => draftSetMediaImage(current, list, index, language, file));
+    this.draft.update((current) => draftSetMediaImage(current, list, index, file));
   }
 
   addMedia(list: ProjectMediaList): void {
@@ -516,13 +569,11 @@ export class ProjectEditor {
   }
 
   clearPointImage(list: ProjectPointList, index: number): void {
-    const language = this.locale();
-    this.draft.update((current) => draftClearPointImage(current, list, index, language));
+    this.draft.update((current) => draftClearPointImage(current, list, index));
   }
 
   clearMediaImage(list: ProjectMediaList, index: number): void {
-    const language = this.locale();
-    this.draft.update((current) => draftClearMediaImage(current, list, index, language));
+    this.draft.update((current) => draftClearMediaImage(current, list, index));
   }
 
   clearSolutionsImage(): void {
@@ -630,28 +681,33 @@ export class ProjectEditor {
     imageIndex: number,
     file: { name: string; url: string },
   ): void {
-    const language = this.locale();
     this.draft.update((current) =>
-      draftSetIdentityButtonImage(current, buttonIndex, imageIndex, language, file),
+      draftSetIdentityButtonImage(current, buttonIndex, imageIndex, file),
     );
   }
 
   clearIdentityButtonImage(buttonIndex: number, imageIndex: number): void {
-    const language = this.locale();
-    this.draft.update((current) =>
-      draftClearIdentityButtonImage(current, buttonIndex, imageIndex, language),
-    );
+    this.draft.update((current) => draftClearIdentityButtonImage(current, buttonIndex, imageIndex));
   }
 
-  // Display only: no download backend exists yet, so this only logs.
   downloadGallery(index: number): void {
-    const image = this.draft().gallery[index];
-    console.log('[TODO gallery-download] no backend call yet', { index, imageId: image?.id });
+    const image = this.draft().gallery[index]?.image;
+    if (image) {
+      this.download(readMedia(image, this.locale()));
+    }
   }
 
-  // Display only: no download backend exists yet, so this only logs.
   downloadIdentityImage(buttonIndex: number, imageIndex: number): void {
-    console.log('[TODO identity-download] no backend call yet', { buttonIndex, imageIndex });
+    const image = this.draft().identityButtons[buttonIndex]?.images[imageIndex]?.image;
+    if (image) {
+      this.download(readMedia(image, this.locale()));
+    }
+  }
+
+  private download(image: ProjectImage): void {
+    void downloadProjectImage(image).catch(() =>
+      this.messages.add({ severity: 'error', summary: this.lang.t('project.downloadFailed') }),
+    );
   }
 
   keywordChips(): string[] {
@@ -779,10 +835,12 @@ export class ProjectEditor {
         next: (saved) => {
           this.objectUrls.sync(previous, saved);
           this.draft.set(saved);
+          this.markSaved(saved);
           this.nameError.set(false);
           this.serverErrors.set({});
           this.messages.add({ severity: 'success', summary: this.lang.t(message) });
           if (leave) {
+            this.leaving = true;
             void this.router.navigate(['/projects']);
           }
         },
@@ -840,6 +898,7 @@ export class ProjectEditor {
       saving: this.saving(),
       step: this.step(),
       draft: this.draft(),
+      passed: this.passed(),
     };
   }
 
@@ -868,8 +927,14 @@ export class ProjectEditor {
     }
   }
 
+  private markSaved(project: Project): void {
+    this.baseline.set(structuredClone(project));
+    this.pristine.set(project);
+  }
+
   private applyLoadState(state: ProjectEditorLoadState): void {
     this.draft.set(state.draft);
+    this.markSaved(state.draft);
     this.step.set(state.step);
     this.passed.set(state.passed);
     this.nameError.set(state.nameError);

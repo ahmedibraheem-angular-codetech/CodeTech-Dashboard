@@ -13,7 +13,6 @@ import { RouterLink } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { type PaginatorState } from 'primeng/paginator';
 import { ToggleSwitch } from 'primeng/toggleswitch';
-
 import { forkJoin } from 'rxjs';
 
 import { AuthService } from '../../../../core/auth/auth.service';
@@ -27,6 +26,7 @@ import { StateView } from '../../../../shared/components/state-view/state-view';
 import { HasPermissionDirective } from '../../../../shared/directives/has-permission.directive';
 import { readLocale, readMedia, type Project } from '../../models/project.model';
 import { ProjectsService } from '../../services/projects.service';
+import { projectPointVisual } from '../../utils/project-detail-visual';
 
 type LoadState = 'loading' | 'ready' | 'error' | 'offline';
 
@@ -88,12 +88,14 @@ export class ProjectsList {
     return value.length > 0 && !value.startsWith('icon:') ? value : '';
   }
 
-  protected tags(project: Project): { icon: string; label: string }[] {
+  protected tags(project: Project): { id: string; icon: string; image: string; label: string }[] {
     const language = this.lang.language();
     return project.categories.slice(0, 4).map((category) => {
-      const url = readMedia(category.image, language).imageUrl;
+      const art = projectPointVisual(category, language);
       return {
-        icon: url.startsWith('icon:') ? `pi ${url.slice(5)}` : 'pi pi-tag',
+        id: category.id,
+        icon: art.image ? '' : `pi ${art.icon || 'pi-tag'}`,
+        image: art.image,
         label: readLocale(category.title, language) || category.title.ar,
       };
     });
@@ -158,7 +160,9 @@ export class ProjectsList {
 
   private load(): void {
     const seq = ++this.loadSeq;
-    this.status.set('loading');
+    if (this.items().length === 0) {
+      this.status.set('loading');
+    }
     forkJoin({
       items: this.api.listAll(),
       visible: this.api.loadCatalogVisibility(),
@@ -177,6 +181,7 @@ export class ProjectsList {
             return;
           }
           if (this.items().length > 0) {
+            this.messages.add({ severity: 'error', summary: this.lang.t('common.error') });
             return;
           }
           this.status.set(loadFailureStatus(error, this.network.online()));

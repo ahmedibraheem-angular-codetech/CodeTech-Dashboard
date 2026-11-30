@@ -41,6 +41,26 @@ describe('project-editor-navigation', () => {
     });
   });
 
+  it('lets create mode jump forward only to steps already reached', () => {
+    const project = draft((item) => {
+      item.name = { ar: 'أ', en: 'A' };
+    });
+    const back = nav({ mode: 'create', step: 1, passed: 3, draft: project });
+    expect(decideSelectStep(back, 4)).toEqual({ kind: 'setStep', step: 4 });
+    expect(decideSelectStep(back, 3)).toEqual({ kind: 'setStep', step: 3 });
+    expect(decideSelectStep(back, 5)).toEqual({ kind: 'noop' });
+    expect(decideSelectStep(back, 0)).toEqual({ kind: 'setStep', step: 0 });
+  });
+
+  it('keeps the name gate when jumping forward from the first create step', () => {
+    const unnamed = nav({ mode: 'create', step: 0, passed: 2, draft: blankProject() });
+    expect(decideSelectStep(unnamed, 2)).toEqual({ kind: 'nameError' });
+  });
+
+  it('ignores selecting the active step', () => {
+    expect(decideSelectStep(nav({ step: 2, draft: blankProject() }), 2)).toEqual({ kind: 'noop' });
+  });
+
   it('blocks next on create until both names are set', () => {
     expect(decideNextStep(nav({ mode: 'create', step: 0, draft: blankProject() }))).toEqual({
       kind: 'nameError',

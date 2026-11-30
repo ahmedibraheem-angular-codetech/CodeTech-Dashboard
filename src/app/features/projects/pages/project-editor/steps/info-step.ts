@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
 import { IconField } from 'primeng/iconfield';
 import { InputIcon } from 'primeng/inputicon';
 import { InputText } from 'primeng/inputtext';
@@ -18,43 +18,36 @@ import { EditorStep, PROJECT_EDITOR_STEP_HOST } from './editor-step';
 })
 export class InfoStep extends EditorStep {
   readonly uploadPrefix = 'project';
-  readonly categoryTab = signal(0);
-  readonly aboutTab = signal(0);
+  readonly categoryTab = computed(() =>
+    this.tab('categories', this.editor.draft().categories.length),
+  );
+  readonly aboutTab = computed(() => this.tab('aboutCards', this.editor.draft().aboutCards.length));
 
   selectCategory(index: number): void {
-    this.categoryTab.set(index);
+    this.selectTab('categories', index);
   }
 
   selectAbout(index: number): void {
-    this.aboutTab.set(index);
+    this.selectTab('aboutCards', index);
   }
 
   addCategory(): void {
     this.editor.addPoint('categories');
-    this.categoryTab.set(this.editor.draft().categories.length - 1);
+    this.tabAdded('categories', this.editor.draft().categories.length);
   }
 
   addAbout(): void {
     this.editor.addPoint('aboutCards');
-    this.aboutTab.set(this.editor.draft().aboutCards.length - 1);
+    this.tabAdded('aboutCards', this.editor.draft().aboutCards.length);
   }
 
   removeCategory(index: number): void {
     this.editor.removePoint('categories', index);
-    this.categoryTab.update((current) =>
-      this.clamp(current, index, this.editor.draft().categories.length),
-    );
+    this.tabRemoved('categories', index, this.editor.draft().categories.length);
   }
 
   removeAbout(index: number): void {
     this.editor.removePoint('aboutCards', index);
-    this.aboutTab.update((current) =>
-      this.clamp(current, index, this.editor.draft().aboutCards.length),
-    );
-  }
-
-  private clamp(current: number, removed: number, length: number): number {
-    const next = current === removed ? removed - 1 : current > removed ? current - 1 : current;
-    return Math.max(0, Math.min(next, length - 1));
+    this.tabRemoved('aboutCards', index, this.editor.draft().aboutCards.length);
   }
 }

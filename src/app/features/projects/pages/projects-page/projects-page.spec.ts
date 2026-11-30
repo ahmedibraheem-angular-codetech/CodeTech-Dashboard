@@ -159,4 +159,133 @@ describe('ProjectsPageManage (HTTP)', () => {
     await settle(fixture);
     expect(fixture.componentInstance.editorOpen()).toBe(false);
   });
+
+  async function openEditor(fixture: Awaited<ReturnType<typeof render>>['fixture']) {
+    fixture.componentInstance['openNumbersEditor']();
+    fixture.detectChanges();
+    await settle(fixture);
+  }
+
+  const statBody = (id: number) => ({
+    data: { id, title: { ar: `عنوان ${id}`, en: `Title ${id}` }, value: { ar: '1', en: '1' } },
+  });
+
+  it('deletes stats removed in the editor on the server before saving the rest', async () => {
+    const { fixture } = await render();
+    await openEditor(fixture);
+    const page = fixture.componentInstance;
+
+    page['removeDraft'](1);
+    page['saveNumbers']();
+
+    const removal = http.expectOne(`${STATS}/2`);
+    expect(removal.request.method).toBe('DELETE');
+    removal.flush('');
+    for (const id of [1, 3, 4]) {
+      http.expectOne(`${STATS}/${id}`).flush(statBody(id));
+    }
+    const reorder = http.expectOne(`${STATS}/reorder`);
+    expect(reorder.request.body).toEqual({ ids: [1, 3, 4] });
+    reorder.flush('');
+    await settle(fixture);
+
+    expect(page.editorOpen()).toBe(false);
+    expect(page.content()?.numbers.map((item) => item.id)).toEqual(['1', '3', '4']);
+  });
+
+  it('saves when every stat was removed', async () => {
+    const { fixture } = await render();
+    await openEditor(fixture);
+    const page = fixture.componentInstance;
+    for (let index = 3; index >= 0; index -= 1) {
+      page['removeDraft'](index);
+    }
+    expect(page['canSave']()).toBe(true);
+    page['saveNumbers']();
+    for (const id of [1, 2, 3, 4]) {
+      http.expectOne(`${STATS}/${id}`).flush('');
+    }
+    await settle(fixture);
+    expect(page.content()?.numbers).toEqual([]);
+    expect(page.editorOpen()).toBe(false);
+  });
+
+  it('reloads the server list when a save with removals fails', async () => {
+    const { fixture } = await render();
+    await openEditor(fixture);
+    const page = fixture.componentInstance;
+    page['removeDraft'](0);
+    page['saveNumbers']();
+    http.expectOne(`${STATS}/1`).flush('', { status: 500, statusText: 'Server Error' });
+    http.expectOne(PAGE).flush({ data: projectsPageDto({ stats: [] }) });
+    await settle(fixture);
+
+    expect(page.editorOpen()).toBe(true);
+    expect(page.content()?.numbers).toEqual([]);
+  });
+
+  it('blocks saving until every stat has a label and value in both languages', async () => {
+    const { fixture } = await render();
+    await openEditor(fixture);
+    const page = fixture.componentInstance;
+    page.drafts.update((items) =>
+      items.map((item, index) =>
+        index === 0 ? { ...item, value: { ar: item.value.ar, en: '' } } : item,
+      ),
+    );
+    fixture.detectChanges();
+
+    expect(page['canSave']()).toBe(false);
+    expect(dialogRoot().querySelector('.projects-numbers-editor__hint')).not.toBeNull();
+    page['saveNumbers']();
+    http.expectNone(() => true);
+  });
+
+  it('hides the delete action in the editor without the delete permission', async () => {
+    const { fixture } = await render();
+    TestBed.inject(AuthService).session.update((session) =>
+      session ? { ...session, permissions: ['projects.view', 'projects.update'] } : session,
+    );
+    await openEditor(fixture);
+
+    expect(dialogRoot().querySelector('.projects-numbers-editor__delete')).toBeNull();
+    fixture.componentInstance['removeDraft'](0);
+    expect(fixture.componentInstance.drafts()).toHaveLength(4);
+  });
+
+  it('shows an error state with retry when the page fails to load', async () => {
+    TestBed.configureTestingModule({
+      imports: [ProjectsPageManage],
+      providers: [
+        MessageService,
+        provideHttpClient(withInterceptors([])),
+        provideHttpClientTesting(),
+      ],
+    });
+    TestBed.inject(LanguageService).set('ar');
+    http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(ProjectsPageManage);
+    fixture.detectChanges();
+    http.expectOne(PAGE).flush('', { status: 500, statusText: 'Server Error' });
+    await settle(fixture);
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(fixture.componentInstance.status()).toBe('error');
+    expect(root.querySelector('app-state-view p-progress-spinner')).toBeNull();
+    expect(root.textContent).toContain('تعذّر تحميل بيانات صفحة المشاريع');
+
+    fixture.componentInstance['retry']();
+    await settle(fixture);
+    expect(root.querySelector('app-state-view p-progress-spinner')).not.toBeNull();
+    http.expectOne(PAGE).flush({ data: projectsPageDto() });
+    await settle(fixture);
+    expect(fixture.componentInstance.status()).toBe('ready');
+    expect(root.querySelectorAll('.projects-numbers__card')).toHaveLength(4);
+  });
+
+  it('renders stat values left-to-right so values like 8+ keep their sign position', async () => {
+    const { root } = await render();
+    const value = root.querySelector('.projects-numbers__card p bdi');
+    expect(value?.getAttribute('dir')).toBe('ltr');
+  });
 });

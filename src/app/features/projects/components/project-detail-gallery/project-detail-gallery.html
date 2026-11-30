@@ -5,14 +5,20 @@
       <span class="icon-badge"><i class="pi pi-images" aria-hidden="true"></i></span>
     </header>
     <div class="project-detail__gallery project-detail__gallery--row">
-      @for (image of images(); track image.id) {
+      @for (image of images(); track image.id; let index = $index) {
         <span class="detail-tile">
-          <img [src]="mediaUrl(image.image)" alt="" />
+          <img
+            [src]="media(image.image).imageUrl"
+            [alt]="lang.t('project.galleryItem') + ' ' + (index + 1)"
+          />
           <span class="detail-tile__actions">
-            <button type="button" class="detail-tile__btn is-danger" (click)="tileAction('delete', image.id)">
-              <i class="pi pi-trash" aria-hidden="true"></i>
-            </button>
-            <button type="button" class="detail-tile__btn" (click)="tileAction('download', image.id)">
+            <button
+              type="button"
+              class="detail-tile__btn"
+              [attr.aria-label]="lang.t('project.galleryDownload')"
+              [title]="lang.t('project.galleryDownload')"
+              (click)="download(image.image)"
+            >
               <i class="pi pi-download" aria-hidden="true"></i>
             </button>
           </span>

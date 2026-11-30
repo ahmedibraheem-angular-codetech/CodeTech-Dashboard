@@ -1,7 +1,11 @@
 import { blankProject, localeText } from '../models/project.model';
 import {
   clearLocalizedSlotImage,
+  clearSharedSlotImage,
   draftSetAboutSubject,
+  draftSetPointImage,
+  draftSetSeo,
+  setSharedSlotImage,
   mapAtIndex,
   patchItemLocaleField,
   removeKeepingMinOne,
@@ -38,6 +42,36 @@ describe('project-draft helpers', () => {
     const withAr = setLocalizedSlotImage(cards, 0, 'ar', { name: 'ar.png', url: 'blob:ar' });
     expect(withAr[0]?.image.ar.imageName).toBe('ar.png');
     expect(clearLocalizedSlotImage(withAr, 0, 'ar')[0]?.image.ar.imageName).toBe('');
+  });
+
+  it('writes and clears single-file item images on both language tabs', () => {
+    const cards = blankProject().aboutCards;
+    const withEn = setSharedSlotImage(cards, 0, { name: 'en.png', url: 'blob:en' });
+    expect(withEn[0]?.image.ar).toMatchObject({ imageUrl: 'blob:en', imageUuid: null });
+    expect(withEn[0]?.image.en).toMatchObject({ imageUrl: 'blob:en', imageUuid: null });
+    expect(withEn[0]?.image.ar).not.toBe(withEn[0]?.image.en);
+    const cleared = clearSharedSlotImage(withEn, 0);
+    expect(cleared[0]?.image.ar.imageUrl).toBe('');
+    expect(cleared[0]?.image.en.imageUrl).toBe('');
+  });
+
+  it('replaces an older Arabic image when a new one is picked on the English tab', () => {
+    const project = blankProject();
+    project.features[0]!.image = {
+      ar: { imageUrl: 'https://cdn/old.png', imageName: 'old.png', imageUuid: 'old' },
+      en: { imageUrl: 'https://cdn/old.png', imageName: 'old.png', imageUuid: 'old' },
+    };
+    const next = draftSetPointImage(project, 'features', 0, { name: 'new.png', url: 'blob:new' });
+    expect(next.features[0]?.image.ar).toMatchObject({ imageUrl: 'blob:new', imageUuid: null });
+    expect(project.features[0]?.image.ar.imageUuid).toBe('old');
+  });
+
+  it('writes the slug to both languages and other SEO fields to one', () => {
+    const project = blankProject();
+    const slugged = draftSetSeo(project, 'slug', 'ar', 'my-project');
+    expect(slugged.seo.slug).toEqual(localeText('my-project', 'my-project'));
+    const titled = draftSetSeo(slugged, 'title', 'en', 'Title');
+    expect(titled.seo.title).toEqual(localeText('', 'Title'));
   });
 
   it('keeps at least one item when removing', () => {

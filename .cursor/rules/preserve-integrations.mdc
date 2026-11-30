@@ -1,0 +1,38 @@
+---
+description: Overrides earlier decisions — admin always sees all projects; preserve existing integrations and never replace them with mocks or parallel paths
+alwaysApply: true
+---
+
+# Important Clarifications – Override Previous Instructions
+
+These supersede any earlier decision or suggestion that conflicts with them.
+
+## 1. Projects visibility in the Admin Dashboard
+- Never hide projects from the Admin Dashboard when the public website Projects section is hidden.
+- `projects_visible` only controls the public site (the dashboard shows a toggle + notice). The admin list, detail, and editor must show and manage every project regardless.
+- Do not change permissions, queries, filters, API behavior, or visibility logic in a way that blocks admins from projects.
+
+## 2. Preserve existing integrations – critical
+Before changing anything, inspect the existing flow: endpoints, request/response contracts, payloads, services, mappers, shared components, image upload/preview/download/delete, icon library and icon persistence, auth and permissions, routing/state, and anything shared with Products, Services, About.
+
+- Do not replace an integration with a mock, local-only implementation, hardcoded data, or a parallel implementation.
+- Do not bypass existing services or integration layers (`ProjectsService`, `MediaService`, mappers).
+- Do not rename, remove, or modify API fields, payloads, endpoints, or response handling unless a verified backend contract issue requires it and the user explicitly approves.
+- No duplicate API calls or competing sources of truth; keep backward compatibility.
+- Reuse existing shared services and components.
+- If an integration is incomplete or backend behavior is unclear, investigate and report it — do not invent a replacement.
+- Any necessary integration change must be minimal, evidence-based, and regression-tested against every affected feature.
+
+Decided cases:
+- Library icons (`icon:` values) follow Products/Services: not uploaded, omitted from the write payload. Persisting them needs a backend field.
+- Actions with no backend endpoint (feature project, detail image delete) stay hidden; report them instead of stubbing.
+
+## 3. Mandatory verification
+After implementation, verify that:
+- Existing integrations still work end-to-end.
+- Projects remain accessible in the admin even when the public section is hidden.
+- Products, Services, About, and other dependent features are unaffected.
+- No API contract or payload changed unintentionally (compare against `git show HEAD:<file>`).
+- No existing functionality was replaced with a stub or mock.
+
+Priority: preserve existing functionality over architectural changes or refactoring. If a requested fix conflicts with an existing integration, stop and report the conflict before proceeding.

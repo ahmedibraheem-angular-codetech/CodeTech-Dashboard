@@ -28,24 +28,27 @@
         [iconLabel]="editor.copy('project.challengeImage')"
         [imageName]="item.image[editor.locale()].imageName"
         [imageUrl]="item.image[editor.locale()].imageUrl"
-        [locale]="editor.locale()"
+        [locale]="editor.lang.language()"
         [uploadKeyPrefix]="uploadPrefix"
         [clearable]="true"
         [actions]="false"
         [removeDisabled]="editor.draft().challenges.length === 1"
-        [removeLabel]="editor.copy('project.deleteTitle')"
+        [removeLabel]="editor.copy('project.removeItem')"
         (titleChange)="editor.setPoint('challenges', index, 'title', $event)"
         (bodyChange)="editor.setPoint('challenges', index, 'body', $event)"
         (imageChange)="editor.setPointImage('challenges', index, $event)"
         (imageCleared)="editor.clearPointImage('challenges', index)"
-        (removed)="editor.removePoint('challenges', index); selectTab('challenges', index - 1)"
+        (removed)="
+          editor.removePoint('challenges', index);
+          tabRemoved('challenges', index, editor.draft().challenges.length)
+        "
       />
     }
     <button
       type="button"
       class="add-row"
       (click)="
-        editor.addPoint('challenges'); selectTab('challenges', editor.draft().challenges.length)
+        editor.addPoint('challenges'); tabAdded('challenges', editor.draft().challenges.length)
       "
     >
       <span class="add-row__mark" aria-hidden="true"><i class="pi pi-plus"></i></span>
@@ -66,26 +69,58 @@
         (selected)="selectTab('tools', index)"
         [label]="editor.copy('project.toolItem') + ' ' + (index + 1)"
         [showFields]="false"
+        [showIcon]="false"
         [titleLabel]="''"
         [bodyLabel]="''"
-        [iconLabel]="editor.copy('project.toolImage')"
-        [imageName]="tool.image[editor.locale()].imageName"
-        [imageUrl]="tool.image[editor.locale()].imageUrl"
-        [locale]="editor.locale()"
-        [uploadKeyPrefix]="uploadPrefix"
-        [clearable]="true"
-        [actions]="false"
+        [iconLabel]="''"
         [removeDisabled]="editor.draft().tools.length === 1 || editor.saving()"
-        [removeLabel]="editor.copy('project.deleteTitle')"
-        (imageChange)="editor.setMediaImage('tools', index, $event)"
-        (imageCleared)="editor.clearMediaImage('tools', index)"
-        (removed)="editor.removeMedia('tools', index); selectTab('tools', index - 1)"
-      />
+        [removeLabel]="editor.copy('project.removeItem')"
+        (removed)="
+          editor.removeMedia('tools', index);
+          tabRemoved('tools', index, editor.draft().tools.length)
+        "
+      >
+        <div class="field">
+          <span class="field__label">{{ editor.copy('project.toolImage') }}</span>
+          <app-product-upload
+            [locale]="editor.lang.language()"
+            [keyPrefix]="uploadPrefix"
+            [actions]="false"
+            [clearable]="false"
+            [name]="''"
+            [url]="''"
+            (picked)="editor.setMediaImage('tools', index, $event)"
+          />
+          @if (
+            tool.image[editor.locale()].imageUrl &&
+            !tool.image[editor.locale()].imageUrl.startsWith('icon:')
+          ) {
+            <div class="tool-file">
+              <img
+                class="tool-file__thumb"
+                [src]="tool.image[editor.locale()].imageUrl"
+                [alt]="tool.image[editor.locale()].imageName || editor.copy('project.toolItem')"
+              />
+              <span class="tool-file__name">{{
+                tool.image[editor.locale()].imageName || 'image.png'
+              }}</span>
+              <button
+                type="button"
+                class="tool-file__remove"
+                [attr.aria-label]="editor.copy('project.removeItem')"
+                (click)="editor.clearMediaImage('tools', index)"
+              >
+                <i class="pi pi-trash" aria-hidden="true"></i>
+              </button>
+            </div>
+          }
+        </div>
+      </app-feature-card>
     }
     <button
       type="button"
       class="add-row"
-      (click)="editor.addMedia('tools'); selectTab('tools', editor.draft().tools.length)"
+      (click)="editor.addMedia('tools'); tabAdded('tools', editor.draft().tools.length)"
     >
       <span class="add-row__mark" aria-hidden="true"><i class="pi pi-plus"></i></span>
       {{ editor.copy('project.addTool') }}

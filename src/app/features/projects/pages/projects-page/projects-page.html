@@ -4,7 +4,13 @@
     [subtitle]="lang.t('project.page.subtitle')"
   />
 
-  @if (status() === 'loading' || !content()) {
+  @if (status() === 'error' || status() === 'offline') {
+    <app-state-view
+      [mode]="status() === 'offline' ? 'offline' : 'error'"
+      [message]="lang.t('project.page.loadFailed')"
+      (retry)="retry()"
+    />
+  } @else if (status() === 'loading' || !content()) {
     <app-state-view mode="loading" [message]="lang.t('common.loading')" />
   } @else if (content(); as page) {
     <article class="projects-numbers-panel">
@@ -46,7 +52,9 @@
               }
               <div class="projects-numbers__copy">
                 <strong>{{ text(stat.label) }}</strong>
-                <p>{{ text(stat.value) }}</p>
+                <p>
+                  <bdi dir="ltr">{{ text(stat.value) }}</bdi>
+                </p>
               </div>
             </article>
           }
@@ -75,7 +83,7 @@
           <article class="projects-numbers-editor__card">
             <header class="projects-numbers-editor__card-head">
               <strong>{{ copy('project.page.point') }} {{ index + 1 }}</strong>
-              @if (canUpdate()) {
+              @if (canDelete()) {
                 <button
                   type="button"
                   class="projects-numbers-editor__delete"
@@ -103,6 +111,7 @@
               <input
                 pInputText
                 [fluid]="true"
+                dir="ltr"
                 [value]="draftText(stat.value)"
                 [placeholder]="copy('project.page.statValuePh')"
                 (input)="setDraftField(index, 'value', $event)"
@@ -111,6 +120,11 @@
           </article>
         }
       </div>
+      @if (incomplete()) {
+        <p class="projects-numbers-editor__hint" role="status">
+          {{ ct('project.page.incomplete') }}
+        </p>
+      }
     </div>
   </app-modal>
 

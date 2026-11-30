@@ -25,9 +25,9 @@
           type="button"
           class="detail-tabs__tab"
           [class.is-active]="current() === index"
+          [attr.aria-pressed]="current() === index"
           (click)="select(index)"
         >
-          <i class="pi pi-trash" aria-hidden="true"></i>
           {{ label() }} {{ index + 1 }}
         </button>
       }
@@ -35,13 +35,15 @@
     @if (items()[current()]; as item) {
       @let art = visual(item);
       <div class="detail-tabs__panel">
-        <div class="detail-tabs__media">
-          @if (art.image) {
-            <img [src]="art.image" alt="" />
-          } @else if (art.icon) {
-            <i class="pi" [class]="art.icon"></i>
-          }
-        </div>
+        @if (art.image || art.icon) {
+          <div class="detail-tabs__media" [class.detail-tabs__media--icon]="iconMedia()">
+            @if (art.image) {
+              <img [src]="art.image" [alt]="iconMedia() ? '' : text(item.title)" />
+            } @else {
+              <i class="pi" [class]="art.icon" aria-hidden="true"></i>
+            }
+          </div>
+        }
         <div class="detail-tabs__fields">
           @if (subjectLabel() && item.subject) {
             <div class="detail-field">

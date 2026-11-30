@@ -20,23 +20,26 @@
         [iconLabel]="editor.copy('project.icon')"
         [imageName]="item.image[editor.locale()].imageName"
         [imageUrl]="item.image[editor.locale()].imageUrl"
-        [locale]="editor.locale()"
+        [locale]="editor.lang.language()"
         [uploadKeyPrefix]="uploadPrefix"
         [actions]="true"
         [clearable]="true"
         [removeDisabled]="editor.draft().results.length === 1"
-        [removeLabel]="editor.copy('project.deleteTitle')"
+        [removeLabel]="editor.copy('project.removeItem')"
         (titleChange)="editor.setPoint('results', index, 'title', $event)"
         (bodyChange)="editor.setPoint('results', index, 'body', $event)"
         (imageChange)="editor.setPointImage('results', index, $event)"
         (imageCleared)="editor.clearPointImage('results', index)"
-        (removed)="editor.removePoint('results', index); selectTab('results', index - 1)"
+        (removed)="
+          editor.removePoint('results', index);
+          tabRemoved('results', index, editor.draft().results.length)
+        "
       />
     }
     <button
       type="button"
       class="add-row"
-      (click)="editor.addPoint('results'); selectTab('results', editor.draft().results.length)"
+      (click)="editor.addPoint('results'); tabAdded('results', editor.draft().results.length)"
     >
       <span class="add-row__mark" aria-hidden="true"><i class="pi pi-plus"></i></span>
       {{ editor.copy('project.addResult') }}

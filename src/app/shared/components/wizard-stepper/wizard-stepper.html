@@ -1,14 +1,14 @@
 <p-stepper class="wizard" [value]="active()">
   <p-step-list>
     @for (item of steps(); track item.id; let index = $index) {
-      <p-step [value]="index" [disabled]="index > active()">
+      <p-step [value]="index" [disabled]="locked(index)">
         <ng-template #content>
           <button
             type="button"
             class="wizard__step"
             [class.is-active]="active() === index"
             [class.is-done]="done(index)"
-            [disabled]="index > active()"
+            [disabled]="locked(index)"
             (click)="choose(index)"
           >
             <span class="wizard__mark">

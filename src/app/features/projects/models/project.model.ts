@@ -18,6 +18,7 @@ export interface ProjectImage {
   imageName: string;
   imageUrl: string;
   imageUuid?: string | null;
+  downloadUrl?: string;
 }
 
 export type LocalizedMedia = Record<AppLanguage, ProjectImage>;

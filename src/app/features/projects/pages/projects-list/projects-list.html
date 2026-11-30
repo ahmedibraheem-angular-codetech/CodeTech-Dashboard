@@ -19,6 +19,13 @@
       </a>
     </div>
 
+    @if (!api.catalogVisible()) {
+      <p class="projects-board__notice" role="status">
+        <i class="pi pi-eye-slash" aria-hidden="true"></i>
+        {{ lang.t('project.catalogHidden') }}
+      </p>
+    }
+
     @if (status() === 'loading') {
       <app-state-view mode="loading" />
     } @else if (status() === 'error' || status() === 'offline') {
@@ -27,8 +34,6 @@
         [message]="lang.t('common.error')"
         (retry)="retry()"
       />
-    } @else if (!api.catalogVisible()) {
-      <app-state-view mode="empty" [message]="lang.t('project.empty')" />
     } @else if (items().length === 0) {
       <app-state-view mode="empty" [message]="lang.t('project.empty')" />
     } @else {
@@ -79,8 +84,15 @@
               </div>
               <p>{{ summary(project) }}</p>
               <ul class="project-tile__tags">
-                @for (tag of tags(project); track tag.label) {
-                  <li><i [class]="tag.icon" aria-hidden="true"></i>{{ tag.label }}</li>
+                @for (tag of tags(project); track tag.id) {
+                  <li>
+                    @if (tag.image) {
+                      <img class="project-tile__tag-icon" [src]="tag.image" alt="" />
+                    } @else {
+                      <i [class]="tag.icon" aria-hidden="true"></i>
+                    }
+                    {{ tag.label }}
+                  </li>
                 }
               </ul>
             </div>

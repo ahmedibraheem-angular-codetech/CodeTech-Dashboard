@@ -2,9 +2,11 @@ import type { FileObject } from '../../../core/http/api.model';
 import type {
   ProjectDetailDto,
   ProjectGalleryWriteDto,
+  ProjectIdentityImageWriteDto,
   ProjectIdentityItemWriteDto,
   ProjectListDto,
   ProjectLocaleDto,
+  ProjectLocalizedMediaWriteDto,
   ProjectOverviewCardWriteDto,
   ProjectPointWriteDto,
   ProjectResultWriteDto,
@@ -43,11 +45,15 @@ export function mapProjectMedia(file: FileObject | null | undefined): ProjectIma
   if (!file || typeof file.uuid !== 'string' || typeof file.url !== 'string') {
     return emptyProjectImage();
   }
-  return {
+  const image: ProjectImage = {
     imageUuid: file.uuid,
     imageUrl: file.url,
     imageName: file.file_name || file.name || 'file',
   };
+  if (typeof file.download_url === 'string' && file.download_url) {
+    image.downloadUrl = file.download_url;
+  }
+  return image;
 }
 
 function sharedMedia(file: FileObject | null | undefined): LocalizedMedia {
@@ -302,12 +308,10 @@ function sharedTicket(image: LocalizedMedia, clearEmpty: boolean): string | null
 }
 
 /** Per-language write value: a language left without a file is cleared with null. */
-function localizedTicket(
-  image: LocalizedMedia,
-): { ar?: string | null; en?: string | null } | undefined {
+function localizedTicket(image: LocalizedMedia): ProjectLocalizedMediaWriteDto | undefined {
   const ar = ticket(image.ar, true);
   const en = ticket(image.en, true);
-  const out: { ar?: string | null; en?: string | null } = {};
+  const out: ProjectLocalizedMediaWriteDto = {};
   if (ar !== undefined) {
     out.ar = ar;
   }
@@ -317,11 +321,7 @@ function localizedTicket(
   return Object.keys(out).length ? out : undefined;
 }
 
-function applyTicket(
-  target: Record<string, unknown>,
-  key: string,
-  value: string | null | { ar?: string | null; en?: string | null } | undefined,
-): void {
+function applyTicket<T extends object, K extends keyof T>(target: T, key: K, value: T[K]): void {
   if (value !== undefined) {
     target[key] = value;
   }
@@ -336,7 +336,7 @@ function pointWrite(item: ProjectPoint, mediaKey: 'icon' | 'image'): ProjectPoin
     title: { ar: item.title.ar.trim(), en: item.title.en.trim() },
     short_description: { ar: item.body.ar.trim(), en: item.body.en.trim() },
   });
-  applyTicket(row as unknown as Record<string, unknown>, mediaKey, sharedTicket(item.image, true));
+  applyTicket(row, mediaKey, sharedTicket(item.image, true));
   return row;
 }
 
@@ -371,17 +371,9 @@ export function toProjectWrite(project: Project): ProjectWriteDto {
   const slug = (project.seo.slug.en || project.seo.slug.ar).trim();
   body.slug = slug || null;
 
-  applyTicket(body as unknown as Record<string, unknown>, 'cover', localizedTicket(project.cover));
-  applyTicket(
-    body as unknown as Record<string, unknown>,
-    'thumbnail',
-    localizedTicket(project.thumb),
-  );
-  applyTicket(
-    body as unknown as Record<string, unknown>,
-    'solutions_image',
-    localizedTicket(project.solutionsImage.image),
-  );
+  applyTicket(body, 'cover', localizedTicket(project.cover));
+  applyTicket(body, 'thumbnail', localizedTicket(project.thumb));
+  applyTicket(body, 'solutions_image', localizedTicket(project.solutionsImage.image));
 
   body.tags = project.categories
     .filter((item) => localeFilled(item.title) || localeFilled(item.body) || hasMedia(item.image))
@@ -393,17 +385,13 @@ export function toProjectWrite(project: Project): ProjectWriteDto {
       const title = { ar: item.title.ar.trim(), en: item.title.en.trim() };
       const row: ProjectOverviewCardWriteDto = withOptionalId(item.id, {
         subject: {
-          ar: item.subjectInput?.ar.trim() || title.ar,
-          en: item.subjectInput?.en.trim() || title.en,
+          ar: item.subjectInput?.ar.trim() || item.subject?.ar.trim() || title.ar,
+          en: item.subjectInput?.en.trim() || item.subject?.en.trim() || title.en,
         },
         title,
         description: { ar: item.body.ar.trim(), en: item.body.en.trim() },
       });
-      applyTicket(
-        row as unknown as Record<string, unknown>,
-        'background',
-        sharedTicket(item.image, true),
-      );
+      applyTicket(row, 'background', sharedTicket(item.image, true));
       return row;
     });
 
@@ -415,11 +403,7 @@ export function toProjectWrite(project: Project): ProjectWriteDto {
     .filter((item) => hasMedia(item.image))
     .map((item): ProjectToolWriteDto => {
       const row: ProjectToolWriteDto = withOptionalId(item.id, {});
-      applyTicket(
-        row as unknown as Record<string, unknown>,
-        'image',
-        sharedTicket(item.image, true),
-      );
+      applyTicket(row, 'image', sharedTicket(item.image, true));
       return row;
     });
 
@@ -431,7 +415,7 @@ export function toProjectWrite(project: Project): ProjectWriteDto {
     .filter((item) => hasMedia(item.image))
     .map((item): ProjectGalleryWriteDto => {
       const row: ProjectGalleryWriteDto = withOptionalId(item.id, {});
-      applyTicket(row as unknown as Record<string, unknown>, 'image', localizedTicket(item.image));
+      applyTicket(row, 'image', localizedTicket(item.image));
       return row;
     });
 
@@ -446,11 +430,7 @@ export function toProjectWrite(project: Project): ProjectWriteDto {
         title: { ar: item.title.ar.trim(), en: item.title.en.trim() },
         value: { ar: item.body.ar.trim(), en: item.body.en.trim() },
       });
-      applyTicket(
-        row as unknown as Record<string, unknown>,
-        'icon',
-        sharedTicket(item.image, true),
-      );
+      applyTicket(row, 'icon', sharedTicket(item.image, true));
       return row;
     });
 
@@ -470,13 +450,9 @@ export function toProjectWrite(project: Project): ProjectWriteDto {
             !!image.image.en.imageUuid ||
             hasMedia(image.image),
         )
-        .map((image) => {
-          const row = withOptionalId(image.id, {} as { image?: string | null });
-          applyTicket(
-            row as unknown as Record<string, unknown>,
-            'image',
-            sharedTicket(image.image, true),
-          );
+        .map((image): ProjectIdentityImageWriteDto => {
+          const row: ProjectIdentityImageWriteDto = withOptionalId(image.id, {});
+          applyTicket(row, 'image', sharedTicket(image.image, true));
           return row;
         });
       return withOptionalId(item.id, {

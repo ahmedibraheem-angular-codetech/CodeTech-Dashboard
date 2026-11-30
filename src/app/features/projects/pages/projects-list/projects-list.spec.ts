@@ -108,7 +108,7 @@ describe('ProjectsList (HTTP)', () => {
     expect(tiles(root)).toHaveLength(6);
   });
 
-  it('renders the project catalog with distinct tiles', async () => {
+  it('renders the project catalog with distinct tiles and without unrequested filter bars', async () => {
     const { fixture, root } = await render();
     flushBoard([
       projectListDto(1, { title: { ar: 'وصلني', en: 'Waslny' } }),
@@ -119,6 +119,7 @@ describe('ProjectsList (HTTP)', () => {
     expect(root.textContent).toContain('وصلني');
     expect(tiles(root)).toHaveLength(6);
     expect(root.querySelector('a[href="/projects/new"]')).not.toBeNull();
+    expect(root.querySelector('.projects-board__filters')).toBeNull();
     expect(fixture.componentInstance.status()).toBe('ready');
   });
 
@@ -155,6 +156,35 @@ describe('ProjectsList (HTTP)', () => {
     expect(media('1')?.querySelector('img')?.getAttribute('src')).toBe('/images/project-cover.jpg');
     expect(media('2')?.querySelector('img')).toBeNull();
     expect(media('3')?.querySelector('img')).toBeNull();
+  });
+
+  it('renders tag icons from uploaded images and library icons', async () => {
+    const { fixture, root } = await render();
+    flushBoard([
+      projectListDto(1, {
+        tags: [
+          {
+            id: 11,
+            title: { ar: 'صورة', en: 'Image' },
+            short_description: { ar: '', en: '' },
+            icon: { ...projectListDto(1).cover!, url: 'https://cdn.test/tag.png' },
+            sort_order: 1,
+          },
+          {
+            id: 12,
+            title: { ar: 'أيقونة', en: 'Icon' },
+            short_description: { ar: '', en: '' },
+            icon: { ...projectListDto(1).cover!, url: 'icon:pi-code' },
+            sort_order: 2,
+          },
+        ],
+      }),
+    ]);
+    await settle(fixture);
+    const chips = root.querySelectorAll('.project-tile__tags li');
+    expect(chips).toHaveLength(2);
+    expect(chips[0]?.querySelector('img')?.getAttribute('src')).toBe('https://cdn.test/tag.png');
+    expect(chips[1]?.querySelector('i.pi-code')).not.toBeNull();
   });
 
   it('shows the empty state after a successful load with no projects', async () => {
@@ -256,6 +286,44 @@ describe('ProjectsList (HTTP)', () => {
     expect(tiles(fixture.nativeElement)).toHaveLength(6);
   });
 
+  it('keeps loaded cards and shows an error toast when a refresh fails', async () => {
+    TestBed.configureTestingModule({
+      imports: [ProjectsList],
+      providers: [
+        MessageService,
+        provideHttpClient(withInterceptors([])),
+        provideHttpClientTesting(),
+        provideRouter([]),
+      ],
+    });
+    localStorage.setItem('codetech.language', 'ar');
+    TestBed.inject(LanguageService).set('ar');
+    const api = TestBed.inject(ProjectsService);
+    let calls = 0;
+    vi.spyOn(api, 'listAll').mockImplementation(() => {
+      calls += 1;
+      return calls === 1
+        ? of([1, 2, 3].map((id) => mapProjectListItem(projectListDto(id))))
+        : throwError(() => new Error('offline'));
+    });
+    vi.spyOn(api, 'loadCatalogVisibility').mockImplementation(() => {
+      api.catalogVisible.set(true);
+      return of(true);
+    });
+    http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(ProjectsList);
+    fixture.detectChanges();
+    await settle(fixture);
+    const toast = vi.spyOn(TestBed.inject(MessageService), 'add');
+
+    fixture.componentInstance['retry']();
+    await settle(fixture);
+
+    expect(fixture.componentInstance.status()).toBe('ready');
+    expect(tiles(fixture.nativeElement)).toHaveLength(3);
+    expect(toast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'error' }));
+  });
+
   it('ignores a stale list response after a newer load has started', async () => {
     TestBed.configureTestingModule({
       imports: [ProjectsList],
@@ -297,12 +365,21 @@ describe('ProjectsList (HTTP)', () => {
     expect(fixture.componentInstance.items()).toEqual(newer);
   });
 
-  it('shows empty state when the catalog is hidden', async () => {
+  it('keeps showing projects to the admin with a notice when the catalog is hidden', async () => {
     const { fixture, root } = await render();
     flushBoard(undefined, false);
     await settle(fixture);
-    expect(root.textContent).toContain('لا توجد مشاريع بعد');
-    expect(tiles(root)).toHaveLength(0);
+    expect(tiles(root)).toHaveLength(6);
+    expect(root.querySelector('.projects-board__notice')?.textContent).toContain(
+      'قسم المشاريع مخفي',
+    );
+  });
+
+  it('hides the catalog notice when the section is visible', async () => {
+    const { fixture, root } = await render();
+    flushBoard();
+    await settle(fixture);
+    expect(root.querySelector('.projects-board__notice')).toBeNull();
   });
 
   it('publishes through setPublished Observable', async () => {

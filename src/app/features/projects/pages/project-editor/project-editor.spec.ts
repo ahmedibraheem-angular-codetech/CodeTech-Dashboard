@@ -1,6 +1,8 @@
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
+import { FeatureCard } from '../../../../shared/components/feature-card/feature-card';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { ActivatedRoute, provideRouter, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { firstValueFrom, map, NEVER, of, throwError, timer } from 'rxjs';
@@ -96,6 +98,59 @@ describe('ProjectEditor', () => {
     expect(editor.draft().name.en).toBe('Sample project');
   });
 
+  it('returns to already reached wizard steps after going back', async () => {
+    const fixture = await render('create');
+    const root: HTMLElement = fixture.nativeElement;
+    const editor = fixture.componentInstance;
+    enterName(root, 'مشروع');
+    switchToEnglish(root);
+    fixture.detectChanges();
+    enterName(root, 'Project');
+    clickNext(root);
+    fixture.detectChanges();
+    clickNext(root);
+    fixture.detectChanges();
+    expect(editor.step()).toBe(2);
+
+    const marks = () => [...root.querySelectorAll<HTMLButtonElement>('.wizard__step')];
+    marks()[0]!.click();
+    fixture.detectChanges();
+    expect(editor.step()).toBe(0);
+    expect(marks()[2]!.disabled).toBe(false);
+    expect(marks()[3]!.disabled).toBe(true);
+
+    marks()[2]!.click();
+    fixture.detectChanges();
+    expect(editor.step()).toBe(2);
+    marks()[4]!.click();
+    fixture.detectChanges();
+    expect(editor.step()).toBe(2);
+  });
+
+  it('keeps the active item open when an earlier item tab is removed', async () => {
+    const fixture = await render('edit', 'wasly');
+    const editor = fixture.componentInstance;
+    editor.select(4);
+    fixture.detectChanges();
+    expect(editor.stepId()).toBe('results');
+    for (let added = 0; added < 2; added += 1) {
+      fixture.nativeElement.querySelector('.add-row')?.click();
+      fixture.detectChanges();
+    }
+    const cards = () => fixture.debugElement.queryAll(By.directive(FeatureCard));
+    const activeIndex = () => cards().findIndex((card) => card.componentInstance.active());
+    expect(cards()).toHaveLength(3);
+    expect(activeIndex()).toBe(2);
+    const activeId = editor.draft().results[2]!.id;
+
+    cards()[0]!.componentInstance.removed.emit();
+    fixture.detectChanges();
+
+    expect(cards()).toHaveLength(2);
+    expect(activeIndex()).toBe(1);
+    expect(editor.draft().results[1]!.id).toBe(activeId);
+  });
+
   it('stays on the first step until both names are filled', async () => {
     const fixture = await render('create');
     const root: HTMLElement = fixture.nativeElement;
@@ -166,7 +221,7 @@ describe('ProjectEditor', () => {
     expect(editor.draft().solutionsImage.image.en.imageUrl).toBe('blob:sol-en');
   });
 
-  it('keeps cover and feature images independent per locale tab', async () => {
+  it('keeps cover images per locale while single-file item images are shared by both tabs', async () => {
     const fixture = await render('create');
     const editor = fixture.componentInstance;
 
@@ -176,7 +231,7 @@ describe('ProjectEditor', () => {
 
     editor.useLocale('en');
     expect(editor.draft().cover.en.imageUrl).toBe('');
-    expect(editor.draft().features[0]?.image.en.imageUrl).toBe('');
+    expect(editor.draft().features[0]?.image.en.imageUrl).toBe('blob:feat-ar');
 
     editor.setCover('cover', { name: 'en-cover.png', url: 'blob:cover-en' });
     editor.setPointImage('features', 0, { name: 'en-feat.png', url: 'blob:feat-en' });
@@ -190,8 +245,8 @@ describe('ProjectEditor', () => {
       imageUrl: 'blob:cover-en',
     });
     expect(editor.draft().features[0]?.image.ar).toMatchObject({
-      imageName: 'ar-feat.png',
-      imageUrl: 'blob:feat-ar',
+      imageName: 'en-feat.png',
+      imageUrl: 'blob:feat-en',
     });
     expect(editor.draft().features[0]?.image.en).toMatchObject({
       imageName: 'en-feat.png',
@@ -271,7 +326,9 @@ describe('ProjectEditor', () => {
     editor.setIdentityButtonText(0, 'body', inputEvent('وصف الزر'));
     editor.useLocale('en');
     fixture.detectChanges();
-    expect(root.textContent).toContain('Button 1');
+    // Labels follow the Arabic interface even while English content is edited.
+    expect(root.textContent).toContain('الزر الأول');
+    expect(root.textContent).not.toContain('Button 1');
     editor.setIdentityButtonText(0, 'title', inputEvent('Button title'));
     editor.setIdentityButtonText(0, 'body', inputEvent('Button body'));
 
@@ -279,8 +336,6 @@ describe('ProjectEditor', () => {
       localeText('عنوان الزر', 'Button title'),
     );
     expect(editor.draft().identityButtons[0]?.body).toEqual(localeText('وصف الزر', 'Button body'));
-    expect(editor.identityButtonLabel(0)).toBe('Button 1');
-    editor.useLocale('ar');
     expect(editor.identityButtonLabel(0)).toBe('الزر الأول');
   });
 
@@ -312,7 +367,9 @@ describe('ProjectEditor', () => {
 
     const add = root.querySelector<HTMLButtonElement>('.editor-section--identity .add-row');
     expect(add?.textContent?.trim()).toBe('إضافة زر آخر');
-    expect((add?.firstElementChild as HTMLElement | null)?.classList.contains('add-row__mark')).toBe(true);
+    expect(
+      (add?.firstElementChild as HTMLElement | null)?.classList.contains('add-row__mark'),
+    ).toBe(true);
     expect(add?.lastChild?.nodeType).toBe(Node.TEXT_NODE);
     add?.click();
     fixture.detectChanges();
@@ -374,7 +431,7 @@ describe('ProjectEditor', () => {
     expect(editor.draft().identityButtons).toHaveLength(2);
     expect(editor.draft().identityButtons[0]?.title).toEqual(localeText('أول', 'First'));
     expect(editor.draft().identityButtons[0]?.images[0]?.image.en.imageUrl).toBe('blob:mark');
-    expect(editor.draft().identityButtons[0]?.images[0]?.image.ar.imageUrl).toBe('');
+    expect(editor.draft().identityButtons[0]?.images[0]?.image.ar.imageUrl).toBe('blob:mark');
 
     clickNext(root);
     fixture.detectChanges();
@@ -412,7 +469,7 @@ describe('ProjectEditor', () => {
       clickNext(root);
       fixture.detectChanges();
     }
-    clickButton(root, 'Finish');
+    clickButton(root, 'إنهاء');
     await settle(fixture);
 
     const savedId = editor.draft().id;
@@ -421,7 +478,7 @@ describe('ProjectEditor', () => {
     expect(reloaded?.identityButtons[0]?.title).toEqual(localeText('زر واحد', 'One button'));
     expect(reloaded?.identityButtons[0]?.body).toEqual(localeText('وصف الزر', 'Button body'));
     expect(reloaded?.identityButtons[0]?.images[3]?.image.en.imageUrl).toBe('blob:slot');
-    expect(reloaded?.identityButtons[0]?.images[3]?.image.ar.imageUrl).toBe('');
+    expect(reloaded?.identityButtons[0]?.images[3]?.image.ar.imageUrl).toBe('blob:slot');
     expect(reloaded?.identityButtons[0]?.images).toHaveLength(4);
     expect(reloaded?.identityButtons[1]?.images).toHaveLength(4);
   });
@@ -444,7 +501,7 @@ describe('ProjectEditor', () => {
       fixture.detectChanges();
     }
 
-    clickButton(root, 'Finish');
+    clickButton(root, 'إنهاء');
     await settle(fixture);
 
     const projects = await firstValueFrom(api.list());
@@ -546,6 +603,155 @@ describe('ProjectEditor', () => {
     });
   });
 
+  describe('undo', () => {
+    it('restores the loaded project after edits across steps, lists, images, SEO and locales', async () => {
+      const fixture = await render('edit', 'wasly');
+      const root: HTMLElement = fixture.nativeElement;
+      const editor = fixture.componentInstance;
+      const loaded = structuredClone(editor.draft());
+
+      editor.useLocale('ar');
+      editor.setField('name', inputEvent('اسم معدل'));
+      editor.useLocale('en');
+      editor.setField('summary', inputEvent('Changed summary'));
+      editor.addPoint('challenges');
+      editor.removePoint('categories', 0);
+      editor.setPointImage('features', 0, { name: 'f.png', url: 'blob:feature' });
+      editor.setGalleryImage(0, { name: 'g.png', url: 'blob:gallery' });
+      editor.addIdentityButton();
+      editor.setSeo('slug', inputEvent('changed-slug'));
+      editor.setSeo('title', inputEvent('Changed SEO'));
+      expect(editor.dirty()).toBe(true);
+
+      clickButton(root, 'تراجع');
+      await settle(fixture);
+
+      expect(editor.draft()).toEqual(loaded);
+      expect(editor.dirty()).toBe(false);
+      expect(root.querySelector<HTMLInputElement>('input:not([type="file"])')?.value).toBe(
+        loaded.name.en,
+      );
+    });
+
+    it('does not share references with the restored snapshot', async () => {
+      const fixture = await render('edit', 'wasly');
+      const editor = fixture.componentInstance;
+      const loadedName = editor.draft().name.ar;
+
+      editor.setField('name', inputEvent('أول'));
+      editor.undo();
+      editor.setField('name', inputEvent('ثاني'));
+      editor.undo();
+
+      expect(editor.draft().name.ar).toBe(loadedName);
+    });
+
+    it('restores the last saved version instead of the first load', async () => {
+      const fixture = await render('edit', 'wasly');
+      const root: HTMLElement = fixture.nativeElement;
+      const editor = fixture.componentInstance;
+
+      editor.useLocale('ar');
+      editor.setField('name', inputEvent('اسم محفوظ'));
+      clickButton(root, 'حفظ كمسودة');
+      await settle(fixture);
+      editor.setField('name', inputEvent('اسم غير محفوظ'));
+      editor.undo();
+
+      expect(editor.draft().name.ar).toBe('اسم محفوظ');
+    });
+
+    it('tells the user when there is nothing to undo', async () => {
+      const fixture = await render('edit', 'wasly');
+      const toast = vi.spyOn(TestBed.inject(MessageService), 'add');
+      const before = fixture.componentInstance.draft();
+
+      fixture.componentInstance.undo();
+
+      expect(fixture.componentInstance.draft()).toBe(before);
+      expect(toast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'info' }));
+    });
+  });
+
+  describe('leaving with unsaved changes', () => {
+    it('leaves without asking when nothing changed', async () => {
+      const fixture = await render('edit', 'wasly');
+      const ask = vi.mocked(ConfirmDialog.prototype.ask);
+      ask.mockClear();
+
+      expect(await fixture.componentInstance.canLeave()).toBe(true);
+      expect(ask).not.toHaveBeenCalled();
+    });
+
+    it('asks before dropping unsaved changes and respects the answer', async () => {
+      const fixture = await render('create');
+      const editor = fixture.componentInstance;
+      const ask = vi.mocked(ConfirmDialog.prototype.ask);
+      editor.setField('name', inputEvent('مشروع'));
+
+      ask.mockResolvedValueOnce(false);
+      expect(await editor.canLeave()).toBe(false);
+      ask.mockResolvedValueOnce(true);
+      expect(await editor.canLeave()).toBe(true);
+    });
+
+    it('does not ask again after a successful save navigates away', async () => {
+      const fixture = await render('edit', 'wasly');
+      const root: HTMLElement = fixture.nativeElement;
+      const editor = fixture.componentInstance;
+      editor.setField('name', inputEvent('اسم'));
+      clickButton(root, 'حفظ التعديلات');
+      await settle(fixture);
+      const ask = vi.mocked(ConfirmDialog.prototype.ask);
+      ask.mockClear();
+
+      expect(await editor.canLeave()).toBe(true);
+      expect(ask).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('slug', () => {
+    it('keeps one slug in sync between the Arabic and English tabs on create', async () => {
+      const fixture = await render('create');
+      const editor = fixture.componentInstance;
+
+      editor.useLocale('ar');
+      editor.setSeo('slug', inputEvent('arabic-tab-slug'));
+      expect(editor.draft().seo.slug).toEqual(localeText('arabic-tab-slug', 'arabic-tab-slug'));
+
+      editor.useLocale('en');
+      editor.setSeo('slug', inputEvent('english-tab-slug'));
+      expect(editor.draft().seo.slug).toEqual(localeText('english-tab-slug', 'english-tab-slug'));
+    });
+
+    it('saves an Arabic-tab slug edit over the loaded value on edit', async () => {
+      const save = vi.fn((project: Project) => of(project));
+      const loaded = {
+        ...named('wasly', 'وصلني'),
+        seo: { ...blankProject().seo, slug: localeText('old-slug', 'old-slug') },
+      };
+      const fixture = await render('edit', 'wasly', { get: () => of(loaded), save });
+      const editor = fixture.componentInstance;
+
+      editor.useLocale('ar');
+      editor.setSeo('slug', inputEvent('new-slug'));
+      editor.saveDraft();
+      await settle(fixture);
+
+      expect(save.mock.calls[0]?.[0].seo.slug).toEqual(localeText('new-slug', 'new-slug'));
+    });
+
+    it('rejects uppercase slugs on either tab', async () => {
+      const fixture = await render('create');
+      const editor = fixture.componentInstance;
+      editor.useLocale('en');
+      editor.setSeo('slug', inputEvent('Bad-Slug'));
+      expect(editor.slugInvalid()).toBe(true);
+      editor.useLocale('ar');
+      expect(editor.slugInvalid()).toBe(true);
+    });
+  });
+
   describe('upload preview lifecycle', () => {
     const originalCreate = URL.createObjectURL;
     const originalRevoke = URL.revokeObjectURL;
@@ -591,6 +797,24 @@ describe('ProjectEditor', () => {
       expect(revoke).toHaveBeenCalledTimes(1);
       expect(revoke).toHaveBeenCalledWith(url);
       expect(editor.draft().cover.ar.imageUrl).toBe('');
+    });
+
+    it('revokes previews created after load when undo restores the saved images', async () => {
+      const fixture = await render('edit', 'wasly');
+      const root: HTMLElement = fixture.nativeElement;
+      const editor = fixture.componentInstance;
+      const savedCover = editor.draft().cover.ar.imageUrl;
+
+      pickFile(root, '.editor-section--cover input[type="file"]', 'unsaved.png');
+      await settle(fixture);
+      expect(editor.draft().cover.ar.imageUrl).toBe('blob:project/1');
+
+      editor.undo();
+      await settle(fixture);
+
+      expect(revoke).toHaveBeenCalledTimes(1);
+      expect(revoke).toHaveBeenCalledWith('blob:project/1');
+      expect(editor.draft().cover.ar.imageUrl).toBe(savedCover);
     });
 
     it('revokes only the replaced cover', async () => {
@@ -682,6 +906,38 @@ describe('ProjectEditor', () => {
       fixture.destroy();
       expect(revoke).toHaveBeenCalledTimes(1);
       expect((await firstValueFrom(api.get('wasly')))?.cover.ar.imageUrl).toBe('blob:project/2');
+    });
+  });
+
+  describe('tools attachment row', () => {
+    it('renders the tool image as an attachment row below the dropzone and clears it on click', async () => {
+      const fixture = await render('edit', 'wasly');
+      const root: HTMLElement = fixture.nativeElement;
+      const editor = fixture.componentInstance;
+
+      editor.select(1);
+      await settle(fixture);
+      expect(editor.stepId()).toBe('challenges');
+
+      editor.setMediaImage('tools', 0, { name: 'figma-logo.png', url: 'blob:tool-1' });
+      await settle(fixture);
+
+      const toolsSection = root.querySelectorAll('app-project-challenges-step .editor-section')[1]!;
+      expect(toolsSection.querySelector('.uploader__preview')).toBeNull();
+      const attachment = toolsSection.querySelector('.tool-file');
+      expect(attachment).not.toBeNull();
+      expect(attachment?.querySelector('.tool-file__thumb')?.getAttribute('src')).toBe(
+        'blob:tool-1',
+      );
+      expect(attachment?.querySelector('.tool-file__name')?.textContent?.trim()).toBe(
+        'figma-logo.png',
+      );
+
+      attachment?.querySelector<HTMLButtonElement>('.tool-file__remove')?.click();
+      await settle(fixture);
+
+      expect(toolsSection.querySelector('.tool-file')).toBeNull();
+      expect(editor.draft().tools[0]?.image.ar.imageUrl).toBe('');
     });
   });
 });

@@ -1,14 +1,22 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { MessageService } from 'primeng/api';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 
 import { authSession } from '../../../../core/auth/auth-session.fixture';
 import { AuthService } from '../../../../core/auth/auth.service';
+import { ApiError } from '../../../../core/http/api-error';
+import { BreadcrumbService } from '../../../../core/services/breadcrumb.service';
 import { LanguageService } from '../../../../core/services/language.service';
-import { blankProject, localeText, projectMedia, projectPoint } from '../../models/project.model';
+import {
+  blankProject,
+  localeText,
+  projectIdentityButton,
+  projectMedia,
+  projectPoint,
+} from '../../models/project.model';
 import { ProjectsService } from '../../services/projects.service';
-import { ProjectsMemoryService } from '../../testing/projects.memory';
+import { PROJECTS_SEED, ProjectsMemoryService } from '../../testing/projects.memory';
 import { ProjectDetailPage } from './project-detail';
 
 const PROJECT_GRANTS = [
@@ -409,5 +417,106 @@ describe('ProjectDetailPage', () => {
     const fixture = await render('missing-project');
     const root: HTMLElement = fixture.nativeElement;
     expect(root.textContent).toContain('لم يتم العثور على هذا المشروع');
+  });
+
+  it('shows a retryable error state instead of "not found" when loading fails', async () => {
+    const get = vi
+      .fn<ProjectsService['get']>()
+      .mockReturnValueOnce(throwError(() => new ApiError(500, null)))
+      .mockImplementation((id) =>
+        of(structuredClone(PROJECTS_SEED.find((item) => item.id === id) ?? null)),
+      );
+    const fixture = await render('wasly', { get });
+    const root: HTMLElement = fixture.nativeElement;
+
+    expect(fixture.componentInstance.status()).toBe('error');
+    expect(root.textContent).not.toContain('لم يتم العثور على هذا المشروع');
+    const retry = root.querySelector('app-state-view button') as HTMLButtonElement | null;
+    expect(retry).not.toBeNull();
+    retry?.click();
+    await settle(fixture);
+
+    expect(get).toHaveBeenCalledTimes(2);
+    expect(fixture.componentInstance.status()).toBe('ready');
+    expect(root.textContent).toContain('وصلني');
+  });
+
+  it('shows the offline state for a network failure', async () => {
+    const fixture = await render('wasly', {
+      get: () => throwError(() => new ApiError(0, null)),
+    });
+    expect(fixture.componentInstance.status()).toBe('offline');
+    expect(fixture.nativeElement.querySelector('app-section-empty')).not.toBeNull();
+  });
+
+  it('loads the new project, resets the tab, and moves the breadcrumb label when the id changes', async () => {
+    const fixture = await render('wasly');
+    const breadcrumbs = TestBed.inject(BreadcrumbService);
+    const setLabel = vi.spyOn(breadcrumbs, 'setLabel');
+    const clearLabel = vi.spyOn(breadcrumbs, 'clearLabel');
+    openTab(fixture, 'SEO');
+    expect(fixture.componentInstance.tab()).toBe('seo');
+
+    fixture.componentRef.setInput('id', 'ops-suite');
+    fixture.detectChanges();
+    await settle(fixture);
+
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.textContent).toContain('نظام إدارة العمليات الميدانية');
+    expect(fixture.componentInstance.tab()).toBe('about');
+    expect(clearLabel).toHaveBeenCalledWith('/projects/wasly');
+    expect(setLabel).toHaveBeenCalledWith('/projects/ops-suite', 'نظام إدارة العمليات الميدانية');
+  });
+
+  it('starts identity on the first button again after switching projects', async () => {
+    const twoButtons = (id: string, name: string) => {
+      const project = blankProject();
+      project.id = id;
+      project.name = localeText(name, name);
+      project.identityButtons = [
+        projectIdentityButton(localeText('أول', 'First'), localeText('', '')),
+        projectIdentityButton(localeText('ثاني', 'Second'), localeText('', '')),
+      ];
+      return project;
+    };
+    const fixture = await render('one', {
+      get: (id) => of(twoButtons(id, id === 'one' ? 'مشروع 1' : 'مشروع 2')),
+    });
+    const root: HTMLElement = fixture.nativeElement;
+    openTab(fixture, 'الهوية الرقمية');
+    (root.querySelectorAll('.stat-tab')[1] as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(root.querySelectorAll('.stat-tab')[1]?.classList.contains('is-active')).toBe(true);
+
+    fixture.componentRef.setInput('id', 'two');
+    fixture.detectChanges();
+    await settle(fixture);
+    openTab(fixture, 'الهوية الرقمية');
+
+    expect(root.querySelectorAll('.stat-tab')[0]?.classList.contains('is-active')).toBe(true);
+  });
+
+  it('shows a toast when a gallery download fails', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
+    const fixture = await render('wasly');
+    const toast = vi.spyOn(TestBed.inject(MessageService), 'add');
+    openTab(fixture, 'الحلول ومعرض المشروع');
+    const root: HTMLElement = fixture.nativeElement;
+    const download = root.querySelector('.detail-tile__btn') as HTMLButtonElement | null;
+    expect(download?.getAttribute('aria-label')).toBeTruthy();
+    expect(root.querySelector('.detail-tile .pi-trash')).toBeNull();
+
+    download?.click();
+    await settle(fixture);
+
+    expect(toast).toHaveBeenCalledWith(
+      expect.objectContaining({ severity: 'error', summary: 'تعذّر تنزيل الصورة.' }),
+    );
+  });
+
+  it('does not offer the unsupported feature action', async () => {
+    const fixture = await render('wasly');
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelector('.pi-star, .pi-star-fill')).toBeNull();
   });
 });

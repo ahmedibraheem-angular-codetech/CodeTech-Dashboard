@@ -37,6 +37,7 @@ export class EditorShell {
   readonly steps = input.required<readonly WizardStepItem[]>();
   readonly active = input.required<number>();
   readonly passed = input(-1);
+  readonly reachable = input(-1);
   readonly lastStep = input(false);
   readonly locale = input.required<AppLanguage>();
   readonly labels = input.required<EditorShellLabels>();

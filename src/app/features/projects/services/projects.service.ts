@@ -155,14 +155,14 @@ export class ProjectsService {
       cover: this.uploadLocalized(next.cover),
       thumb: this.uploadLocalized(next.thumb),
       solutionsImage: this.uploadLocalized(next.solutionsImage.image),
-      categories: this.uploadItemImages(next.categories),
-      aboutCards: this.uploadItemImages(next.aboutCards),
-      challenges: this.uploadItemImages(next.challenges),
-      tools: this.uploadItemImages(next.tools),
-      solutions: this.uploadItemImages(next.solutions),
+      categories: this.uploadSharedImages(next.categories),
+      aboutCards: this.uploadSharedImages(next.aboutCards),
+      challenges: this.uploadSharedImages(next.challenges),
+      tools: this.uploadSharedImages(next.tools),
+      solutions: this.uploadSharedImages(next.solutions),
       gallery: this.uploadItemImages(next.gallery),
-      features: this.uploadItemImages(next.features),
-      results: this.uploadItemImages(next.results),
+      features: this.uploadSharedImages(next.features),
+      results: this.uploadSharedImages(next.results),
       identityButtons: this.uploadIdentity(next.identityButtons),
     }).pipe(
       map((uploaded) => ({
@@ -231,7 +231,7 @@ export class ProjectsService {
     }
     return forkJoin(
       items.map((button) =>
-        this.uploadItemImages(button.images).pipe(
+        this.uploadSharedImages(button.images).pipe(
           map((images) => ({
             ...button,
             images: button.images.map((image, index): ProjectGalleryImage => ({
@@ -242,6 +242,21 @@ export class ProjectsService {
         ),
       ),
     );
+  }
+
+  /** One API file per item: upload once and keep both language slots on the result. */
+  private uploadShared(image: LocalizedMedia): Observable<LocalizedMedia> {
+    const source = image.ar.imageUrl ? image.ar : image.en;
+    return this.uploadSlot(source).pipe(map((uploaded) => ({ ar: uploaded, en: { ...uploaded } })));
+  }
+
+  private uploadSharedImages(
+    items: readonly { image: LocalizedMedia }[],
+  ): Observable<LocalizedMedia[]> {
+    if (items.length === 0) {
+      return of([]);
+    }
+    return forkJoin(items.map((item) => this.uploadShared(item.image)));
   }
 
   private uploadSlot(image: ProjectImage): Observable<ProjectImage> {

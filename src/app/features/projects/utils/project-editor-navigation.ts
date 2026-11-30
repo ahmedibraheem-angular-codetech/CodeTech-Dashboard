@@ -10,6 +10,8 @@ export interface ProjectEditorNavInput {
   saving: boolean;
   step: number;
   draft: Project;
+  /** Highest step already completed with "next" (create mode only). */
+  passed?: number;
 }
 
 export type ProjectEditorNavDecision =
@@ -69,8 +71,16 @@ export function decideSelectStep(
   input: ProjectEditorNavInput,
   index: number | undefined,
 ): ProjectEditorNavDecision {
-  if (input.saving || index === undefined || (input.mode === 'create' && index > input.step)) {
+  if (input.saving || index === undefined || index === input.step) {
     return { kind: 'noop' };
+  }
+  if (input.mode === 'create' && index > input.step) {
+    if (index > Math.max(input.step, (input.passed ?? -1) + 1)) {
+      return { kind: 'noop' };
+    }
+    if (input.step === 0 && !projectNamesValid(input.draft)) {
+      return { kind: 'nameError' };
+    }
   }
   const leave = canLeaveProjectEditorStep(input.step, index, input.draft);
   if (!leave.ok) {

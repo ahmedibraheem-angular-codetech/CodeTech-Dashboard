@@ -14,9 +14,9 @@
 }
 
 .project-detail__tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -25,14 +25,36 @@
 .project-detail__tags li {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  height: 32px;
+  min-width: 0;
+  height: 52px;
   padding: 0 10px;
+  border: 1px solid #edeeee;
   border-radius: 10px;
-  background: #f4f7fb;
+  background: #fff;
   color: #64748b;
   font-size: 13px;
   font-weight: 500;
+}
+
+.project-detail__tag-icon {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+.project-detail__no-image {
+  display: grid;
+  width: 100%;
+  min-height: 160px;
+  place-items: center;
+  border: 1px dashed #d8dde6;
+  border-radius: 14px;
+  background: #f9fafb;
+  color: #94a3b8;
+  font-size: 28px;
 }
 
 .project-detail__tool {
@@ -61,33 +83,22 @@
   background: #1b1b1b;
 }
 
+.project-detail__gallery--row {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.project-detail__gallery--row img {
+  aspect-ratio: 16 / 9;
+}
+
 .project-detail__identity {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-@media (max-width: 800px) {
-  .project-detail__gallery,
-  .project-detail__identity {
-    grid-template-columns: 1fr;
-  }
-}
-
-.project-detail__tags {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.project-detail__tags li {
-  justify-content: center;
-  height: 52px;
-  border: 1px solid #edeeee;
-  background: #fff;
 }
 
 .detail-tile {
   position: relative;
   display: block;
+  min-width: 0;
 }
 
 .detail-tile img {
@@ -107,8 +118,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   border: 1px solid #e3e8f2;
   border-radius: 8px;
@@ -117,17 +128,9 @@
   cursor: pointer;
 }
 
-.detail-tile__btn.is-danger {
-  border-color: #fecdd3;
-  color: #d82a29;
-}
-
-.project-detail__gallery--row {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
-.project-detail__gallery--row img {
-  aspect-ratio: 16 / 9;
+.detail-tile__btn:focus-visible {
+  outline: 2px solid #1c81d3;
+  outline-offset: 2px;
 }
 
 .project-detail__gallery:not(.project-detail__gallery--row) .detail-tile img,
@@ -141,4 +144,73 @@
   background: #fff;
   aspect-ratio: auto;
   object-fit: cover;
+}
+
+// Point icons (challenges, features) as a compact badge instead of a full-width image.
+.detail-tabs__media--icon {
+  display: grid;
+  align-self: start;
+  justify-self: end;
+  width: 96px;
+  height: 96px;
+  place-items: center;
+  border: 1px solid #edeeee;
+  border-radius: 16px;
+  background: #fff;
+  color: #1c81d3;
+  font-size: 32px;
+}
+
+.detail-tabs__media--icon img {
+  width: 48px;
+  height: 48px;
+  max-height: none;
+  object-fit: contain;
+  border-radius: 0;
+}
+
+.detail-tabs__panel:has(.detail-tabs__media--icon) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+@media (max-width: 1200px) {
+  .project-detail__gallery--row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 800px) {
+  .project-detail__identity {
+    grid-template-columns: 1fr;
+  }
+
+  .project-detail__gallery:not(.project-detail__gallery--row) .detail-tile img,
+  .project-detail__identity .detail-tile img {
+    height: 220px;
+  }
+}
+
+@media (max-width: 560px) {
+  .project-detail__gallery,
+  .project-detail__gallery--row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .detail-tabs__panel:has(.detail-tabs__media--icon) {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-tabs__media--icon {
+    order: -1;
+    justify-self: start;
+    width: 64px;
+    height: 64px;
+  }
+
+  .detail-tabs__media--icon img {
+    width: 32px;
+    height: 32px;
+  }
 }

@@ -96,6 +96,28 @@ export function clearLocalizedSlotImage<T extends { image: LocalizedMedia }>(
   }));
 }
 
+/** Items whose API field holds a single file: both language tabs show the same file. */
+export function setSharedSlotImage<T extends { image: LocalizedMedia }>(
+  items: readonly T[],
+  index: number,
+  file: ProjectUploadFile,
+): T[] {
+  return mapAtIndex(items, index, (item) => {
+    const next = withProjectImage(item.image.ar, file);
+    return { ...item, image: { ar: next, en: { ...next } } };
+  });
+}
+
+export function clearSharedSlotImage<T extends { image: LocalizedMedia }>(
+  items: readonly T[],
+  index: number,
+): T[] {
+  return mapAtIndex(items, index, (item) => ({
+    ...item,
+    image: { ar: withoutProjectImage(item.image.ar), en: withoutProjectImage(item.image.en) },
+  }));
+}
+
 export function draftSetLocaleField(
   project: Project,
   key: 'name' | 'summary',
@@ -146,38 +168,34 @@ export function draftSetPointImage(
   project: Project,
   list: ProjectPointList,
   index: number,
-  language: AppLanguage,
   file: ProjectUploadFile,
 ): Project {
-  return { ...project, [list]: setLocalizedSlotImage(project[list], index, language, file) };
+  return { ...project, [list]: setSharedSlotImage(project[list], index, file) };
 }
 
 export function draftClearPointImage(
   project: Project,
   list: ProjectPointList,
   index: number,
-  language: AppLanguage,
 ): Project {
-  return { ...project, [list]: clearLocalizedSlotImage(project[list], index, language) };
+  return { ...project, [list]: clearSharedSlotImage(project[list], index) };
 }
 
 export function draftSetMediaImage(
   project: Project,
   list: ProjectMediaList,
   index: number,
-  language: AppLanguage,
   file: ProjectUploadFile,
 ): Project {
-  return { ...project, [list]: setLocalizedSlotImage(project[list], index, language, file) };
+  return { ...project, [list]: setSharedSlotImage(project[list], index, file) };
 }
 
 export function draftClearMediaImage(
   project: Project,
   list: ProjectMediaList,
   index: number,
-  language: AppLanguage,
 ): Project {
-  return { ...project, [list]: clearLocalizedSlotImage(project[list], index, language) };
+  return { ...project, [list]: clearSharedSlotImage(project[list], index) };
 }
 
 export function draftAddMedia(project: Project, list: ProjectMediaList): Project {
@@ -331,14 +349,13 @@ export function draftSetIdentityButtonImage(
   project: Project,
   buttonIndex: number,
   imageIndex: number,
-  language: AppLanguage,
   file: ProjectUploadFile,
 ): Project {
   return {
     ...project,
     identityButtons: mapAtIndex(project.identityButtons, buttonIndex, (button) => ({
       ...button,
-      images: setLocalizedSlotImage(button.images, imageIndex, language, file),
+      images: setSharedSlotImage(button.images, imageIndex, file),
     })),
   };
 }
@@ -347,13 +364,12 @@ export function draftClearIdentityButtonImage(
   project: Project,
   buttonIndex: number,
   imageIndex: number,
-  language: AppLanguage,
 ): Project {
   return {
     ...project,
     identityButtons: mapAtIndex(project.identityButtons, buttonIndex, (button) => ({
       ...button,
-      images: clearLocalizedSlotImage(button.images, imageIndex, language),
+      images: clearSharedSlotImage(button.images, imageIndex),
     })),
   };
 }
@@ -364,8 +380,10 @@ export function draftSetSeo(
   language: AppLanguage,
   value: string,
 ): Project {
-  return {
-    ...project,
-    seo: { ...project.seo, [field]: writeLocaleText(project.seo[field], language, value) },
-  };
+  // The API keeps one slug for both languages.
+  const next =
+    field === 'slug'
+      ? { ar: value, en: value }
+      : writeLocaleText(project.seo[field], language, value);
+  return { ...project, seo: { ...project.seo, [field]: next } };
 }

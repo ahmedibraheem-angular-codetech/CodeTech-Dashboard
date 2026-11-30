@@ -193,6 +193,29 @@ describe('project.mapper', () => {
     expect(body.tags?.[0]).not.toHaveProperty('icon');
   });
 
+  it('sends a shared point image picked in either language and clears an emptied one', () => {
+    const empty = { imageUrl: '', imageName: '', imageUuid: null };
+    const uploaded = { imageUrl: 'https://cdn.test/f.png', imageName: 'f.png', imageUuid: 'f-1' };
+    const body = toProjectWrite({
+      ...blankProject(),
+      name: localeText('مشروع', 'Project'),
+      challenges: [
+        {
+          ...projectPoint(localeText('تحدي', 'Challenge'), localeText()),
+          id: '21',
+          image: { ar: empty, en: uploaded },
+        },
+        {
+          ...projectPoint(localeText('تحدي 2', 'Challenge 2'), localeText()),
+          id: '22',
+          image: { ar: empty, en: empty },
+        },
+      ],
+    });
+    expect(body.challenges?.[0]).toEqual(expect.objectContaining({ id: 21, image: 'f-1' }));
+    expect(body.challenges?.[1]).toEqual(expect.objectContaining({ id: 22, image: null }));
+  });
+
   it('detects blob upload urls only', () => {
     expect(isUploadUrl('blob:https://local/x')).toBe(true);
     expect(isUploadUrl('https://cdn.test/x')).toBe(false);
@@ -238,5 +261,41 @@ describe('project.mapper per-language media', () => {
     expect(typed.overview_cards?.[0]?.subject).toEqual({ ar: 'موضوع', en: 'Title' });
     const untouched = toProjectWrite({ ...base, aboutCards: [card] });
     expect(untouched.overview_cards?.[0]?.subject).toEqual({ ar: 'عنوان', en: 'Title' });
+  });
+
+  it('keeps the subject loaded from the API on edit instead of replacing it with the title', () => {
+    const project = mapProjectDetail(projectDetailDto(7));
+    expect(project.aboutCards[0]?.subject).toEqual(localeText('موضوع', 'Subject'));
+    const edited = {
+      ...project,
+      aboutCards: project.aboutCards.map((card) => ({
+        ...card,
+        title: localeText('عنوان جديد', 'New title'),
+      })),
+    };
+    const body = toProjectWrite(edited);
+    expect(body.overview_cards?.[0]).toEqual(
+      expect.objectContaining({
+        subject: { ar: 'موضوع', en: 'Subject' },
+        title: { ar: 'عنوان جديد', en: 'New title' },
+      }),
+    );
+  });
+
+  it('writes the single slug from the synced draft value and clears it with null', () => {
+    const project = mapProjectDetail(projectDetailDto(7, { slug: 'old-slug' }));
+    expect(project.seo.slug).toEqual(localeText('old-slug', 'old-slug'));
+    const renamed = {
+      ...project,
+      seo: { ...project.seo, slug: localeText('new-slug', 'new-slug') },
+    };
+    expect(toProjectWrite(renamed).slug).toBe('new-slug');
+    const cleared = { ...project, seo: { ...project.seo, slug: localeText('', '') } };
+    expect(toProjectWrite(cleared).slug).toBeNull();
+  });
+
+  it('keeps the server download link for image downloads', () => {
+    const project = mapProjectDetail(projectDetailDto(7));
+    expect(project.gallery[0]?.image.ar.downloadUrl).toBe('https://cdn.test/download');
   });
 });

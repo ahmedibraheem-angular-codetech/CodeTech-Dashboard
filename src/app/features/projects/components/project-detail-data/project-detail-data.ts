@@ -5,13 +5,14 @@ import { LanguageService } from '../../../../core/services/language.service';
 import { readLocale, readMedia, type LocaleText, type Project } from '../../models/project.model';
 import { projectPointVisual, usableProjectImage } from '../../utils/project-detail-visual';
 import { localeFilled } from '../../utils/project-field-rules';
+import { StateView } from '../../../../shared/components/state-view/state-view';
 import { ProjectDetailPoints } from '../project-detail-points/project-detail-points';
 
 export type ProjectDetailSection = 'about' | 'challenges' | 'solutions' | 'features' | 'results';
 
 @Component({
   selector: 'app-project-detail-data',
-  imports: [ProjectDetailPoints],
+  imports: [ProjectDetailPoints, StateView],
   templateUrl: './project-detail-data.html',
   styleUrl: '../../pages/project-detail/project-detail.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -27,13 +28,9 @@ export class ProjectDetailData {
   protected readonly solutions = computed(() => this.points('solutions'));
   protected readonly features = computed(() => this.points('features'));
   protected readonly results = computed(() => this.points('results'));
+  /** Tools are image-only in the API, so only tools with a usable image are listed. */
   protected readonly tools = computed(() =>
-    this.project().tools.filter((entry) => {
-      const media = readMedia(entry.image, this.locale());
-      return (
-        localeFilled(entry.title) || localeFilled(entry.body) || usableProjectImage(media.imageUrl)
-      );
-    }),
+    this.project().tools.filter((entry) => !!projectPointVisual(entry, this.locale()).image),
   );
   protected readonly solutionsImage = computed(() => {
     const entry = this.project().solutionsImage;
@@ -59,12 +56,31 @@ export class ProjectDetailData {
     return readLocale(value, this.locale()) || value.ar;
   }
 
-  protected categoryIcon(url: string): string {
-    return url.startsWith('icon:') ? url.slice(5) : 'pi-tag';
-  }
+  protected readonly categories = computed(() =>
+    this.project().categories.filter((entry) => {
+      const art = projectPointVisual(entry, this.locale());
+      return localeFilled(entry.title) || !!art.image || !!art.icon;
+    }),
+  );
 
-  protected categoryMediaUrl(entry: Project['categories'][number]): string {
-    return readMedia(entry.image, this.locale()).imageUrl;
+  /** True when the active section has nothing to show, so the tab renders an empty state. */
+  protected readonly empty = computed(() => {
+    switch (this.section()) {
+      case 'about':
+        return false;
+      case 'challenges':
+        return !this.challenges().length && !this.tools().length;
+      case 'solutions':
+        return !this.solutions().length && !this.solutionsImage();
+      case 'features':
+        return !this.features().length;
+      case 'results':
+        return !this.results().length;
+    }
+  });
+
+  protected categoryVisual(entry: Project['categories'][number]) {
+    return projectPointVisual(entry, this.locale());
   }
 
   protected toolVisual(entry: Project['tools'][number]) {

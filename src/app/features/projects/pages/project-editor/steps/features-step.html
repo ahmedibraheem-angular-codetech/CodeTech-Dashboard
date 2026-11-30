@@ -20,23 +20,26 @@
         [iconLabel]="editor.copy('project.featureImage')"
         [imageName]="item.image[editor.locale()].imageName"
         [imageUrl]="item.image[editor.locale()].imageUrl"
-        [locale]="editor.locale()"
+        [locale]="editor.lang.language()"
         [uploadKeyPrefix]="uploadPrefix"
         [clearable]="true"
         [actions]="false"
         [removeDisabled]="editor.draft().features.length === 1"
-        [removeLabel]="editor.copy('project.deleteTitle')"
+        [removeLabel]="editor.copy('project.removeItem')"
         (titleChange)="editor.setPoint('features', index, 'title', $event)"
         (bodyChange)="editor.setPoint('features', index, 'body', $event)"
         (imageChange)="editor.setPointImage('features', index, $event)"
         (imageCleared)="editor.clearPointImage('features', index)"
-        (removed)="editor.removePoint('features', index); selectTab('features', index - 1)"
+        (removed)="
+          editor.removePoint('features', index);
+          tabRemoved('features', index, editor.draft().features.length)
+        "
       />
     }
     <button
       type="button"
       class="add-row"
-      (click)="editor.addPoint('features'); selectTab('features', editor.draft().features.length)"
+      (click)="editor.addPoint('features'); tabAdded('features', editor.draft().features.length)"
     >
       <span class="add-row__mark" aria-hidden="true"><i class="pi pi-plus"></i></span>
       {{ editor.copy('project.addFeature') }}
