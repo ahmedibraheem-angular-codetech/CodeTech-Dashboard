@@ -45,6 +45,7 @@ export class EditorShell {
   readonly tabIdPrefix = input('editor-tab');
   readonly removable = input(false);
   readonly undoable = input(false);
+  readonly undoDisabled = input(false);
 
   readonly saveDraft = output<void>();
   readonly publishChange = output<boolean>();

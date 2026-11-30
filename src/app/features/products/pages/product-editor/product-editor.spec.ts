@@ -1358,6 +1358,401 @@ describe('ProductEditor', () => {
         expect(ask()).not.toHaveBeenCalled();
       });
     });
+
+    describe('undo', () => {
+      const undoButton = (root: HTMLElement) => button(root, 'تراجع');
+
+      function edit(editor: ProductEditor, name: string): void {
+        editor.useLocale('ar');
+        editor.setField('name', inputEvent(name));
+      }
+
+      it('is disabled and does nothing while nothing changed', async () => {
+        const fixture = await render('edit', 'info-system');
+        const root: HTMLElement = fixture.nativeElement;
+        const editor = fixture.componentInstance;
+        const toast = vi.spyOn(TestBed.inject(MessageService), 'add');
+        const before = editor.draft();
+
+        expect(undoButton(root).disabled).toBe(true);
+        undoButton(root).click();
+        await editor.undo();
+        await settle(fixture);
+
+        expect(ask()).not.toHaveBeenCalled();
+        expect(editor.draft()).toBe(before);
+        expect(toast).not.toHaveBeenCalled();
+      });
+
+      it('enables the button once something changed', async () => {
+        const fixture = await render('edit', 'info-system');
+        const root: HTMLElement = fixture.nativeElement;
+
+        edit(fixture.componentInstance, 'اسم معدل');
+        fixture.detectChanges();
+
+        expect(undoButton(root).disabled).toBe(false);
+      });
+
+      it('has no undo button and does nothing in create mode', async () => {
+        const fixture = await render('create');
+        const root: HTMLElement = fixture.nativeElement;
+        const editor = fixture.componentInstance;
+        enterName(root, 'منتج جديد');
+        fixture.detectChanges();
+        expect(editor.dirty()).toBe(true);
+        const before = editor.draft();
+
+        await editor.undo();
+
+        expect(root.querySelector('.pi-undo')).toBeNull();
+        expect(ask()).not.toHaveBeenCalled();
+        expect(editor.draft()).toBe(before);
+        expect(editor.dirty()).toBe(true);
+      });
+
+      it('asks with a danger dialog, keeps the edits when declined, and restores when accepted', async () => {
+        const fixture = await render('edit', 'info-system');
+        const root: HTMLElement = fixture.nativeElement;
+        const editor = fixture.componentInstance;
+        const loaded = structuredClone(editor.draft());
+        edit(editor, 'اسم معدل');
+        fixture.detectChanges();
+
+        ask().mockResolvedValueOnce(false);
+        undoButton(root).click();
+        await settle(fixture);
+        expect(ask()).toHaveBeenCalledTimes(1);
+        expect(ask()).toHaveBeenCalledWith(
+          expect.objectContaining({
+            title: 'التراجع عن التعديلات؟',
+            confirmLabel: 'تراجع',
+            danger: true,
+          }),
+        );
+        expect(editor.draft().name.ar).toBe('اسم معدل');
+        expect(editor.dirty()).toBe(true);
+
+        undoButton(root).click();
+        await settle(fixture);
+
+        expect(ask()).toHaveBeenCalledTimes(2);
+        expect(editor.draft()).toEqual(loaded);
+        expect(editor.dirty()).toBe(false);
+        expect(editor.draft()).toBe(editor['pristine']());
+        expect(editor.draft()).not.toBe(editor['baseline']());
+        expect(undoButton(root).disabled).toBe(true);
+      });
+
+      it('restores the loaded product after edits across steps, lists, images, SEO and locales', async () => {
+        const fixture = await render('edit', 'info-system');
+        const root: HTMLElement = fixture.nativeElement;
+        const editor = fixture.componentInstance;
+        const loaded = structuredClone(editor.draft());
+
+        edit(editor, 'اسم معدل');
+        editor.useLocale('en');
+        editor.setField('summary', inputEvent('Changed summary'));
+        editor.addPoint('features');
+        editor.removePoint('challenges', 0);
+        editor.setCover('cover', { name: 'c.png', url: 'https://cdn.test/c.png' });
+        editor.setMediaText('tools', 0, 'title', inputEvent('Changed tool'));
+        editor.addUnit();
+        editor.removeSector(0);
+        editor.setFaq(0, 'question', inputEvent('Changed question'));
+        editor.setSeo('slug', inputEvent('changed-slug'));
+        editor.setSeo('title', inputEvent('Changed SEO'));
+        fixture.detectChanges();
+        expect(editor.draft()).not.toEqual(loaded);
+        expect(editor.dirty()).toBe(true);
+
+        // The editor is on the English tab here, so the shell labels are English too.
+        button(root, 'Undo').click();
+        await settle(fixture);
+
+        expect(editor.draft()).toEqual(loaded);
+        expect(editor.dirty()).toBe(false);
+        expect(root.querySelector<HTMLInputElement>('input:not([type="file"])')?.value).toBe(
+          loaded.name.en,
+        );
+      });
+
+      it('does not share references with the restored snapshot', async () => {
+        const fixture = await render('edit', 'info-system');
+        const editor = fixture.componentInstance;
+        const loadedName = editor.draft().name.ar;
+
+        edit(editor, 'أول');
+        await editor.undo();
+        edit(editor, 'ثاني');
+        expect(editor.dirty()).toBe(true);
+        await editor.undo();
+
+        expect(editor.draft().name.ar).toBe(loadedName);
+        expect(editor.dirty()).toBe(false);
+      });
+
+      it('keeps the current step and language', async () => {
+        const fixture = await render('edit', 'info-system');
+        const editor = fixture.componentInstance;
+
+        editor.select(3);
+        editor.useLocale('en');
+        editor.setField('name', inputEvent('Changed name'));
+        await editor.undo();
+
+        expect(editor.step()).toBe(3);
+        expect(editor.locale()).toBe('en');
+        expect(editor.dirty()).toBe(false);
+      });
+
+      it('clears the name error and the server errors', async () => {
+        const fixture = await render('edit', 'info-system');
+        const editor = fixture.componentInstance;
+        edit(editor, 'اسم معدل');
+        editor.nameError.set(true);
+        editor.serverErrors.set({ 'title.ar': ['خطأ من السيرفر'] });
+
+        await editor.undo();
+
+        expect(editor.nameError()).toBe(false);
+        expect(editor.serverErrors()).toEqual({});
+      });
+
+      it('shows an info message once restored', async () => {
+        const fixture = await render('edit', 'info-system');
+        const editor = fixture.componentInstance;
+        const toast = vi.spyOn(TestBed.inject(MessageService), 'add');
+        edit(editor, 'اسم معدل');
+
+        await editor.undo();
+
+        expect(toast).toHaveBeenCalledWith({
+          severity: 'info',
+          summary: 'تمت استعادة آخر نسخة محفوظة',
+        });
+      });
+
+      it('restores the last saved version instead of the first load', async () => {
+        const fixture = await render('edit', 'info-system');
+        const root: HTMLElement = fixture.nativeElement;
+        const editor = fixture.componentInstance;
+
+        edit(editor, 'اسم محفوظ');
+        clickButton(root, 'حفظ كمسودة');
+        await settle(fixture);
+        expect(editor.dirty()).toBe(false);
+        edit(editor, 'اسم غير محفوظ');
+        ask().mockClear();
+
+        await editor.undo();
+
+        expect(editor.draft().name.ar).toBe('اسم محفوظ');
+        expect(editor.dirty()).toBe(false);
+      });
+
+      it('goes back to the loaded version when the save in between failed', async () => {
+        const save = vi.fn(() => throwError(() => new Error('offline')));
+        const fixture = await render('edit', 'info-system', {
+          get: () => of(named('info-system', 'منتج محمّل')),
+          save,
+        });
+        const root: HTMLElement = fixture.nativeElement;
+        const editor = fixture.componentInstance;
+
+        edit(editor, 'اسم فشل حفظه');
+        clickButton(root, 'حفظ كمسودة');
+        await settle(fixture);
+        expect(save).toHaveBeenCalledTimes(1);
+        edit(editor, 'اسم آخر');
+
+        await editor.undo();
+
+        expect(editor.draft().name.ar).toBe('منتج محمّل');
+        expect(editor.dirty()).toBe(false);
+      });
+
+      it('does not ask while a save is running', async () => {
+        const fixture = await render('edit', 'info-system');
+        const editor = fixture.componentInstance;
+        edit(editor, 'اسم معدل');
+        editor.saving.set(true);
+
+        await editor.undo();
+
+        expect(ask()).not.toHaveBeenCalled();
+        expect(editor.draft().name.ar).toBe('اسم معدل');
+      });
+
+      it('leaves nothing for the leave guard to ask about afterwards', async () => {
+        const fixture = await render('edit', 'info-system');
+        const editor = fixture.componentInstance;
+        edit(editor, 'اسم معدل');
+        await editor.undo();
+        ask().mockClear();
+
+        expect(await editor.canLeave()).toBe(true);
+        expect(ask()).not.toHaveBeenCalled();
+        expect(beforeUnload().defaultPrevented).toBe(false);
+      });
+
+      it('opens one dialog when called twice in a row, and the second call returns at once', async () => {
+        const fixture = await render('edit', 'info-system');
+        const editor = fixture.componentInstance;
+        const loadedName = editor.draft().name.ar;
+        edit(editor, 'اسم معدل');
+        let answer: (value: boolean) => void = () => undefined;
+        ask().mockReturnValueOnce(
+          new Promise<boolean>((resolve) => {
+            answer = resolve;
+          }),
+        );
+
+        const first = editor.undo();
+        let secondDone = false;
+        const second = editor.undo().then(() => {
+          secondDone = true;
+        });
+        await Promise.resolve();
+
+        expect(ask()).toHaveBeenCalledTimes(1);
+        expect(secondDone).toBe(true);
+        expect(editor.draft().name.ar).toBe('اسم معدل');
+
+        answer(true);
+        await first;
+        await second;
+        expect(editor.draft().name.ar).toBe(loadedName);
+
+        edit(editor, 'اسم جديد');
+        await editor.undo();
+        expect(ask()).toHaveBeenCalledTimes(2);
+        expect(editor.draft().name.ar).toBe(loadedName);
+      });
+
+      describe('image previews', () => {
+        const originalCreate = URL.createObjectURL;
+        const originalRevoke = URL.revokeObjectURL;
+        let created = 0;
+        let revoke: ReturnType<typeof vi.fn<(url: string) => void>>;
+        const COVER = '.editor-section--cover input[type="file"]';
+
+        beforeEach(() => {
+          created = 0;
+          revoke = vi.fn<(url: string) => void>();
+          URL.createObjectURL = () => `blob:product/${(created += 1)}`;
+          URL.revokeObjectURL = revoke;
+        });
+
+        afterEach(() => {
+          URL.createObjectURL = originalCreate;
+          URL.revokeObjectURL = originalRevoke;
+        });
+
+        it('revokes a preview created after the baseline and restores the saved image', async () => {
+          const fixture = await render('edit', 'info-system');
+          const root: HTMLElement = fixture.nativeElement;
+          const editor = fixture.componentInstance;
+          const savedCover = editor.draft().cover.ar.imageUrl;
+
+          pickFile(root, COVER, 'unsaved.png');
+          await settle(fixture);
+          expect(editor.draft().cover.ar.imageUrl).toBe('blob:product/1');
+          expect(revoke).not.toHaveBeenCalled();
+
+          undoButton(root).click();
+          await settle(fixture);
+
+          expect(revoke).toHaveBeenCalledTimes(1);
+          expect(revoke).toHaveBeenCalledWith('blob:product/1');
+          expect(editor.draft().cover.ar.imageUrl).toBe(savedCover);
+          expect(
+            root.querySelector('.editor-section--cover img.uploader__preview')?.getAttribute('src'),
+          ).not.toBe('blob:product/1');
+        });
+
+        it('revokes only the newer preview and keeps the one the baseline holds', async () => {
+          const fixture = await render('edit', 'info-system');
+          const root: HTMLElement = fixture.nativeElement;
+          const editor = fixture.componentInstance;
+
+          pickFile(root, COVER, 'saved.png');
+          await settle(fixture);
+          clickButton(root, 'حفظ كمسودة');
+          await settle(fixture);
+          const saved = editor.draft().cover.ar.imageUrl;
+          expect(saved).toBe('blob:product/1');
+          expect(editor['baseline']()?.cover.ar.imageUrl).toBe(saved);
+
+          pickFile(root, COVER, 'unsaved.png');
+          await settle(fixture);
+          expect(editor.draft().cover.ar.imageUrl).toBe('blob:product/2');
+          expect(revoke).not.toHaveBeenCalled();
+          ask().mockClear();
+
+          undoButton(root).click();
+          await settle(fixture);
+
+          expect(revoke).toHaveBeenCalledTimes(1);
+          expect(revoke).toHaveBeenCalledWith('blob:product/2');
+          expect(revoke).not.toHaveBeenCalledWith(saved);
+          expect(editor.draft().cover.ar.imageUrl).toBe(saved);
+          expect(editor.dirty()).toBe(false);
+          expect(
+            root.querySelector('.editor-section--cover img.uploader__preview')?.getAttribute('src'),
+          ).toBe(saved);
+
+          fixture.destroy();
+          expect(revoke).toHaveBeenCalledTimes(1);
+        });
+
+        it('keeps an image that is in both the baseline and the edited draft', async () => {
+          const fixture = await render('edit', 'info-system');
+          const root: HTMLElement = fixture.nativeElement;
+          const editor = fixture.componentInstance;
+
+          pickFile(root, COVER, 'saved.png');
+          await settle(fixture);
+          clickButton(root, 'حفظ كمسودة');
+          await settle(fixture);
+          const saved = editor.draft().cover.ar.imageUrl;
+          edit(editor, 'اسم معدل');
+          ask().mockClear();
+
+          await editor.undo();
+
+          expect(revoke).not.toHaveBeenCalled();
+          expect(editor.draft().cover.ar.imageUrl).toBe(saved);
+        });
+
+        it('keeps a baseline image even when the service holds no reference to it', async () => {
+          // The memory service pins saved blobs; this stub does not, so only undo() protects them.
+          const loaded = named('info-system', 'منتج محفوظ');
+          const api = {
+            get: () => of(structuredClone(loaded)),
+            save: (product: Product) => of(structuredClone(product)),
+          };
+          const fixture = await render('edit', 'info-system', api);
+          const root: HTMLElement = fixture.nativeElement;
+          const editor = fixture.componentInstance;
+
+          pickFile(root, COVER, 'saved.png');
+          await settle(fixture);
+          clickButton(root, 'حفظ كمسودة');
+          await settle(fixture);
+          const saved = editor.draft().cover.ar.imageUrl;
+          expect(saved).toBe('blob:product/1');
+          expect(editor['baseline']()?.cover.ar.imageUrl).toBe(saved);
+          edit(editor, 'اسم معدل');
+          ask().mockClear();
+
+          await editor.undo();
+
+          expect(revoke).not.toHaveBeenCalled();
+          expect(editor.draft().cover.ar.imageUrl).toBe(saved);
+        });
+      });
+    });
   });
 });
 

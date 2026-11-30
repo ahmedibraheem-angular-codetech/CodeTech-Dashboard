@@ -106,9 +106,9 @@ export function productStepIndexForServerPath(path: string): number {
         return 'units';
       case 'workflow_steps':
       case 'identity_items':
-      case 'reasons':
         return 'identity';
       case 'faqs':
+      case 'reasons':
         return 'faq';
       case 'slug':
       case 'meta_title':

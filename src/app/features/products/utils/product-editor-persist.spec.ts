@@ -1,4 +1,4 @@
-import { SEO_STEP_INDEX } from '../constants/product-steps';
+import { PRODUCT_STEPS, SEO_STEP_INDEX } from '../constants/product-steps';
 import { blankProduct, type Product } from '../models/product.model';
 import {
   evaluateProductPersist,
@@ -89,6 +89,20 @@ describe('product-editor-persist', () => {
     expect(resolveServerErrorFocus({ 'title.ar': ['required'], slug: ['taken'] })).toEqual({
       language: 'ar',
       stepIndex: 0,
+    });
+  });
+
+  it('focuses the faq step for a server error on reasons, where the highlights are edited', () => {
+    const faq = PRODUCT_STEPS.findIndex((step) => step.id === 'faq');
+    const identity = PRODUCT_STEPS.findIndex((step) => step.id === 'identity');
+
+    const focus = resolveServerErrorFocus({ 'reasons.0.title.ar': ['required'] });
+
+    expect(focus).toEqual({ language: 'ar', stepIndex: faq });
+    expect(focus.stepIndex).not.toBe(identity);
+    expect(resolveServerErrorFocus({ 'reasons.1.title.en': ['too long'] })).toEqual({
+      language: 'en',
+      stepIndex: faq,
     });
   });
 });

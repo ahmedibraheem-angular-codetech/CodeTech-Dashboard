@@ -17,7 +17,7 @@
           styleClass="editor-draft__button"
           icon="pi pi-undo"
           variant="outlined"
-          [disabled]="saving()"
+          [disabled]="saving() || undoDisabled()"
           [label]="labels().undo ?? ''"
           (clicked)="undo.emit()"
         />

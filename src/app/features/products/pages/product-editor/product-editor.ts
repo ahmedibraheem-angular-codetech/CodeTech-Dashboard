@@ -138,7 +138,7 @@ import {
   resolveServerErrorFocus,
 } from '../../utils/product-editor-persist';
 import { isApiError, loadFailureStatus, type FieldErrors } from '../../../../core/http/api-error';
-import { ObjectUrls } from '../../../../shared/components/product-upload/object-urls';
+import { ObjectUrls, blobUrls } from '../../../../shared/components/product-upload/object-urls';
 import { ProductsService } from '../../services/products.service';
 
 @Component({
@@ -208,6 +208,8 @@ export class ProductEditor {
   private readonly pristine = signal<Product | null>(null);
   /** Set once the editor is leaving on purpose (saved or deleted), so the guard stays silent. */
   private leaving = false;
+  /** True while the undo confirmation is open, so a second call cannot reopen it. */
+  private undoing = false;
   readonly dirty = computed(
     () => this.status() === 'ready' && this.pristine() !== null && this.draft() !== this.pristine(),
   );
@@ -347,6 +349,40 @@ export class ProductEditor {
 
   private ordinal(prefix: 'product.unitOrder' | 'product.stepOrder', index: number): string {
     return this.lang.lookup(`${prefix}.${index + 1}`, this.locale()) ?? `${index + 1}`;
+  }
+
+  /** Restores the last loaded or saved product after the user confirms. */
+  async undo(): Promise<void> {
+    const baseline = this.baseline();
+    if (this.undoing || this.mode() !== 'edit' || !baseline || this.saving() || !this.dirty()) {
+      return;
+    }
+    this.undoing = true;
+    try {
+      const accepted = await this.confirm().ask({
+        title: this.copy('product.undoTitle'),
+        message: this.copy('product.undoMessage'),
+        confirmLabel: this.copy('product.undoConfirm'),
+        cancelLabel: this.copy('common.cancel'),
+        danger: true,
+      });
+      if (!accepted || this.saving() || !this.dirty()) {
+        return;
+      }
+      const current = this.draft();
+      const restored = structuredClone(baseline);
+      // Previews created after the baseline; any blob the baseline itself holds stays alive.
+      const kept = blobUrls(restored);
+      const stale = [...blobUrls(current)].filter((url) => !kept.has(url));
+      this.draft.set(restored);
+      this.pristine.set(restored);
+      this.objectUrls.abandon(stale);
+      this.nameError.set(false);
+      this.serverErrors.set({});
+      this.messages.add({ severity: 'info', summary: this.copy('product.undone') });
+    } finally {
+      this.undoing = false;
+    }
   }
 
   /** Route guard hook: asks before unsaved changes are dropped. */

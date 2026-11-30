@@ -1,11 +1,22 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { type Observable, catchError, forkJoin, from, map, of, switchMap, throwError } from 'rxjs';
+import {
+  type Observable,
+  catchError,
+  forkJoin,
+  from,
+  map,
+  of,
+  switchMap,
+  tap,
+  throwError,
+} from 'rxjs';
 
 import { API_BASE_URL, apiUrl } from '../../../core/config/api';
 import { statusOf } from '../../../core/http/api-error';
 import type { ApiEnvelope, PaginatedEnvelope } from '../../../core/http/api.model';
 import { MediaService } from '../../../core/media/media.service';
+import { blobUrls } from '../../../shared/components/product-upload/object-urls';
 import type {
   ProductDetailDto,
   ProductListDto,
@@ -24,11 +35,33 @@ import {
 const PATH = 'admin/products';
 const PAGE_PATH = 'admin/pages/products';
 
+/**
+ * How long an upload ticket is reused. Taken from the comment on the same constant in
+ * `projects.service.ts` (the API throws away an upload ticket no form claims within 24 hours);
+ * that claim has NOT been verified against the backend.
+ */
+const UPLOAD_TICKET_MAX_AGE_MS = 23 * 60 * 60 * 1000;
+
 @Injectable({ providedIn: 'root' })
 export class ProductsService {
   private readonly http = inject(HttpClient);
   private readonly media = inject(MediaService);
   private readonly base = inject(API_BASE_URL);
+  /**
+   * Upload tickets of blob previews that were uploaded but not yet claimed by a saved product.
+   *
+   * INTENTIONAL COPY of the approach in `projects.service.ts` (`UPLOAD_TICKET_MAX_AGE_MS` and
+   * `uploadTickets` at lines 45-54, `pruneUploadTickets`/`forgetUploadTickets` calls in `save` at
+   * lines 85 and 98, the ticket handling in `uploadSlot` at lines 280-300, and
+   * `keptUploadTicket`/`pruneUploadTickets`/`forgetUploadTickets` at lines 302-328). Any fix made
+   * to one of them must be applied to the other.
+   *
+   * Known limit: if a save fails while an upload is still in flight, the request is cancelled in
+   * the browser but the server may still finish it. That file is an orphan we never learn the
+   * ticket of, and `MediaService` has no delete endpoint to remove it, so it is left for the
+   * server to discard.
+   */
+  private readonly uploadTickets = new Map<string, { image: ProductImage; at: number }>();
 
   readonly catalogVisible = signal(false);
 
@@ -59,6 +92,7 @@ export class ProductsService {
   }
 
   save(product: Product): Observable<Product> {
+    this.pruneUploadTickets(product);
     return this.prepareUploads(product).pipe(
       switchMap((prepared) => {
         const body = toProductWrite(prepared);
@@ -71,6 +105,7 @@ export class ProductsService {
         );
       }),
       map((envelope) => mapProductDetail(this.requireDetail(envelope))),
+      tap(() => this.forgetUploadTickets(product)),
     );
   }
 
@@ -266,14 +301,51 @@ export class ProductsService {
     if (!isUploadUrl(image.imageUrl)) {
       return of(image);
     }
-    return from(this.blobToFile(image.imageUrl, image.imageName || 'image.png')).pipe(
+    const blobUrl = image.imageUrl;
+    const kept = this.keptUploadTicket(blobUrl);
+    if (kept) {
+      return of(kept);
+    }
+    return from(this.blobToFile(blobUrl, image.imageName || 'image.png')).pipe(
       switchMap((file) => this.media.upload('image', file)),
       map((uploaded) => ({
         imageUuid: uploaded.uuid,
         imageUrl: uploaded.url,
         imageName: uploaded.file_name || uploaded.name || image.imageName || 'image.png',
       })),
+      // The editor keeps the blob URL in its draft until a save succeeds, so remember the ticket
+      // here: a retry after a failed save reuses it instead of uploading the same file again.
+      tap((uploaded) => this.uploadTickets.set(blobUrl, { image: uploaded, at: Date.now() })),
     );
+  }
+
+  private keptUploadTicket(blobUrl: string): ProductImage | null {
+    const kept = this.uploadTickets.get(blobUrl);
+    if (!kept) {
+      return null;
+    }
+    if (Date.now() - kept.at > UPLOAD_TICKET_MAX_AGE_MS) {
+      this.uploadTickets.delete(blobUrl);
+      return null;
+    }
+    return { ...kept.image };
+  }
+
+  /** Drops tickets of files the draft no longer holds (replaced or cleared after a failed save). */
+  private pruneUploadTickets(product: Product): void {
+    const live = blobUrls(product);
+    for (const url of [...this.uploadTickets.keys()]) {
+      if (!live.has(url)) {
+        this.uploadTickets.delete(url);
+      }
+    }
+  }
+
+  /** A saved product owns its files now, so their tickets are used up. */
+  private forgetUploadTickets(product: Product): void {
+    for (const url of blobUrls(product)) {
+      this.uploadTickets.delete(url);
+    }
   }
 
   private async blobToFile(url: string, name: string): Promise<File> {
