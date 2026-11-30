@@ -368,32 +368,51 @@
   align-items: stretch;
 }
 
-// Tabs share the row evenly, 48px high, label at the start and the delete icon at the end.
+// Same tab strip as the project editor (Figma): fixed 137x44 tabs, 12px apart, one row that scrolls
+// sideways (hidden scrollbar, snapping). The label sits at the start, the delete icon at the end.
+// The row paints above the panel so a tab's last pixel covers the panel's top border and the tab
+// stays connected to it.
 .detail-tabs__row {
+  position: relative;
+  z-index: 1;
   flex-wrap: nowrap;
+  gap: 12px;
   overflow-x: auto;
-  scrollbar-width: thin;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
 }
 
-// Equal-width tabs; with many items they keep a readable minimum and the row scrolls sideways.
+.detail-tabs__row::-webkit-scrollbar {
+  display: none;
+}
+
 .detail-tabs__item {
-  flex: 1 1 0;
-  min-width: 112px;
-  max-width: 240px;
+  flex: 0 0 137px;
+  width: 137px;
+  scroll-snap-align: start;
 }
 
 .detail-tabs__item .detail-tabs__tab {
+  box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  white-space: nowrap;
-  height: 48px;
+  height: 44px;
+  padding-block: 0;
+  padding-inline: 14px;
+  border: 1px solid #edeeee;
+  border-bottom-color: #f9fafb;
+  border-radius: 16px 16px 0 0;
+  background: #f9fafb;
   justify-content: flex-start;
+  white-space: nowrap;
   color: #16324f;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .detail-tabs__item .detail-tabs__tab.is-active {
+  border-color: rgba(28, 129, 211, 0.3);
+  background: #eef6fd;
   color: #1c81d3;
 }
 
@@ -594,24 +613,6 @@
 }
 
 // ---- Responsive calibration ----
-
-// Tabs scroll sideways instead of squeezing the label and the delete icon together.
-@media (max-width: 900px) {
-  .detail-tabs__row {
-    overflow-x: auto;
-    scrollbar-width: thin;
-  }
-
-  .detail-tabs__item {
-    flex: 0 0 auto;
-    min-width: 132px;
-    max-width: none;
-  }
-
-  .detail-tabs__item .detail-tabs__tab {
-    white-space: nowrap;
-  }
-}
 
 @media (max-width: 640px) {
   .detail-tabs__panel,

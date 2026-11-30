@@ -1,7 +1,9 @@
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   inject,
   input,
   linkedSignal,
@@ -34,6 +36,8 @@ import { downloadProjectImage } from '../../utils/project-image-download';
 export class ProjectDetailIdentity {
   readonly lang = inject(LanguageService);
   private readonly messages = inject(MessageService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private revealed = false;
   readonly project = input.required<Project>();
   readonly locale = input.required<AppLanguage>();
   /** Asks the page to delete a button or image; what that does is decided there (temporary). */
@@ -52,6 +56,20 @@ export class ProjectDetailIdentity {
       return localeFilled(button.title) || localeFilled(button.body) || hasImage;
     }),
   );
+
+  constructor() {
+    // The tab row scrolls sideways; keep the active tab visible whenever it changes.
+    afterRenderEffect(() => {
+      const index = this.current();
+      if (!this.revealed) {
+        this.revealed = true;
+        return;
+      }
+      this.host.nativeElement
+        .querySelectorAll<HTMLElement>('.detail-tabs__item')
+        [index]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
+  }
 
   /** The selected button, kept inside the list when buttons are removed. */
   protected current(): number {

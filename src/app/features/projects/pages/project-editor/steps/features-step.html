@@ -1,41 +1,43 @@
 <section class="editor-section editor-section--tabs editor-section--split">
   <header class="editor-section__head">
-    <span class="icon-badge" aria-hidden="true"><i class="pi pi-th-large"></i></span>
+    <span class="icon-badge" aria-hidden="true"><i class="pi pi-star"></i></span>
     <h2>{{ editor.copy('project.features') }}</h2>
   </header>
   <div class="editor-section__body">
-    @for (item of editor.draft().features; track item.id; let index = $index) {
-      <app-feature-card
-        [active]="tab('features', editor.draft().features.length) === index"
-        (selected)="selectTab('features', index)"
-        [label]="editor.copy('project.featureItem') + ' ' + (index + 1)"
-        [title]="editor.text(item.title)"
-        [titleLabel]="editor.copy('project.featureTitle')"
-        [titlePlaceholder]="editor.copy('project.featureTitlePh')"
-        [titleError]="editor.featureTitleError(index)"
-        [body]="editor.text(item.body)"
-        [bodyLabel]="editor.copy('project.featureBody')"
-        [bodyPlaceholder]="editor.copy('project.featureBodyPh')"
-        [bodyError]="editor.featureBodyError(index)"
-        [iconLabel]="editor.copy('project.featureImage')"
-        [imageName]="item.image[editor.locale()].imageName"
-        [imageUrl]="item.image[editor.locale()].imageUrl"
-        [locale]="editor.lang.language()"
-        [uploadKeyPrefix]="uploadPrefix"
-        [clearable]="true"
-        [actions]="false"
-        [removeDisabled]="editor.draft().features.length === 1"
-        [removeLabel]="editor.copy('project.removeItem')"
-        (titleChange)="editor.setPoint('features', index, 'title', $event)"
-        (bodyChange)="editor.setPoint('features', index, 'body', $event)"
-        (imageChange)="editor.setPointImage('features', index, $event)"
-        (imageCleared)="editor.clearPointImage('features', index)"
-        (removed)="
-          editor.removePoint('features', index);
-          tabRemoved('features', index, editor.draft().features.length)
-        "
-      />
-    }
+    <div class="features-tabs" [style.--tab-count]="editor.draft().features.length">
+      @for (item of editor.draft().features; track item.id; let index = $index) {
+        <app-feature-card
+          [active]="tab('features', editor.draft().features.length) === index"
+          (selected)="selectTab('features', index)"
+          [label]="editor.copy('project.featureItem') + ' ' + (index + 1)"
+          [title]="editor.text(item.title)"
+          [titleLabel]="editor.copy('project.featureTitle')"
+          [titlePlaceholder]="editor.copy('project.featureTitlePh')"
+          [titleError]="editor.featureTitleError(index)"
+          [body]="editor.text(item.body)"
+          [bodyLabel]="editor.copy('project.featureBody')"
+          [bodyPlaceholder]="editor.copy('project.featureBodyPh')"
+          [bodyError]="editor.featureBodyError(index)"
+          [iconLabel]="editor.copy('project.featureImage')"
+          [imageName]="item.image[editor.locale()].imageName"
+          [imageUrl]="item.image[editor.locale()].imageUrl"
+          [locale]="editor.lang.language()"
+          [uploadKeyPrefix]="uploadPrefix"
+          [clearable]="true"
+          [actions]="false"
+          [removeDisabled]="editor.draft().features.length === 1"
+          [removeLabel]="editor.copy('project.removeItem')"
+          (titleChange)="editor.setPoint('features', index, 'title', $event)"
+          (bodyChange)="editor.setPoint('features', index, 'body', $event)"
+          (imageChange)="editor.setPointImage('features', index, $event)"
+          (imageCleared)="editor.clearPointImage('features', index)"
+          (removed)="
+            editor.removePoint('features', index);
+            tabRemoved('features', index, editor.draft().features.length)
+          "
+        />
+      }
+    </div>
     <button
       type="button"
       class="add-row"
