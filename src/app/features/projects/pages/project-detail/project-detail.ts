@@ -25,10 +25,13 @@ import { HasPermissionDirective } from '../../../../shared/directives/has-permis
 import { ProjectDetailData } from '../../components/project-detail-data/project-detail-data';
 import { ProjectDetailGallery } from '../../components/project-detail-gallery/project-detail-gallery';
 import { ProjectDetailIdentity } from '../../components/project-detail-identity/project-detail-identity';
-import { ProjectDetailSeo } from '../../components/project-detail-seo/project-detail-seo';
 import { PROJECT_STEPS } from '../../constants/project-steps';
 import { readLocale, type Project } from '../../models/project.model';
 import { ProjectsService } from '../../services/projects.service';
+import {
+  ProjectDetailLocalEdits,
+  type ProjectDetailRemoval,
+} from '../../utils/project-detail-local-edits';
 
 @Component({
   selector: 'app-project-detail',
@@ -42,7 +45,6 @@ import { ProjectsService } from '../../services/projects.service';
     ProjectDetailData,
     ProjectDetailGallery,
     ProjectDetailIdentity,
-    ProjectDetailSeo,
   ],
   templateUrl: './project-detail.html',
   styleUrl: './project-detail.scss',
@@ -59,12 +61,26 @@ export class ProjectDetailPage {
   readonly lang = inject(LanguageService);
   readonly id = input.required<string>();
   readonly item = signal<Project | null>(null);
+  /**
+   * TEMPORARY: "feature project" and item/image deletion have no backend endpoint yet, so they
+   * only change this page's local state (see `ProjectDetailLocalEdits`). Replace with the real
+   * integration when the endpoints exist.
+   */
+  protected readonly localEdits = new ProjectDetailLocalEdits();
+  /** The loaded project with the locally removed items hidden. */
+  protected readonly shownItem = computed(() => {
+    const project = this.item();
+    return project ? this.localEdits.apply(project) : null;
+  });
   readonly status = signal<'loading' | 'ready' | 'missing' | 'error' | 'offline'>('loading');
   readonly tab = signal<string>(PROJECT_STEPS[0].id);
-  readonly tabs: readonly PageTab[] = PROJECT_STEPS.map(({ id, labelKey }) => ({
-    id,
-    labelKey: id === 'challenges' ? 'project.step.challengesEdit' : labelKey,
-  }));
+  // The SEO step exists only in the editor; the read-only details page does not show it.
+  readonly tabs: readonly PageTab[] = PROJECT_STEPS.filter(({ id }) => id !== 'seo').map(
+    ({ id, labelKey }) => ({
+      id,
+      labelKey: id === 'challenges' ? 'project.step.challengesEdit' : labelKey,
+    }),
+  );
   private readonly reload = signal(0);
   private readonly request = computed(() => ({ id: this.id(), reload: this.reload() }));
   private labeledUrl = '';
@@ -75,6 +91,7 @@ export class ProjectDetailPage {
         switchMap(({ id }) => {
           this.status.set('loading');
           this.item.set(null);
+          this.localEdits.reset();
           this.tab.set(PROJECT_STEPS[0].id);
           return this.api.get(id).pipe(
             map((project) => ({ ok: true as const, id, project })),
@@ -125,6 +142,33 @@ export class ProjectDetailPage {
   protected chooseTab(value: string | number | undefined): void {
     if (typeof value === 'string') {
       this.tab.set(value);
+    }
+  }
+
+  /** TEMPORARY local toggle until a feature endpoint exists. */
+  protected toggleFeatured(): void {
+    const project = this.item();
+    if (project) {
+      this.localEdits.toggleFeatured(project.id);
+    }
+  }
+
+  /** TEMPORARY: confirms, then hides the item locally. Nothing is sent to the backend. */
+  protected async confirmRemoval(removal: ProjectDetailRemoval): Promise<void> {
+    const project = this.item();
+    if (!project) {
+      return;
+    }
+    const image = removal.kind === 'galleryImage' || removal.kind === 'identityImage';
+    const accepted = await this.confirm().ask({
+      title: this.lang.t(image ? 'project.galleryDeleteTitle' : 'project.removeItem'),
+      message: this.lang.t(image ? 'project.removeImageMessage' : 'project.removeItemMessage'),
+      confirmLabel: this.lang.t('about.delete'),
+      cancelLabel: this.lang.t('common.cancel'),
+      danger: true,
+    });
+    if (accepted) {
+      this.localEdits.remove(project.id, removal);
     }
   }
 

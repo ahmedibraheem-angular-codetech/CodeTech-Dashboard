@@ -1,10 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { MessageService } from 'primeng/api';
 
 import type { AppLanguage } from '../../../../core/i18n/language';
 import { LanguageService } from '../../../../core/services/language.service';
 import { readLocale, readMedia, type LocaleText, type Project } from '../../models/project.model';
+import type { ProjectDetailRemoval } from '../../utils/project-detail-local-edits';
 import { projectPointVisual, usableProjectImage } from '../../utils/project-detail-visual';
 import { localeFilled } from '../../utils/project-field-rules';
+import { downloadProjectImage } from '../../utils/project-image-download';
 import { StateView } from '../../../../shared/components/state-view/state-view';
 import { ProjectDetailPoints } from '../project-detail-points/project-detail-points';
 
@@ -19,9 +22,12 @@ export type ProjectDetailSection = 'about' | 'challenges' | 'solutions' | 'featu
 })
 export class ProjectDetailData {
   readonly lang = inject(LanguageService);
+  private readonly messages = inject(MessageService);
   readonly project = input.required<Project>();
   readonly locale = input.required<AppLanguage>();
   readonly section = input.required<ProjectDetailSection>();
+  /** Asks the page to delete an item; what that does is decided there (temporary, local only). */
+  readonly removed = output<ProjectDetailRemoval>();
 
   protected readonly aboutCards = computed(() => this.points('aboutCards'));
   protected readonly challenges = computed(() => this.points('challenges'));
@@ -85,6 +91,12 @@ export class ProjectDetailData {
 
   protected toolVisual(entry: Project['tools'][number]) {
     return projectPointVisual(entry, this.locale());
+  }
+
+  protected downloadTool(entry: Project['tools'][number]): void {
+    void downloadProjectImage(readMedia(entry.image, this.locale())).catch(() =>
+      this.messages.add({ severity: 'error', summary: this.lang.t('project.downloadFailed') }),
+    );
   }
 
   private points(list: 'aboutCards' | 'challenges' | 'solutions' | 'features' | 'results') {

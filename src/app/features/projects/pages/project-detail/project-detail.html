@@ -9,11 +9,28 @@
     />
   } @else if (status() === 'missing' || !item()) {
     <app-state-view mode="empty" [message]="lang.t('project.notFound')" />
-  } @else if (item(); as project) {
+  } @else if (shownItem(); as project) {
     <app-page-header [title]="title(project)" [subtitle]="summary(project)">
-      <span class="detail-status" [class.is-draft]="!project.published">
+      <span pageHeaderBadge class="detail-status" [class.is-draft]="!project.published">
         {{ project.published ? lang.t('project.live') : lang.t('project.draft') }}
       </span>
+      <!-- TEMPORARY: local state only until a feature endpoint exists (see ProjectDetailLocalEdits). -->
+      <button
+        *appHasPermission="'projects.update'"
+        type="button"
+        class="detail-feature"
+        [class.is-featured]="localEdits.featured()"
+        [attr.aria-pressed]="localEdits.featured()"
+        (click)="toggleFeatured()"
+      >
+        <i
+          class="pi"
+          [class.pi-star]="!localEdits.featured()"
+          [class.pi-star-fill]="localEdits.featured()"
+          aria-hidden="true"
+        ></i>
+        {{ lang.t(localEdits.featured() ? 'project.featuredState' : 'project.featureAction') }}
+      </button>
       <a
         *appHasPermission="'projects.update'"
         class="detail-edit"
@@ -37,13 +54,19 @@
 
     @switch (tab()) {
       @case ('about') {
-        <app-project-detail-data [project]="project" [locale]="lang.language()" section="about" />
+        <app-project-detail-data
+          [project]="project"
+          [locale]="lang.language()"
+          section="about"
+          (removed)="confirmRemoval($event)"
+        />
       }
       @case ('challenges') {
         <app-project-detail-data
           [project]="project"
           [locale]="lang.language()"
           section="challenges"
+          (removed)="confirmRemoval($event)"
         />
       }
       @case ('solutions') {
@@ -53,7 +76,7 @@
             [locale]="lang.language()"
             section="solutions"
           />
-          <app-project-detail-gallery [project]="project" />
+          <app-project-detail-gallery [project]="project" (removed)="confirmRemoval($event)" />
         </div>
       }
       @case ('features') {
@@ -61,16 +84,18 @@
           [project]="project"
           [locale]="lang.language()"
           section="features"
+          (removed)="confirmRemoval($event)"
         />
       }
       @case ('results') {
         <app-project-detail-data [project]="project" [locale]="lang.language()" section="results" />
       }
       @case ('identity') {
-        <app-project-detail-identity [project]="project" [locale]="lang.language()" />
-      }
-      @case ('seo') {
-        <app-project-detail-seo [project]="project" [locale]="lang.language()" />
+        <app-project-detail-identity
+          [project]="project"
+          [locale]="lang.language()"
+          (removed)="confirmRemoval($event)"
+        />
       }
     }
     <app-confirm-dialog />

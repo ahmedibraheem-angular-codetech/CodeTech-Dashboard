@@ -602,6 +602,7 @@ app-product-detail app-page-tabs .p-tab {
 app-product-detail,
 app-project-detail {
   .detail-edit,
+  .detail-feature,
   .detail-delete {
     height: 44px;
   }
@@ -616,13 +617,42 @@ app-project-detail {
   }
 }
 
+// Project detail header has three actions (feature, edit, delete); keep them on one row beside the title.
+app-project-detail .page-header {
+  gap: 16px;
+}
+
+app-project-detail .page-header__actions {
+  align-items: center;
+}
+
+// Below 900px the three actions sit on their own row under the title block.
+@media (max-width: 899px) {
+  app-project-detail .page-header {
+    flex-wrap: wrap;
+  }
+
+  app-project-detail .page-header__main {
+    flex: 1 1 100%;
+  }
+}
+
+@media (min-width: 900px) {
+  app-project-detail .page-header__actions {
+    flex: none;
+    flex-wrap: nowrap;
+  }
+}
+
 // Figma: the published chip sits beside the title (page-header title row), 36px high, pale blue pill with a
-// blue dot. Scoped to the product detail; project/service detail chips keep the global .detail-status.
-app-product-detail .page-header__title-row {
+// blue dot. Scoped to the product and project details; service detail chips keep the global .detail-status.
+app-product-detail .page-header__title-row,
+app-project-detail .page-header__title-row {
   gap: 24px;
 }
 
-app-product-detail .detail-status {
+app-product-detail .detail-status,
+app-project-detail .detail-status {
   gap: 6px;
   min-height: 36px;
   padding: 0 22px;
@@ -630,12 +660,14 @@ app-product-detail .detail-status {
   line-height: 1.2;
 }
 
-app-product-detail .detail-status:not(.is-draft) {
+app-product-detail .detail-status:not(.is-draft),
+app-project-detail .detail-status:not(.is-draft) {
   background: #f6f9fe;
   color: #3269a9;
 }
 
-app-product-detail .detail-status::before {
+app-product-detail .detail-status::before,
+app-project-detail .detail-status::before {
   width: 6px;
   height: 6px;
 }

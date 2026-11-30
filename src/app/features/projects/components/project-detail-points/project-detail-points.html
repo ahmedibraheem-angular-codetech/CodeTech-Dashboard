@@ -18,18 +18,32 @@
     }
   </ul>
 } @else if (mode() === 'tabs') {
-  <div class="detail-tabs">
+  <div class="detail-tabs" [class.detail-tabs--white]="whiteSurface()">
     <div class="detail-tabs__row">
       @for (item of items(); track item.id; let index = $index) {
-        <button
-          type="button"
-          class="detail-tabs__tab"
-          [class.is-active]="current() === index"
-          [attr.aria-pressed]="current() === index"
-          (click)="select(index)"
-        >
-          {{ label() }} {{ index + 1 }}
-        </button>
+        <span class="detail-tabs__item" [class.is-active]="current() === index">
+          <button
+            type="button"
+            class="detail-tabs__tab"
+            [class.is-active]="current() === index"
+            [class.has-remove]="removable()"
+            [attr.aria-pressed]="current() === index"
+            (click)="select(index)"
+          >
+            {{ label() }} {{ index + 1 }}
+          </button>
+          @if (removable()) {
+            <button
+              type="button"
+              class="detail-tabs__remove"
+              [attr.aria-label]="removeLabel()"
+              [title]="removeLabel()"
+              (click)="remove(item)"
+            >
+              <i class="pi pi-trash" aria-hidden="true"></i>
+            </button>
+          }
+        </span>
       }
     </div>
     @if (items()[current()]; as item) {
@@ -37,6 +51,9 @@
       <div class="detail-tabs__panel">
         @if (art.image || art.icon) {
           <div class="detail-tabs__media" [class.detail-tabs__media--icon]="iconMedia()">
+            @if (imageLabel()) {
+              <span class="detail-tabs__media-label">{{ imageLabel() }}</span>
+            }
             @if (art.image) {
               <img [src]="art.image" [alt]="iconMedia() ? '' : text(item.title)" />
             } @else {
@@ -48,12 +65,22 @@
           @if (subjectLabel() && item.subject) {
             <div class="detail-field">
               <span>{{ subjectLabel() }}</span>
-              <strong class="detail-field__lead">{{ text(item.subject) }}</strong>
+              <strong class="detail-field__lead">
+                @if (!whiteSurface()) {
+                  <i class="pi pi-pen-to-square" aria-hidden="true"></i>
+                }
+                {{ text(item.subject) }}
+              </strong>
             </div>
           }
           <div class="detail-field">
             <span>{{ titleLabel() }}</span>
-            <strong class="detail-field__lead">{{ text(item.title) }}</strong>
+            <strong class="detail-field__lead">
+              @if (!whiteSurface()) {
+                <i class="pi pi-pen-to-square" aria-hidden="true"></i>
+              }
+              {{ text(item.title) }}
+            </strong>
           </div>
           <div class="detail-field">
             <span>{{ bodyLabel() }}</span>

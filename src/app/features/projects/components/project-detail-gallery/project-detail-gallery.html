@@ -14,6 +14,15 @@
           <span class="detail-tile__actions">
             <button
               type="button"
+              class="detail-tile__btn detail-tile__btn--danger"
+              [attr.aria-label]="lang.t('project.galleryDeleteTitle')"
+              [title]="lang.t('project.galleryDeleteTitle')"
+              (click)="removed.emit({ kind: 'galleryImage', id: image.id })"
+            >
+              <i class="pi pi-trash" aria-hidden="true"></i>
+            </button>
+            <button
+              type="button"
               class="detail-tile__btn"
               [attr.aria-label]="lang.t('project.galleryDownload')"
               [title]="lang.t('project.galleryDownload')"

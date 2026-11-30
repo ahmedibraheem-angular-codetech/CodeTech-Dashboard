@@ -4,94 +4,97 @@
   @switch (section()) {
     @case ('about') {
       <div class="detail-stack">
-        <div class="detail-overview">
-          <article class="detail-panel">
-            <header class="detail-panel__head">
-              <h2>{{ lang.t('project.info') }}</h2>
-              <span class="icon-badge"><i class="pi pi-briefcase" aria-hidden="true"></i></span>
-            </header>
-            <div class="detail-fields">
-              <div class="detail-field">
-                <span>ID</span>
-                <strong class="detail-field__lead">{{ project().code }}</strong>
-              </div>
-              <div class="detail-field">
-                <span>{{ lang.t('project.detailName') }}</span>
-                <strong class="detail-field__lead">
-                  <i class="pi pi-user" aria-hidden="true"></i>
-                  {{ text(project().name) }}
-                </strong>
-              </div>
-              @if (summary()) {
+        <div class="project-detail__about">
+          <div class="detail-stack">
+            <article class="detail-panel">
+              <header class="detail-panel__head">
+                <h2>{{ lang.t('project.info') }}</h2>
+                <span class="icon-badge"><i class="pi pi-briefcase" aria-hidden="true"></i></span>
+              </header>
+              <div class="detail-fields">
                 <div class="detail-field">
-                  <span>{{ lang.t('project.summary') }}</span>
-                  <p class="detail-field__lead">
-                    <i class="pi pi-align-left" aria-hidden="true"></i>
-                    {{ summary() }}
-                  </p>
+                  <span>ID</span>
+                  <strong class="detail-field__lead">{{ project().code }}</strong>
+                </div>
+                <div class="detail-field">
+                  <span>{{ lang.t('project.detailName') }}</span>
+                  <strong class="detail-field__lead">
+                    <i class="pi pi-user" aria-hidden="true"></i>
+                    {{ text(project().name) }}
+                  </strong>
+                </div>
+                @if (summary()) {
+                  <div class="detail-field">
+                    <span>{{ lang.t('project.summary') }}</span>
+                    <p class="detail-field__lead">
+                      <i class="pi pi-align-left" aria-hidden="true"></i>
+                      {{ summary() }}
+                    </p>
+                  </div>
+                }
+              </div>
+            </article>
+            @if (categories().length) {
+              <article class="detail-panel">
+                <header class="detail-panel__head">
+                  <h2>{{ lang.t('project.categories') }}</h2>
+                  <span class="icon-badge"><i class="pi pi-tags" aria-hidden="true"></i></span>
+                </header>
+                <ul class="project-detail__tags">
+                  @for (category of categories(); track category.id) {
+                    @let art = categoryVisual(category);
+                    <li>
+                      @if (art.image) {
+                        <img class="project-detail__tag-icon" [src]="art.image" alt="" />
+                      } @else {
+                        <i class="pi" [class]="art.icon || 'pi-tag'" aria-hidden="true"></i>
+                      }
+                      {{ text(category.title) }}
+                    </li>
+                  }
+                </ul>
+              </article>
+            }
+          </div>
+          <div class="detail-stack">
+            <article class="detail-panel">
+              <header class="detail-panel__head">
+                <h2>{{ lang.t('project.detailCover') }}</h2>
+                <span class="icon-badge"><i class="pi pi-image" aria-hidden="true"></i></span>
+              </header>
+              @if (coverUrl(); as cover) {
+                <img
+                  class="detail-photo"
+                  [src]="cover"
+                  [alt]="text(project().coverAlt) || text(project().name)"
+                />
+              } @else {
+                <div class="project-detail__no-image">
+                  <i class="pi pi-image" aria-hidden="true"></i>
+                  <span>{{ lang.t('project.detailEmpty') }}</span>
                 </div>
               }
-            </div>
-          </article>
-          <article class="detail-panel">
-            <header class="detail-panel__head">
-              <h2>{{ lang.t('project.detailCover') }}</h2>
-              <span class="icon-badge"><i class="pi pi-image" aria-hidden="true"></i></span>
-            </header>
-            @if (coverUrl(); as cover) {
-              <img
-                class="detail-photo"
-                [src]="cover"
-                [alt]="text(project().coverAlt) || text(project().name)"
-              />
-            } @else {
-              <div class="project-detail__no-image">
-                <i class="pi pi-image" aria-hidden="true"></i>
-                <span>{{ lang.t('project.detailEmpty') }}</span>
-              </div>
-            }
-          </article>
-          <article class="detail-panel">
-            <header class="detail-panel__head">
-              <h2>{{ lang.t('project.detailInnerCover') }}</h2>
-              <span class="icon-badge"><i class="pi pi-image" aria-hidden="true"></i></span>
-            </header>
-            @if (thumbUrl(); as thumb) {
-              <img
-                class="detail-photo"
-                [src]="thumb"
-                [alt]="text(project().thumbAlt) || text(project().name)"
-              />
-            } @else {
-              <div class="project-detail__no-image">
-                <i class="pi pi-image" aria-hidden="true"></i>
-                <span>{{ lang.t('project.detailEmpty') }}</span>
-              </div>
-            }
-          </article>
-        </div>
-
-        @if (categories().length) {
-          <article class="detail-panel">
-            <header class="detail-panel__head">
-              <h2>{{ lang.t('project.categories') }}</h2>
-              <span class="icon-badge"><i class="pi pi-tags" aria-hidden="true"></i></span>
-            </header>
-            <ul class="project-detail__tags">
-              @for (category of categories(); track category.id) {
-                @let art = categoryVisual(category);
-                <li>
-                  @if (art.image) {
-                    <img class="project-detail__tag-icon" [src]="art.image" alt="" />
-                  } @else {
-                    <i class="pi" [class]="art.icon || 'pi-tag'" aria-hidden="true"></i>
-                  }
-                  {{ text(category.title) }}
-                </li>
+            </article>
+            <article class="detail-panel">
+              <header class="detail-panel__head">
+                <h2>{{ lang.t('project.detailInnerCover') }}</h2>
+                <span class="icon-badge"><i class="pi pi-image" aria-hidden="true"></i></span>
+              </header>
+              @if (thumbUrl(); as thumb) {
+                <img
+                  class="detail-photo"
+                  [src]="thumb"
+                  [alt]="text(project().thumbAlt) || text(project().name)"
+                />
+              } @else {
+                <div class="project-detail__no-image">
+                  <i class="pi pi-image" aria-hidden="true"></i>
+                  <span>{{ lang.t('project.detailEmpty') }}</span>
+                </div>
               }
-            </ul>
-          </article>
-        }
+            </article>
+          </div>
+        </div>
 
         @if (aboutCards().length) {
           <article class="detail-panel">
@@ -107,6 +110,10 @@
               [subjectLabel]="lang.t('project.aboutSubject')"
               [titleLabel]="lang.t('project.aboutTitle')"
               [bodyLabel]="lang.t('project.aboutBody')"
+              [imageLabel]="lang.t('project.aboutBg')"
+              [removable]="true"
+              [removeLabel]="lang.t('project.removeItem')"
+              (removed)="removed.emit({ kind: 'aboutCard', id: $event.id })"
             />
           </article>
         }
@@ -126,10 +133,13 @@
               [items]="challenges()"
               [locale]="locale()"
               mode="tabs"
-              [iconMedia]="true"
               [label]="lang.t('project.challengeItem')"
               [titleLabel]="lang.t('project.challengeTitle')"
               [bodyLabel]="lang.t('project.challengeBody')"
+              [imageLabel]="lang.t('project.challengeImage')"
+              [removable]="true"
+              [removeLabel]="lang.t('project.removeItem')"
+              (removed)="removed.emit({ kind: 'challenge', id: $event.id })"
             />
           </article>
         }
@@ -139,15 +149,35 @@
               <h2>{{ lang.t('project.tools') }}</h2>
               <span class="icon-badge"><i class="pi pi-wrench" aria-hidden="true"></i></span>
             </header>
-            <div class="project-detail__gallery">
+            <div class="project-detail__tools">
               @for (tool of tools(); track tool.id) {
                 @let art = toolVisual(tool);
                 @if (art.image) {
-                  <figure class="project-detail__tool">
+                  <figure class="project-detail__tool detail-tile">
                     <img [src]="art.image" [alt]="text(tool.title)" />
                     @if (text(tool.title)) {
                       <figcaption>{{ text(tool.title) }}</figcaption>
                     }
+                    <span class="detail-tile__actions">
+                      <button
+                        type="button"
+                        class="detail-tile__btn detail-tile__btn--danger"
+                        [attr.aria-label]="lang.t('project.removeItem')"
+                        [title]="lang.t('project.removeItem')"
+                        (click)="removed.emit({ kind: 'tool', id: tool.id })"
+                      >
+                        <i class="pi pi-trash" aria-hidden="true"></i>
+                      </button>
+                      <button
+                        type="button"
+                        class="detail-tile__btn"
+                        [attr.aria-label]="lang.t('project.galleryDownload')"
+                        [title]="lang.t('project.galleryDownload')"
+                        (click)="downloadTool(tool)"
+                      >
+                        <i class="pi pi-download" aria-hidden="true"></i>
+                      </button>
+                    </span>
                   </figure>
                 }
               }
@@ -193,10 +223,14 @@
             [items]="features()"
             [locale]="locale()"
             mode="tabs"
-            [iconMedia]="true"
             [label]="lang.t('project.featureItem')"
             [titleLabel]="lang.t('project.featureTitle')"
             [bodyLabel]="lang.t('project.featureBody')"
+            [imageLabel]="lang.t('project.featureImage')"
+            [whiteSurface]="true"
+            [removable]="true"
+            [removeLabel]="lang.t('project.removeItem')"
+            (removed)="removed.emit({ kind: 'feature', id: $event.id })"
           />
         </article>
       }

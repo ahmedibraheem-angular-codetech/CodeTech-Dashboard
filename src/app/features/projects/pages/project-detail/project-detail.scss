@@ -15,10 +15,13 @@
 
 .project-detail__tags {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
+  padding: 12px;
+  border: 1px solid #edeeee;
+  border-radius: 14px;
+  background: #f9fafb;
   margin: 0;
-  padding: 0;
   list-style: none;
 }
 
@@ -28,7 +31,7 @@
   justify-content: center;
   gap: 6px;
   min-width: 0;
-  height: 52px;
+  height: 80px;
   padding: 0 10px;
   border: 1px solid #edeeee;
   border-radius: 10px;
@@ -67,6 +70,130 @@
   color: #002951;
   font-size: 13px;
   font-weight: 700;
+}
+
+// Figma: tools are small white tiles (six per row) with delete and download on top.
+.project-detail__tools {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.project-detail__tool.detail-tile {
+  align-content: center;
+  justify-items: center;
+  padding: 36px 12px 12px;
+  border: 1px solid #e3e8f2;
+  border-radius: 14px;
+  background: #fff;
+  text-align: center;
+}
+
+.project-detail__tool.detail-tile img {
+  width: 100%;
+  height: 72px;
+  object-fit: contain;
+  background: transparent;
+}
+
+// Figma: two columns (data wider than covers), data first with the tags below it, the two covers
+// in the other column. Both columns end on the same line: the description and the covers stretch.
+.project-detail__about {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.project-detail__about > .detail-stack > .detail-panel:not(:has(.project-detail__tags)) {
+  flex: 1;
+}
+
+.project-detail__about .detail-fields {
+  flex: 1;
+  grid-template-rows: auto auto 1fr;
+}
+
+// Figma: covers sit in a bordered, padded frame.
+.detail-photo {
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  min-height: 0;
+  padding: 8px;
+  border: 1px solid #edeeee;
+  border-radius: 14px;
+  background: #fff;
+  aspect-ratio: 1.62;
+}
+
+// Figma: the solutions image fills the height of the solutions list beside it.
+.detail-split .detail-photo {
+  aspect-ratio: auto;
+  min-height: 240px;
+}
+
+// Figma: the solutions list is one row per solution.
+.challenge-grid {
+  grid-template-columns: 1fr;
+}
+
+// Figma: once featured the star is filled and the label changes; the button stays outlined.
+.project-detail .detail-feature.is-featured {
+  background: #fffaf0;
+  color: #d97706;
+}
+
+.project-detail .detail-feature.is-featured .pi-star-fill {
+  color: #f59e0b;
+}
+
+// Delete icon inside a tab (Figma). The tab is a sibling button so no button nests another.
+.detail-tabs__item {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+}
+
+.detail-tabs__tab.has-remove {
+  padding-inline-end: 34px;
+}
+
+.detail-tabs__remove {
+  display: grid;
+  position: absolute;
+  inset-inline-end: 10px;
+  inset-block-start: 50%;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--app-danger);
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.detail-tabs__remove:focus-visible {
+  outline: 2px solid var(--app-danger);
+  outline-offset: 2px;
+}
+
+.detail-tabs__panel--stacked {
+  grid-template-columns: 1fr;
+}
+
+.detail-tabs__media-label {
+  display: block;
+  margin-bottom: 8px;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.detail-tile__btn--danger {
+  border-color: #fecdd3;
+  color: var(--app-danger);
 }
 
 .project-detail__gallery {
@@ -137,12 +264,12 @@
 .project-detail__identity .detail-tile img {
   box-sizing: border-box;
   width: 100%;
-  height: 276px;
+  height: auto;
   padding: 8px;
   border: 1px solid #e3e8f2;
   border-radius: 16px;
   background: #fff;
-  aspect-ratio: auto;
+  aspect-ratio: 1.76;
   object-fit: cover;
 }
 
@@ -177,16 +304,21 @@
   .project-detail__gallery--row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .project-detail__tools {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .project-detail__about {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 800px) {
   .project-detail__identity {
     grid-template-columns: 1fr;
-  }
-
-  .project-detail__gallery:not(.project-detail__gallery--row) .detail-tile img,
-  .project-detail__identity .detail-tile img {
-    height: 220px;
   }
 }
 
@@ -194,6 +326,10 @@
   .project-detail__gallery,
   .project-detail__gallery--row {
     grid-template-columns: 1fr;
+  }
+
+  .project-detail__tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -212,5 +348,343 @@
   .detail-tabs__media--icon img {
     width: 32px;
     height: 32px;
+  }
+}
+
+// ---- Visual audit against the Figma details frames ----
+
+// Panel heading icon: rounded square, neutral (not the blue circle used by other details).
+.detail-panel__head .icon-badge {
+  width: 40px;
+  height: 40px;
+  border: 1px solid #edeeee;
+  border-radius: 10px;
+  background: #f9fafb;
+  color: #64748b;
+}
+
+.detail-split {
+  grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
+  align-items: stretch;
+}
+
+// Tabs share the row evenly, 48px high, label at the start and the delete icon at the end.
+.detail-tabs__row {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+// Equal-width tabs; with many items they keep a readable minimum and the row scrolls sideways.
+.detail-tabs__item {
+  flex: 1 1 0;
+  min-width: 112px;
+  max-width: 240px;
+}
+
+.detail-tabs__item .detail-tabs__tab {
+  width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+  height: 48px;
+  justify-content: flex-start;
+  color: #16324f;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.detail-tabs__item .detail-tabs__tab.is-active {
+  color: #1c81d3;
+}
+
+.detail-panel__head h2 {
+  font-size: 20px;
+}
+
+.detail-tabs__panel {
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.detail-tabs__panel--stacked {
+  grid-template-columns: 1fr;
+}
+
+// The description (last field) takes the leftover height, as in the Figma frames.
+.detail-tabs__fields {
+  display: flex;
+  flex-direction: column;
+}
+
+.detail-tabs__fields > .detail-field:last-child {
+  flex: 1;
+}
+
+.detail-tabs__media {
+  display: flex;
+  flex-direction: column;
+}
+
+.detail-tabs__media img {
+  box-sizing: border-box;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 200px;
+  max-height: 280px;
+  padding: 8px;
+  border: 1px solid #edeeee;
+  border-radius: 12px;
+  background: #fff;
+}
+
+// Features tab, values from Figma Dev Mode:
+// - tab body: bottom radius 16, border 1px #EDEEEE, padding 24/12, fill #F9FAFB; fields 616 : image 386.
+// - text field: the label sits above a white box (radius 16, border 1px, padding 12/14); the
+//   description box fills the leftover height.
+// - attached image block: white, vertical, fixed 279px high, radius 16, padding 18/16, gap 12.
+.detail-tabs--white .detail-tabs__panel {
+  grid-template-columns: minmax(0, 616fr) minmax(0, 386fr);
+  gap: 16px;
+  padding: 24px 12px;
+  border-radius: 0 0 16px 16px;
+  background: #f9fafb;
+}
+
+.detail-tabs--white .detail-tabs__fields {
+  gap: 14px;
+}
+
+.detail-tabs--white .detail-field {
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.detail-tabs--white .detail-field:last-child {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.detail-tabs--white .detail-field span {
+  color: #475467;
+}
+
+.detail-tabs--white .detail-field strong,
+.detail-tabs--white .detail-field p {
+  box-sizing: border-box;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid #edeeee;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.detail-tabs--white .detail-field:last-child p {
+  flex: 1;
+  align-items: flex-start;
+}
+
+.detail-tabs--white .detail-tabs__media {
+  box-sizing: border-box;
+  gap: 12px;
+  height: 279px;
+  padding: 18px 16px;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.detail-tabs--white .detail-tabs__media-label {
+  margin-bottom: 0;
+}
+
+.detail-tabs--white .detail-tabs__media img {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+// Item action buttons (delete / download): small tinted squares at the top corner of the tile.
+.detail-tile__actions {
+  inset-block-start: 8px;
+  left: 8px;
+  gap: 6px;
+}
+
+.detail-tile__btn {
+  width: 30px;
+  height: 24px;
+  border: 0;
+  border-radius: 6px;
+  background: #eaf3fc;
+  color: #1c81d3;
+  font-size: 12px;
+}
+
+.detail-tile__btn--danger {
+  background: #fdecee;
+  color: #e5001e;
+}
+
+// Tools: white tiles, six per row.
+.project-detail__tool.detail-tile {
+  min-height: 150px;
+  padding: 44px 12px 14px;
+}
+
+.project-detail__tool.detail-tile img {
+  height: 80px;
+}
+
+// Gallery row: four framed tiles per row.
+.project-detail__gallery--row .detail-tile img {
+  box-sizing: border-box;
+  padding: 6px;
+  border: 1px solid #e3e8f2;
+  border-radius: 14px;
+  background: #fff;
+  aspect-ratio: 1.43;
+  object-fit: cover;
+}
+
+// Solutions: white rows inside a neutral framed list, icon first.
+.challenge-grid {
+  padding: 12px;
+  border: 1px solid #edeeee;
+  border-radius: 14px;
+  background: #f9fafb;
+}
+
+.challenge-grid li {
+  min-height: 84px;
+  background: #fff;
+}
+
+.challenge-grid .detail-features__icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: #f9fafb;
+}
+
+// Results: taller value cards, as in the Figma frame.
+.detail-stats__card {
+  padding: 20px;
+}
+
+.detail-stats__icon {
+  width: 48px;
+  height: 48px;
+}
+
+.detail-stats__title {
+  margin-top: 36px;
+  font-size: 13px;
+}
+
+.detail-stats__value {
+  font-size: 28px;
+}
+
+// ---- Responsive calibration ----
+
+// Tabs scroll sideways instead of squeezing the label and the delete icon together.
+@media (max-width: 900px) {
+  .detail-tabs__row {
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .detail-tabs__item {
+    flex: 0 0 auto;
+    min-width: 132px;
+    max-width: none;
+  }
+
+  .detail-tabs__item .detail-tabs__tab {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 640px) {
+  .detail-tabs__panel,
+  .detail-tabs--white .detail-tabs__panel {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-tabs--white .detail-tabs__media {
+    height: auto;
+  }
+
+  .detail-tabs--white .detail-tabs__media img {
+    flex: none;
+    min-height: 160px;
+  }
+
+  .detail-tabs__media img {
+    min-height: 160px;
+  }
+
+  // Larger touch targets for the delete and download actions.
+  .detail-tile__btn {
+    width: 40px;
+    height: 36px;
+    font-size: 14px;
+  }
+
+  .detail-tile__actions {
+    inset-block-start: 10px;
+    left: 10px;
+  }
+
+  .detail-tabs__remove {
+    inset-inline-end: 4px;
+    padding: 10px;
+    font-size: 13px;
+  }
+
+  .detail-tabs__tab.has-remove {
+    padding-inline-end: 40px;
+  }
+
+  .project-detail__tool.detail-tile {
+    padding-top: 54px;
+  }
+}
+
+@media (max-width: 560px) {
+  .project-detail__tags {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .project-detail__tags li {
+    height: 64px;
+  }
+
+  .detail-stats__card {
+    padding: 16px;
+  }
+
+  .detail-stats__title {
+    margin-top: 20px;
+  }
+}
+
+// The solutions list and its image stack on small screens (the 8:5 split above would override the
+// shared single-column rule).
+@media (max-width: 800px) {
+  .detail-split {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-split .detail-photo {
+    min-height: 220px;
   }
 }

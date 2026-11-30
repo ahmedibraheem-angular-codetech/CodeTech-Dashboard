@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, linkedSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, linkedSignal, output } from '@angular/core';
 
 import type { AppLanguage } from '../../../../core/i18n/language';
 import { readLocale, type LocaleText, type ProjectPoint } from '../../models/project.model';
@@ -21,10 +21,22 @@ export class ProjectDetailPoints {
   readonly bodyLabel = input('');
   /** Item images are icons (challenges, features), not photos. */
   readonly iconMedia = input(false);
+  /** Caption above the item image (Figma), e.g. "Description background". */
+  readonly imageLabel = input('');
+  /** Shows a delete icon on every tab (Figma). The page decides what deleting does. */
+  readonly removable = input(false);
+  readonly removeLabel = input('');
+  /** White tab body and fields (Figma features tab) instead of the default light grey. */
+  readonly whiteSurface = input(false);
+  readonly removed = output<ProjectPoint>();
   protected readonly active = linkedSignal({ source: this.items, computation: () => 0 });
 
   protected select(index: number): void {
     this.active.set(index);
+  }
+
+  protected remove(item: ProjectPoint): void {
+    this.removed.emit(item);
   }
 
   protected current(): number {
