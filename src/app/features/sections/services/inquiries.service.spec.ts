@@ -207,6 +207,29 @@ describe('InquiriesService', () => {
     expect(blob.size).toBeGreaterThan(0);
   });
 
+  it('sends the active filters, without paging, when exporting', async () => {
+    const { api, http } = setup();
+    const pending = firstValueFrom(
+      api.exportCsv({
+        page: 3,
+        perPage: 10,
+        search: ' ali ',
+        statuses: ['new', 'closed'],
+        from: '2026-11-01',
+        to: '2026-11-02',
+      }),
+    );
+    const req = http.expectOne((r) => r.url === `${base}/admin/inquiries/export`);
+    expect(req.request.params.get('search')).toBe('ali');
+    expect(req.request.params.get('filter[status]')).toBe('new,closed');
+    expect(req.request.params.get('filter[from]')).toBe('2026-11-01');
+    expect(req.request.params.get('filter[to]')).toBe('2026-11-02');
+    expect(req.request.params.has('page')).toBe(false);
+    expect(req.request.params.has('per_page')).toBe(false);
+    req.flush(new Blob(['id\n']));
+    await pending;
+  });
+
   it('surfaces API errors from list', async () => {
     const { api, http } = setup();
     const pending = firstValueFrom(api.list()).then(

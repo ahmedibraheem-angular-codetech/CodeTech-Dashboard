@@ -11,8 +11,13 @@ import { PermissionsPage } from './permissions';
 const base = environment.apiUrl;
 const ROLE_GRANTS = ['roles.view', 'roles.create', 'roles.update', 'roles.delete'] as const;
 
+const CONTENT_ROLE = { id: 2, name: 'مدير المحتوى', is_protected: false, users_count: 2 };
+const ADMIN_ROLE = { id: 1, name: 'المدير العام', is_protected: true, users_count: 1 };
+
 describe('PermissionsPage', () => {
-  function render() {
+  function render(
+    roles: readonly (typeof CONTENT_ROLE | typeof ADMIN_ROLE)[] = [CONTENT_ROLE, ADMIN_ROLE],
+  ) {
     TestBed.configureTestingModule({
       imports: [PermissionsPage],
       providers: [
@@ -47,21 +52,11 @@ describe('PermissionsPage', () => {
         ],
       },
     });
-    http.expectOne(`${base}/admin/roles`).flush({
-      data: [
-        { id: 1, name: 'المدير العام', is_protected: true, users_count: 1 },
-        { id: 2, name: 'مدير المحتوى', is_protected: false, users_count: 2 },
-      ],
-    });
+    http.expectOne(`${base}/admin/roles`).flush({ data: roles });
     fixture.detectChanges();
-    http.expectOne(`${base}/admin/roles/2`).flush({
-      data: {
-        id: 2,
-        name: 'مدير المحتوى',
-        is_protected: false,
-        users_count: 2,
-        permissions: ['home.view'],
-      },
+    const selected = roles.find((role) => !role.is_protected) ?? roles[0];
+    http.expectOne(`${base}/admin/roles/${selected.id}`).flush({
+      data: { ...selected, permissions: ['home.view'] },
     });
     fixture.detectChanges();
     return { fixture, http };
@@ -138,6 +133,21 @@ describe('PermissionsPage', () => {
     expect(root.querySelector<HTMLButtonElement>('.permissions-save')?.disabled).toBe(true);
     expect(root.querySelector<HTMLButtonElement>('.permissions-delete')?.disabled).toBe(true);
     expect(root.querySelectorAll('p-toggleswitch.p-disabled').length).toBeGreaterThan(0);
+  });
+
+  it('selects the first non-protected role by default', () => {
+    const { fixture } = render([ADMIN_ROLE, CONTENT_ROLE]);
+    expect(fixture.componentInstance.selectedId()).toBe('2');
+    expect(fixture.componentInstance.locked()).toBe(false);
+  });
+
+  it('names the role in the delete confirmation', async () => {
+    const { fixture } = render();
+    const root: HTMLElement = fixture.nativeElement;
+    root.querySelector<HTMLButtonElement>('.permissions-delete')?.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(document.body.textContent).toContain('مدير المحتوى');
   });
 
   it('opens the add-role dialog with catalog module labels', () => {

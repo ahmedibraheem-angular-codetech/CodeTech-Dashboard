@@ -16,7 +16,7 @@
           (input)="editor.setSeo('slug', $event)"
         />
       </span>
-      <small class="field__hint">{{ editor.copy('project.seoSlugHint') }}</small>
+      <small class="field__hint" hidden>{{ editor.copy('project.seoSlugHint') }}</small>
       @if (editor.slugErrorText()) {
         <app-field-error>{{ editor.slugErrorText() }}</app-field-error>
       }
@@ -36,17 +36,36 @@
     </label>
     <label class="field">
       <span class="field__label">{{ editor.copy('project.seoKeywords') }}</span>
-      <span class="seo-field">
+      <span class="seo-field seo-field--chips">
         <i class="seo-field__icon pi pi-tag" aria-hidden="true"></i>
+        @if (editor.keywordChips().length) {
+          <span class="seo-chips">
+            @for (chip of editor.keywordChips(); track $index) {
+              <span class="seo-chip">
+                {{ chip }}
+                <button
+                  type="button"
+                  class="seo-chip__remove"
+                  [attr.aria-label]="editor.copy('project.deleteTitle')"
+                  (click)="editor.removeKeyword($index)"
+                >
+                  <i class="pi pi-times" aria-hidden="true"></i>
+                </button>
+              </span>
+            }
+          </span>
+        }
+
         <input
           pInputText
           [fluid]="true"
-          [value]="editor.text(editor.draft().seo.keywords)"
-          [placeholder]="editor.copy('project.seoKeywordsPh')"
-          (input)="editor.setSeo('keywords', $event)"
+          [placeholder]="editor.keywordChips().length ? '' : editor.copy('project.seoKeywordsPh')"
+          (keydown.enter)="$event.preventDefault(); editor.addKeywords($event)"
+          (keydown)="editor.keywordKey($event)"
+          (blur)="editor.addKeywords($event)"
         />
       </span>
-      <small class="counter">{{ editor.keywordsLongest() }}/{{ editor.keywordsMax }}</small>
+      <small class="counter" hidden>{{ editor.keywordsLongest() }}/{{ editor.keywordsMax }}</small>
       @if (editor.keywordsErrorText()) {
         <app-field-error>{{ editor.keywordsErrorText() }}</app-field-error>
       }

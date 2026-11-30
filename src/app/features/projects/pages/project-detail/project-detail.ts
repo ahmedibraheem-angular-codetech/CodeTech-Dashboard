@@ -12,6 +12,7 @@ import { Router, RouterLink } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { switchMap } from 'rxjs';
 
+import { BreadcrumbService } from '../../../../core/services/breadcrumb.service';
 import { LanguageService } from '../../../../core/services/language.service';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
@@ -48,6 +49,7 @@ export class ProjectDetailPage {
   private readonly api = inject(ProjectsService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
+  private readonly breadcrumbs = inject(BreadcrumbService);
   private readonly messages = inject(MessageService);
   private readonly confirm = viewChild.required(ConfirmDialog);
   readonly lang = inject(LanguageService);
@@ -55,7 +57,10 @@ export class ProjectDetailPage {
   readonly item = signal<Project | null>(null);
   readonly status = signal<'loading' | 'ready' | 'missing'>('loading');
   readonly tab = signal<string>(PROJECT_STEPS[0].id);
-  readonly tabs: readonly PageTab[] = PROJECT_STEPS.map(({ id, labelKey }) => ({ id, labelKey }));
+  readonly tabs: readonly PageTab[] = PROJECT_STEPS.map(({ id, labelKey }) => ({
+    id,
+    labelKey: id === 'challenges' ? 'project.step.challengesEdit' : labelKey,
+  }));
 
   constructor() {
     toObservable(this.id)
@@ -70,7 +75,13 @@ export class ProjectDetailPage {
       .subscribe((project) => {
         this.item.set(project);
         this.status.set(project ? 'ready' : 'missing');
+        if (project) {
+          this.breadcrumbs.setLabel(this.router.url.split('?')[0], this.title(project));
+        }
       });
+    this.destroyRef.onDestroy(() => {
+      this.breadcrumbs.clearLabel(this.router.url.split('?')[0]);
+    });
   }
 
   protected title(project: Project): string {
@@ -84,6 +95,29 @@ export class ProjectDetailPage {
   protected chooseTab(value: string | number | undefined): void {
     if (typeof value === 'string') {
       this.tab.set(value);
+    }
+  }
+
+  // Display only: the backend feature action does not exist yet, so confirming only logs.
+  protected readonly featured = signal(false);
+
+  protected async featureProject(): Promise<void> {
+    const project = this.item();
+    if (!project || this.featured()) {
+      return;
+    }
+    const accepted = await this.confirm().ask({
+      title: this.lang.t('project.featureAction'),
+      message: this.lang.t('project.featureMessage'),
+      confirmLabel: this.lang.t('project.featureAction'),
+      cancelLabel: this.lang.t('common.cancel'),
+      featured: true,
+    });
+    if (accepted) {
+      this.featured.set(true);
+      console.log('[TODO feature-project] confirmed, no backend call yet', {
+        projectId: project.id,
+      });
     }
   }
 

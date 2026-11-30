@@ -1,3 +1,4 @@
+import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter, Router } from '@angular/router';
@@ -17,6 +18,7 @@ class ProductRouteStub {}
 
 describe('ProductEditor', () => {
   beforeEach(() => {
+    vi.spyOn(ConfirmDialog.prototype, 'ask').mockResolvedValue(true);
     vi.stubGlobal(
       'ResizeObserver',
       class {

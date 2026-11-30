@@ -5,6 +5,7 @@ import { Router, provideRouter } from '@angular/router';
 import { MessageService } from 'primeng/api';
 
 import { environment } from '../../../../../environments/environment';
+import { authSession } from '../../../../core/auth/auth-session.fixture';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { apiUrl } from '../../../../core/config/api';
 import { API_LATENCY_MS } from '../../../../core/config/latency';
@@ -16,6 +17,7 @@ const SESSION = {
   name: 'أحمد محمد',
   roleKey: 'roles.superAdmin',
   remember: false,
+  lastLoginAt: '2026-10-29T09:30:00.000000Z',
 };
 
 describe('ProfilePage', () => {
@@ -32,7 +34,7 @@ describe('ProfilePage', () => {
 
   afterEach(() => vi.unstubAllGlobals());
 
-  function render() {
+  function render(overrides: Record<string, unknown> = {}) {
     localStorage.clear();
     sessionStorage.clear();
     sessionStorage.setItem('codetech.session', JSON.stringify(SESSION));
@@ -47,21 +49,32 @@ describe('ProfilePage', () => {
       ],
     });
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const auth = TestBed.inject(AuthService);
+    auth.session.set(
+      authSession({
+        token: 't',
+        email: SESSION.email,
+        name: SESSION.name,
+        roleKey: SESSION.roleKey,
+        remember: false,
+        profileLoaded: true,
+        ...overrides,
+      }),
+    );
     const fixture = TestBed.createComponent(ProfilePage);
     fixture.detectChanges();
     return { fixture, root: fixture.nativeElement as HTMLElement, navigate };
   }
 
   it('shows the user, role and last sign in in the header card', () => {
-    const { root } = render();
+    const { root } = render({ lastLoginAt: SESSION.lastLoginAt });
     expect(root.querySelector('h1')?.textContent).toContain(SESSION.name);
     expect(root.querySelector('.profile-head__role')?.textContent).toContain('أدمن عام');
     expect(root.querySelector('.profile-head time')?.getAttribute('datetime')).toBe(
-      '2026-03-18T10:00:00',
+      SESSION.lastLoginAt,
     );
-    expect(root.querySelector('.profile-head app-user-avatar img')?.getAttribute('src')).toContain(
-      'avatar-placeholder',
-    );
+    expect(root.querySelector('.profile-head app-user-avatar img')).toBeNull();
+    expect(root.querySelector('.profile-head app-user-avatar')?.textContent).toContain('أ');
   });
 
   it('uses PrimeNG tabs for personal data and password', () => {

@@ -39,6 +39,8 @@ export class FeatureCard {
 
   readonly actions = input(true);
   readonly showIcon = input(true);
+  /** Image-only cards (Figma tool tabs) hide the title and body fields. */
+  readonly showFields = input(true);
   readonly removeDisabled = input(false);
   readonly removeLabel = input('');
   readonly removeIcon = input('pi-trash');

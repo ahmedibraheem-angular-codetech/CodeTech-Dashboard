@@ -3,12 +3,15 @@ import {
   Component,
   DestroyRef,
   computed,
+  viewChild,
   effect,
   inject,
   input,
   signal,
   untracked,
 } from '@angular/core';
+import { AuthService } from '../../../../core/auth/auth.service';
+import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
@@ -59,6 +62,7 @@ import {
   draftSetLocaleField,
   draftSetMediaImage,
   draftSetPointField,
+  draftSetAboutSubject,
   draftSetPointImage,
   draftSetSeo,
   draftSetSolutionsImage,
@@ -113,6 +117,7 @@ import {
 @Component({
   selector: 'app-project-editor',
   imports: [
+    ConfirmDialog,
     EditorShell,
     InfoStep,
     ChallengesStep,
@@ -124,11 +129,14 @@ import {
   ],
   templateUrl: './project-editor.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.project-editor--create]': "mode() === 'create'" },
 })
 export class ProjectEditor {
   private readonly api = inject(ProjectsService);
   private readonly objectUrls = inject(ObjectUrls);
   private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
+  private readonly confirm = viewChild.required(ConfirmDialog);
   private readonly route = inject(ActivatedRoute);
   private readonly messages = inject(MessageService);
   private readonly destroyRef = inject(DestroyRef);
@@ -168,21 +176,60 @@ export class ProjectEditor {
     this.route.data.pipe(map((data) => (data['mode'] === 'edit' ? 'edit' : 'create'))),
     { initialValue: this.route.snapshot.data['mode'] === 'edit' ? 'edit' : 'create' },
   );
+  readonly canDelete = computed(() => {
+    const session = this.auth.session();
+    return (
+      this.mode() === 'edit' &&
+      !!session?.profileLoaded &&
+      this.auth.hasPermission('projects.delete')
+    );
+  });
+
+  async remove(): Promise<void> {
+    const id = this.id();
+    if (this.mode() !== 'edit' || !id || this.saving()) {
+      return;
+    }
+    const accepted = await this.confirm().ask({
+      title: this.copy('project.deleteTitle'),
+      message: this.copy('project.deleteMessage'),
+      confirmLabel: this.copy('about.delete'),
+      cancelLabel: this.copy('common.cancel'),
+      danger: true,
+    });
+    if (!accepted) {
+      return;
+    }
+    this.api
+      .remove(id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.messages.add({ severity: 'success', summary: this.copy('project.deleted') });
+          void this.router.navigate(['/projects']);
+        },
+        error: () => {
+          this.messages.add({ severity: 'error', summary: this.copy('common.error') });
+        },
+      });
+  }
+
   readonly stepId = computed(() => PROJECT_STEPS[this.step()].id);
   readonly wizardSteps = computed(() =>
-    this.steps.map((item) => ({
-      id: item.id,
-      label: this.copy(item.labelKey),
-      labelKey: item.labelKey,
-    })),
+    this.steps.map((item) => {
+      // Figma edit mode names the second tab "التحديات والأدوات" (add mode keeps its own label).
+      const labelKey =
+        this.mode() === 'edit' && item.labelKey === 'project.step.challenges'
+          ? 'project.step.challengesEdit'
+          : item.labelKey;
+      return { id: item.id, label: this.copy(labelKey), labelKey };
+    }),
   );
   readonly shellLabels = computed<EditorShellLabels>(() => ({
     saveDraft: this.copy('project.saveDraft'),
     publish: this.copy('project.publish'),
     unpublish: this.copy('project.unpublish'),
     save: this.copy(this.mode() === 'edit' ? 'common.saveChanges' : 'common.save'),
-    // Figma edit header: visual-only. No remove/undo handler is bound in this editor, so these
-    // two buttons are shown but do nothing (no logic, API or workflow behind them yet).
     remove: this.copy('about.delete'),
     undo: this.copy('project.undo'),
     next: this.copy('project.next'),
@@ -271,8 +318,22 @@ export class ProjectEditor {
     this.applyNavDecision(decidePreviousStep(this.navInput()));
   }
 
+  async confirmDraft(): Promise<void> {
+    const accepted = await this.confirm().ask({
+      title: this.copy('project.draftConfirmTitle'),
+      message: this.copy('project.draftConfirmMessage'),
+      confirmLabel: this.copy('common.save'),
+      cancelLabel: this.copy('common.cancel'),
+      neutral: true,
+    });
+    if (accepted) {
+      this.saveDraft();
+    }
+  }
+
   saveDraft(): void {
-    this.persist(false, 'project.draftSaved', false);
+    // A new record leaves for the list once it exists, like the article editor.
+    this.persist(false, 'project.draftSaved', this.mode() === 'create');
   }
 
   finish(): void {
@@ -409,6 +470,15 @@ export class ProjectEditor {
     this.dropServerErrors(`${apiList}.${index}.${apiField}.${language}`);
   }
 
+  setAboutSubject(index: number, event: Event): void {
+    const value = this.read(event);
+    if (value === undefined) {
+      return;
+    }
+    const language = this.locale();
+    this.draft.update((current) => draftSetAboutSubject(current, index, language, value));
+  }
+
   addPoint(list: ProjectPointList): void {
     this.draft.update((current) => draftAddPoint(current, list));
   }
@@ -509,6 +579,19 @@ export class ProjectEditor {
     this.draft.update((current) => draftAddGallery(current));
   }
 
+  async confirmRemoveGallery(index: number): Promise<void> {
+    const accepted = await this.confirm().ask({
+      title: this.copy('project.galleryDeleteTitle'),
+      message: this.copy('project.galleryDeleteMessage'),
+      confirmLabel: this.copy('about.delete'),
+      cancelLabel: this.copy('common.cancel'),
+      danger: true,
+    });
+    if (accepted) {
+      this.removeGallery(index);
+    }
+  }
+
   removeGallery(index: number): void {
     this.draft.update((current) => draftRemoveGallery(current, index));
   }
@@ -558,6 +641,57 @@ export class ProjectEditor {
     this.draft.update((current) =>
       draftClearIdentityButtonImage(current, buttonIndex, imageIndex, language),
     );
+  }
+
+  // Display only: no download backend exists yet, so this only logs.
+  downloadGallery(index: number): void {
+    const image = this.draft().gallery[index];
+    console.log('[TODO gallery-download] no backend call yet', { index, imageId: image?.id });
+  }
+
+  // Display only: no download backend exists yet, so this only logs.
+  downloadIdentityImage(buttonIndex: number, imageIndex: number): void {
+    console.log('[TODO identity-download] no backend call yet', { buttonIndex, imageIndex });
+  }
+
+  keywordChips(): string[] {
+    return readLocale(this.draft().seo.keywords, this.locale())
+      .split(/[,،]/)
+      .map((part) => part.trim())
+      .filter(Boolean);
+  }
+
+  keywordKey(event: Event): void {
+    const key = (event as KeyboardEvent).key;
+    if (key === ',' || key === '،') {
+      event.preventDefault();
+      this.addKeywords(event);
+    }
+  }
+
+  addKeywords(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const added = input.value
+      .split(/[,،]/)
+      .map((part) => part.trim())
+      .filter(Boolean);
+    input.value = '';
+    if (!added.length) {
+      return;
+    }
+    const language = this.locale();
+    const next = [...this.keywordChips(), ...added].join(', ');
+    this.draft.update((current) => draftSetSeo(current, 'keywords', language, next));
+    this.dropServerErrorPrefix(`meta_keywords.${language}`);
+  }
+
+  removeKeyword(index: number): void {
+    const language = this.locale();
+    const next = this.keywordChips()
+      .filter((_, at) => at !== index)
+      .join(', ');
+    this.draft.update((current) => draftSetSeo(current, 'keywords', language, next));
+    this.dropServerErrorPrefix(`meta_keywords.${language}`);
   }
 
   setSeo(field: keyof Project['seo'], event: Event): void {

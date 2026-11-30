@@ -19,36 +19,38 @@
     </button>
   </header>
   <div class="feature-card__body">
-    <label class="field">
-      <span class="field__label">{{ titleLabel() }}</span>
-      <input
-        pInputText
-        [fluid]="true"
-        [value]="title()"
-        [placeholder]="titlePlaceholder()"
-        (input)="titleChange.emit($event)"
-      />
-      @if (titleIcon()) {
-        <i class="field__mark" [class]="'pi ' + titleIcon()" aria-hidden="true"></i>
-      }
-      @if (titleError()) {
-        <app-field-error>{{ titleError() }}</app-field-error>
-      }
-    </label>
-    <label class="field">
-      <span class="field__label">{{ bodyLabel() }}</span>
-      <textarea
-        pTextarea
-        [fluid]="true"
-        [attr.rows]="bodyRows()"
-        [value]="body()"
-        [placeholder]="bodyPlaceholder()"
-        (input)="bodyChange.emit($event)"
-      ></textarea>
-      @if (bodyError()) {
-        <app-field-error>{{ bodyError() }}</app-field-error>
-      }
-    </label>
+    @if (showFields()) {
+      <label class="field">
+        <span class="field__label">{{ titleLabel() }}</span>
+        <input
+          pInputText
+          [fluid]="true"
+          [value]="title()"
+          [placeholder]="titlePlaceholder()"
+          (input)="titleChange.emit($event)"
+        />
+        @if (titleIcon()) {
+          <i class="field__mark" [class]="'pi ' + titleIcon()" aria-hidden="true"></i>
+        }
+        @if (titleError()) {
+          <app-field-error>{{ titleError() }}</app-field-error>
+        }
+      </label>
+      <label class="field">
+        <span class="field__label">{{ bodyLabel() }}</span>
+        <textarea
+          pTextarea
+          [fluid]="true"
+          [attr.rows]="bodyRows()"
+          [value]="body()"
+          [placeholder]="bodyPlaceholder()"
+          (input)="bodyChange.emit($event)"
+        ></textarea>
+        @if (bodyError()) {
+          <app-field-error>{{ bodyError() }}</app-field-error>
+        }
+      </label>
+    }
     @if (showIcon()) {
       <div class="field">
         <span class="field__label">{{ iconLabel() }}</span>

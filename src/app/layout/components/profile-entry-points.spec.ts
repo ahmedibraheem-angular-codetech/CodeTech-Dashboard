@@ -36,7 +36,8 @@ describe('Profile entry points', () => {
     const link = render(Header).querySelector<HTMLAnchorElement>('a.user-chip');
     expect(link?.getAttribute('href')).toBe('/profile');
     expect(link?.getAttribute('aria-label')).toBeTruthy();
-    expect(link?.querySelector('img')).not.toBeNull();
+    // No avatar is mocked any more, so the avatar shows the user's initial instead of a picture.
+    expect(link?.querySelector('app-user-avatar')).not.toBeNull();
   });
 
   it('links the sidebar user card to /profile without touching the logout button', () => {

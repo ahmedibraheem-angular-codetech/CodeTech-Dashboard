@@ -8,7 +8,8 @@ export const en = {
   'service.deleteAction': 'Delete Service',
   'service.publishToggle': 'Show Service On The Site',
   'service.deleteTitle': 'Delete Service',
-  'service.deleteMessage': 'Are you sure you want to delete this service? All service data, images and features linked to it will be permanently deleted.',
+  'service.deleteMessage':
+    'Are you sure you want to delete this service? All service data, images and features linked to it will be permanently deleted.',
   'service.deleted': 'Service Deleted',
   'service.saved': 'Service Saved',
   'service.draftSaved': 'Draft Saved',
@@ -16,6 +17,9 @@ export const en = {
   'service.notFound': 'This Service Could Not Be Found.',
   'service.back': 'Back To Services',
   'service.saveDraft': 'Save As Draft',
+  'service.draftConfirmTitle': 'Save service as draft',
+  'service.draftConfirmMessage':
+    'Save the current data as a temporary draft so you can come back to it and edit it later, before publishing or final approval.',
   'service.undo': 'Undo',
   'service.saveChanges': 'Save changes',
   'service.publish': 'Publish',

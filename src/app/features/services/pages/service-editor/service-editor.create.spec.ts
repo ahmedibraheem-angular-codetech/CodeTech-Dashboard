@@ -232,7 +232,7 @@ describe('ServiceEditor', () => {
       expect(editor.saving()).toBe(false);
     });
 
-    it('saves a draft without names, stays on the page, and reuses the new id afterwards', async () => {
+    it('saves a draft without names, leaves for the list, and reuses the new id afterwards', async () => {
       const { editor, navigate } = await render('create');
       const api = TestBed.inject(ServicesService);
       const before = (await firstValueFrom(api.list())).length;
@@ -240,7 +240,7 @@ describe('ServiceEditor', () => {
       await vi.waitFor(() => expect(editor.draft().id).toMatch(/^svc-/));
       const id = editor.draft().id;
       expect(editor.draft().published).toBe(false);
-      expect(navigate).not.toHaveBeenCalled();
+      expect(navigate).toHaveBeenCalledWith(['/services']);
 
       editor.saveDraft();
       await vi.waitFor(() => expect(editor.saving()).toBe(false));

@@ -95,7 +95,7 @@
           <span class="field__label">{{ editor.copy('product.uploadLabel') }}</span>
           <app-product-upload
             [locale]="editor.locale()"
-            [actions]="true"
+            [actions]="false"
             [clearable]="true"
             [name]="editor.draft().cover[editor.locale()].imageName"
             [url]="editor.draft().cover[editor.locale()].imageUrl"
@@ -135,7 +135,7 @@
           <span class="field__label">{{ editor.copy('product.uploadLabel') }}</span>
           <app-product-upload
             [locale]="editor.locale()"
-            [actions]="true"
+            [actions]="false"
             [clearable]="true"
             [name]="editor.draft().thumb[editor.locale()].imageName"
             [url]="editor.draft().thumb[editor.locale()].imageUrl"
@@ -187,7 +187,7 @@
           [imageName]="stat.image[editor.locale()].imageName"
           [imageUrl]="stat.image[editor.locale()].imageUrl"
           [locale]="editor.locale()"
-          [actions]="true"
+          [actions]="false"
           [clearable]="true"
           [active]="statTab() === index"
           [removeDisabled]="editor.draft().stats.length === 1"

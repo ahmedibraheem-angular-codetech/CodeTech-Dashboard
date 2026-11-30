@@ -37,6 +37,19 @@
   color: #fff;
 }
 
+.page-header__actions .editor-save {
+  --p-button-primary-background: #1c81d3;
+  --p-button-primary-border-color: #1c81d3;
+  --p-button-primary-hover-background: #1670b8;
+  --p-button-primary-hover-border-color: #1670b8;
+  --p-button-primary-active-background: #125f9c;
+  --p-button-primary-active-border-color: #125f9c;
+  --p-button-primary-color: #fff;
+
+  background: #1c81d3;
+  border-color: #1c81d3;
+}
+
 .editor-footer .editor-nav--back {
   --p-button-outlined-secondary-background: #fafafa;
   --p-button-outlined-secondary-hover-background: #f3f4f6;

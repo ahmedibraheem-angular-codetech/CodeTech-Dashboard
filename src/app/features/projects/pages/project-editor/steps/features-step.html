@@ -1,11 +1,13 @@
-<section class="editor-section editor-section--soft">
+<section class="editor-section editor-section--tabs editor-section--split">
   <header class="editor-section__head">
-    <h2>{{ editor.copy('project.features') }}</h2>
     <span class="icon-badge" aria-hidden="true"><i class="pi pi-th-large"></i></span>
+    <h2>{{ editor.copy('project.features') }}</h2>
   </header>
   <div class="editor-section__body">
     @for (item of editor.draft().features; track item.id; let index = $index) {
       <app-feature-card
+        [active]="tab('features', editor.draft().features.length) === index"
+        (selected)="selectTab('features', index)"
         [label]="editor.copy('project.featureItem') + ' ' + (index + 1)"
         [title]="editor.text(item.title)"
         [titleLabel]="editor.copy('project.featureTitle')"
@@ -21,20 +23,23 @@
         [locale]="editor.locale()"
         [uploadKeyPrefix]="uploadPrefix"
         [clearable]="true"
-        [actions]="true"
+        [actions]="false"
         [removeDisabled]="editor.draft().features.length === 1"
         [removeLabel]="editor.copy('project.deleteTitle')"
-        removeIcon="pi-times"
         (titleChange)="editor.setPoint('features', index, 'title', $event)"
         (bodyChange)="editor.setPoint('features', index, 'body', $event)"
         (imageChange)="editor.setPointImage('features', index, $event)"
         (imageCleared)="editor.clearPointImage('features', index)"
-        (removed)="editor.removePoint('features', index)"
+        (removed)="editor.removePoint('features', index); selectTab('features', index - 1)"
       />
     }
+    <button
+      type="button"
+      class="add-row"
+      (click)="editor.addPoint('features'); selectTab('features', editor.draft().features.length)"
+    >
+      <span class="add-row__mark" aria-hidden="true"><i class="pi pi-plus"></i></span>
+      {{ editor.copy('project.addFeature') }}
+    </button>
   </div>
-  <button type="button" class="add-row" (click)="editor.addPoint('features')">
-    <span class="add-row__mark" aria-hidden="true"><i class="pi pi-plus"></i></span>
-    {{ editor.copy('project.addFeature') }}
-  </button>
 </section>

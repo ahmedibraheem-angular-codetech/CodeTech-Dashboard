@@ -28,5 +28,5 @@ export interface ContactInboxApi {
   addReply(id: string, body: string): Observable<Inquiry>;
   close(id: string, note?: string | null): Observable<Inquiry>;
   remove(id: string): Observable<void>;
-  exportCsv(): Observable<Blob>;
+  exportCsv(query?: ContactInboxQuery): Observable<Blob>;
 }

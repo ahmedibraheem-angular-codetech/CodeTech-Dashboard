@@ -52,6 +52,17 @@ export class BreadcrumbService {
       route.data['breadcrumb'] === ':id'
         ? (this.labels()[next] ?? 'breadcrumb.details')
         : route.data['breadcrumb'];
+    // A route can relabel the section crumb above it, for this breadcrumb only.
+    const groupKey = route.data['breadcrumbGroup'];
+    const last = acc.at(-1);
+    if (typeof groupKey === 'string' && groupKey && last) {
+      acc[acc.length - 1] = { ...last, key: groupKey };
+    }
+    // A route can name its section's list page as an extra crumb (same url as its parent).
+    const parentKey = route.data['breadcrumbParent'];
+    if (typeof parentKey === 'string' && parentKey && url) {
+      acc.push({ key: parentKey, url });
+    }
     if (typeof key === 'string' && key) {
       const crumb = { key, url: next || '/' };
 

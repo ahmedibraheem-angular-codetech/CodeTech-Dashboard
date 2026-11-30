@@ -45,6 +45,11 @@ export class ProjectDetailData {
     return usableProjectImage(url) ? url : '';
   });
 
+  protected readonly thumbUrl = computed(() => {
+    const url = readMedia(this.project().thumb, this.locale()).imageUrl;
+    return usableProjectImage(url) ? url : '';
+  });
+
   protected text(value: LocaleText): string {
     return readLocale(value, this.locale()) || value.ar;
   }

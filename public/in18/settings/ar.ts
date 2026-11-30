@@ -20,6 +20,9 @@ export const ar: { [K in keyof typeof en]: string } = {
   'settings.deleteRoleMessage': 'هل تريد حذف هذا الدور؟ لا يمكن التراجع عن هذا الإجراء.',
   'settings.deleteRoleAssigned':
     'يبقى حساب المستخدمين المرتبطين بهذا الدور، ويفقدون الصلاحيات حتى يُسند إليهم دور آخر.',
+  'settings.deleteRoleMessageNamed': 'هل تريد حذف دور «{name}»؟ لا يمكن التراجع عن هذا الإجراء.',
+  'settings.deleteRoleAssignedNamed':
+    'يبقى حساب المستخدمين المرتبطين بدور «{name}»، ويفقدون الصلاحيات حتى يُسند إليهم دور آخر.',
   'settings.resource': 'العنصر',
   'settings.roleSuperAdmin': 'مدير عام',
   'settings.roleName': 'اسم الدور',

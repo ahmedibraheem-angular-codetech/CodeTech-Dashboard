@@ -9,7 +9,6 @@ import type { ProfileUserDto } from '../auth/auth.model';
 import { AuthService } from '../auth/auth.service';
 import { apiUrl } from '../config/api';
 import { isApiError } from '../http/api-error';
-import { DEFAULT_AVATAR_URL } from './profile.model';
 import { ProfileService } from './profile.service';
 
 const BASE = environment.apiUrl;
@@ -98,19 +97,22 @@ describe('ProfileService', () => {
     TestBed.inject(HttpTestingController).verify();
   });
 
-  it('builds the profile from the session plus the mock details before profile hydrate', () => {
+  it('builds the profile from the session alone before profile hydrate', () => {
     const { service, auth, http } = create(true, false);
     expect(auth.session()?.profileLoaded).toBe(false);
     expect(service.profile()).toMatchObject({
       name: SESSION.name,
       email: SESSION.email,
       roleKey: SESSION.roleKey,
-      avatarUrl: DEFAULT_AVATAR_URL,
+      username: '',
+      phone: '',
+      avatarUrl: null,
+      lastLogin: null,
     });
     http.verify();
   });
 
-  it('prefers hydrated auth fields over the mock seed', () => {
+  it('prefers hydrated auth fields over the session stub', () => {
     const { service } = create();
     expect(service.profile()).toMatchObject({
       roleKey: 'roles.editor',

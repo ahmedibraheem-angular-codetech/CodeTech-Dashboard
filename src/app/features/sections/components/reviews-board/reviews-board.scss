@@ -43,7 +43,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 44px;
+  height: 46px;
   padding: 0 14px;
   border: 1px solid #e6ebf2;
   border-radius: 14px;
@@ -73,7 +73,7 @@
 }
 
 :host ::ng-deep .reviews-board__export.p-button {
-  height: 44px;
+  height: 46px;
   padding: 0 14px;
   border-color: #e6ebf2;
   border-radius: 14px;
@@ -81,4 +81,39 @@
   color: #64748b;
   font-size: 14px;
   font-weight: 500;
+}
+
+// Figma: smaller add button with an 8px radius (scoped; shared .app-add-btn untouched).
+:host ::ng-deep app-page-header .app-add-btn.p-button {
+  height: 43px;
+  border-radius: 8px;
+}
+
+.reviews-board__search {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid #e6ebf2;
+  border-radius: 50%;
+  background: #fff;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.reviews-board__search.is-open {
+  border-color: #1c81d3;
+  color: #1c81d3;
+}
+
+.reviews-board__search-input {
+  height: 46px;
+  width: 220px;
+  padding: 0 14px;
+  border: 1px solid #e6ebf2;
+  border-radius: 14px;
+  background: #fff;
+  color: #0f2744;
+  font-size: 14px;
 }

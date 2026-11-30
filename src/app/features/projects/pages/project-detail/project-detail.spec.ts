@@ -106,10 +106,12 @@ describe('ProjectDetailPage', () => {
     expect(root.textContent).toContain('لماذا هذا المشروع');
     expect(root.querySelector('.detail-photo')).not.toBeNull();
 
-    openTab(fixture, 'أبرز التحديات');
+    openTab(fixture, 'التحديات');
     expect(root.textContent).toContain('أبرز تحديات المشروع');
     expect(root.textContent).toContain('تعقيد التكامل');
-    expect(root.querySelector('.challenge-grid .pi-share-alt')).not.toBeNull();
+    expect(
+      root.querySelector('.challenge-grid .pi-share-alt, .detail-tabs__media .pi-share-alt'),
+    ).not.toBeNull();
     expect(root.textContent).toContain('التكامل الرقمي');
     const tool = root.querySelector('.project-detail__tool img') as HTMLImageElement | null;
     expect(tool?.getAttribute('src')).toBeTruthy();
@@ -174,30 +176,36 @@ describe('ProjectDetailPage', () => {
     const fixture = await render('visuals', { get: () => of(project) });
     const root: HTMLElement = fixture.nativeElement;
 
-    const aboutThumb = [...root.querySelectorAll('.challenge-grid img')].find(
-      (image) => image.getAttribute('src') === '/images/about-card.png',
-    );
+    const aboutThumb = [
+      ...root.querySelectorAll('.challenge-grid img, .detail-tabs__media img, .detail-stats img'),
+    ].find((image) => image.getAttribute('src') === '/images/about-card.png');
     expect(aboutThumb).toBeTruthy();
     expect(root.textContent).toContain('بطاقة بصورة');
 
     openTab(fixture, 'خصائص المشروع');
-    expect(root.querySelector('.challenge-grid .pi-bolt')).not.toBeNull();
+    expect(
+      root.querySelector('.challenge-grid .pi-bolt, .detail-tabs__media .pi-bolt'),
+    ).not.toBeNull();
     expect(root.textContent).toContain('ميزة بأيقونة');
 
     openTab(fixture, 'النتائج المحققة');
-    const resultThumb = [...root.querySelectorAll('.challenge-grid img')].find(
-      (image) => image.getAttribute('src') === '/images/result.png',
-    );
+    const resultThumb = [
+      ...root.querySelectorAll('.challenge-grid img, .detail-tabs__media img, .detail-stats img'),
+    ].find((image) => image.getAttribute('src') === '/images/result.png');
     expect(resultThumb).toBeTruthy();
 
-    openTab(fixture, 'أبرز التحديات');
-    expect(root.querySelector('.challenge-grid .pi-exclamation-triangle')).not.toBeNull();
+    openTab(fixture, 'التحديات');
+    expect(
+      root.querySelector(
+        '.challenge-grid .pi-exclamation-triangle, .detail-tabs__media .pi-exclamation-triangle',
+      ),
+    ).not.toBeNull();
     expect(root.textContent).toContain('تحدي محفوظ');
 
     openTab(fixture, 'الحلول ومعرض');
-    const solutionThumb = [...root.querySelectorAll('.challenge-grid img')].find(
-      (image) => image.getAttribute('src') === '/images/solution.png',
-    );
+    const solutionThumb = [
+      ...root.querySelectorAll('.challenge-grid img, .detail-tabs__media img, .detail-stats img'),
+    ].find((image) => image.getAttribute('src') === '/images/solution.png');
     expect(solutionThumb).toBeTruthy();
     expect(root.textContent).toContain('حل محفوظ');
   });
@@ -248,23 +256,23 @@ describe('ProjectDetailPage', () => {
     const root: HTMLElement = fixture.nativeElement;
 
     expect(root.textContent).not.toContain('نبذة عن المشروع');
-    expect(root.querySelectorAll('.challenge-grid li')).toHaveLength(0);
+    expect(root.querySelectorAll('.challenge-grid li, .detail-tabs__media li')).toHaveLength(0);
 
     openTab(fixture, 'خصائص المشروع');
     expect(root.querySelector('.detail-panel')).toBeNull();
-    expect(root.querySelectorAll('.challenge-grid li')).toHaveLength(0);
+    expect(root.querySelectorAll('.challenge-grid li, .detail-tabs__media li')).toHaveLength(0);
 
     openTab(fixture, 'النتائج المحققة');
     expect(root.querySelector('.detail-panel')).toBeNull();
-    expect(root.querySelectorAll('.challenge-grid li')).toHaveLength(0);
+    expect(root.querySelectorAll('.challenge-grid li, .detail-tabs__media li')).toHaveLength(0);
 
-    openTab(fixture, 'أبرز التحديات');
+    openTab(fixture, 'التحديات');
     expect(root.textContent).not.toContain('أبرز تحديات المشروع');
-    expect(root.querySelectorAll('.challenge-grid li')).toHaveLength(0);
+    expect(root.querySelectorAll('.challenge-grid li, .detail-tabs__media li')).toHaveLength(0);
 
     openTab(fixture, 'الحلول ومعرض');
     expect(root.querySelector('.detail-panel')).toBeNull();
-    expect(root.querySelectorAll('.challenge-grid li')).toHaveLength(0);
+    expect(root.querySelectorAll('.challenge-grid li, .detail-tabs__media li')).toHaveLength(0);
     expect(
       [...root.querySelectorAll('img')].every((image) => (image.getAttribute('src') ?? '') !== ''),
     ).toBe(true);
@@ -279,7 +287,7 @@ describe('ProjectDetailPage', () => {
     expect(root.textContent).toContain('About The Project');
     expect(root.textContent).toContain('Why this project');
 
-    openTab(fixture, 'Key Challenges');
+    openTab(fixture, 'Challenges');
     expect(root.textContent).toContain('Key Project Challenges');
     expect(root.textContent).toContain('Integration complexity');
     expect(root.textContent).toContain('Digital Integration');
@@ -346,7 +354,7 @@ describe('ProjectDetailPage', () => {
     expect(root.querySelector('.detail-photo')).toBeNull();
     expect(root.textContent).not.toContain('نبذة عن المشروع');
 
-    openTab(fixture, 'أبرز التحديات');
+    openTab(fixture, 'التحديات');
     expect(root.textContent).not.toContain('أبرز تحديات المشروع');
     expect(root.textContent).not.toContain('التكامل الرقمي');
     expect(root.querySelector('.detail-panel')).toBeNull();
@@ -386,7 +394,7 @@ describe('ProjectDetailPage', () => {
     const labels = [...root.querySelectorAll('[role="tab"]')].map((tab) => tab.textContent?.trim());
     expect(labels).toEqual([
       'عن المشروع',
-      'أبرز التحديات والأدوات',
+      'التحديات والأدوات',
       'الحلول ومعرض المشروع',
       'خصائص المشروع',
       'النتائج المحققة',

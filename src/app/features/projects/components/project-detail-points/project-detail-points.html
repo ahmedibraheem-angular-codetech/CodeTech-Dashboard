@@ -1,24 +1,89 @@
-<ul class="challenge-grid">
-  @for (item of items(); track item.id) {
-    @let art = visual(item);
-    <li>
-      <span>
-        @if (text(item.title)) {
-          <strong>{{ text(item.title) }}</strong>
-        }
-        @if (text(item.body)) {
-          <small>{{ text(item.body) }}</small>
-        }
-      </span>
-      <span class="detail-features__icon" aria-hidden="true">
-        @if (art.image) {
-          <img [src]="art.image" alt="" />
-        } @else if (art.icon) {
-          <i class="pi" [class]="art.icon"></i>
-        } @else {
-          <i class="pi pi-star"></i>
-        }
-      </span>
-    </li>
-  }
-</ul>
+@if (mode() === 'stats') {
+  <ul class="detail-stats">
+    @for (item of items(); track item.id) {
+      @let art = visual(item);
+      <li class="detail-stats__card">
+        <span class="detail-stats__icon" aria-hidden="true">
+          @if (art.image) {
+            <img [src]="art.image" alt="" />
+          } @else if (art.icon) {
+            <i class="pi" [class]="art.icon"></i>
+          } @else {
+            <i class="pi pi-chart-line"></i>
+          }
+        </span>
+        <span class="detail-stats__title">{{ text(item.title) }}</span>
+        <strong class="detail-stats__value">{{ text(item.body) }}</strong>
+      </li>
+    }
+  </ul>
+} @else if (mode() === 'tabs') {
+  <div class="detail-tabs">
+    <div class="detail-tabs__row">
+      @for (item of items(); track item.id; let index = $index) {
+        <button
+          type="button"
+          class="detail-tabs__tab"
+          [class.is-active]="current() === index"
+          (click)="select(index)"
+        >
+          <i class="pi pi-trash" aria-hidden="true"></i>
+          {{ label() }} {{ index + 1 }}
+        </button>
+      }
+    </div>
+    @if (items()[current()]; as item) {
+      @let art = visual(item);
+      <div class="detail-tabs__panel">
+        <div class="detail-tabs__media">
+          @if (art.image) {
+            <img [src]="art.image" alt="" />
+          } @else if (art.icon) {
+            <i class="pi" [class]="art.icon"></i>
+          }
+        </div>
+        <div class="detail-tabs__fields">
+          @if (subjectLabel() && item.subject) {
+            <div class="detail-field">
+              <span>{{ subjectLabel() }}</span>
+              <strong class="detail-field__lead">{{ text(item.subject) }}</strong>
+            </div>
+          }
+          <div class="detail-field">
+            <span>{{ titleLabel() }}</span>
+            <strong class="detail-field__lead">{{ text(item.title) }}</strong>
+          </div>
+          <div class="detail-field">
+            <span>{{ bodyLabel() }}</span>
+            <p class="detail-field__lead">{{ text(item.body) }}</p>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+} @else {
+  <ul class="challenge-grid">
+    @for (item of items(); track item.id) {
+      @let art = visual(item);
+      <li>
+        <span>
+          @if (text(item.title)) {
+            <strong>{{ text(item.title) }}</strong>
+          }
+          @if (text(item.body)) {
+            <small>{{ text(item.body) }}</small>
+          }
+        </span>
+        <span class="detail-features__icon" aria-hidden="true">
+          @if (art.image) {
+            <img [src]="art.image" alt="" />
+          } @else if (art.icon) {
+            <i class="pi" [class]="art.icon"></i>
+          } @else {
+            <i class="pi pi-star"></i>
+          }
+        </span>
+      </li>
+    }
+  </ul>
+}

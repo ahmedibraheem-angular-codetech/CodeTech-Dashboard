@@ -61,6 +61,9 @@ const STATUS_TONE: Record<ArticleStatus, DataTableBadgeValue['tone']> = {
   unpublished: 'closed',
 };
 
+/** Shown in a stat card while its numbers are still loading. */
+const STAT_PLACEHOLDER = '—';
+
 interface ArticleStatDef {
   readonly id: string;
   readonly titleKey: string;
@@ -141,6 +144,8 @@ export class ArticlesPanel {
   readonly highlightedId = input('');
   /** Total rows on the server, for the paginator. */
   readonly totalRecords = input(0);
+  /** Stats request still in flight: show a placeholder instead of zeros. */
+  readonly loading = input(false);
 
   readonly view = output<Article>();
   readonly edit = output<Article>();
@@ -183,6 +188,7 @@ export class ArticlesPanel {
     const all = this.articles();
     const remote = this.stats();
     const caption = this.lang.t('knowledge.compared');
+    const loading = this.loading();
     const byStatus = countArticlesByStatus(all);
     return ARTICLE_STAT_DEFS.map((def) => {
       const value =
@@ -201,7 +207,7 @@ export class ArticlesPanel {
             : def.metric === 'unpublished'
               ? (remote?.unpublishedChangePct ?? undefined)
               : (remote?.featuredChangePct ?? undefined);
-      return this.toStatCard(def, value, caption, trend);
+      return this.toStatCard(def, value, caption, trend, loading);
     });
   });
 
@@ -353,16 +359,17 @@ export class ArticlesPanel {
     value: number,
     caption: string,
     trend?: number | null,
+    loading = false,
   ): StatisticsCard {
     return {
       id: def.id,
       title: this.lang.t(def.titleKey),
-      value: value.toLocaleString('en-US'),
+      value: loading ? STAT_PLACEHOLDER : value.toLocaleString('en-US'),
       icon: def.icon,
       iconColor: def.iconColor,
       iconBackground: def.iconBackground,
-      trend: trend ?? undefined,
-      caption: trend == null ? '' : caption,
+      trend: loading ? undefined : (trend ?? undefined),
+      caption: loading || trend == null ? '' : caption,
     };
   }
 }

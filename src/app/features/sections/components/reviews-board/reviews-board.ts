@@ -14,8 +14,10 @@ import {
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormsModule, Validators } from '@angular/forms';
 import { MessageService } from 'primeng/api';
-import { EMPTY, catchError, debounceTime, switchMap } from 'rxjs';
+import { EMPTY, catchError, debounceTime, map, switchMap } from 'rxjs';
 import { Checkbox } from 'primeng/checkbox';
+import { DatePicker } from 'primeng/datepicker';
+import { Tooltip } from 'primeng/tooltip';
 import { Popover } from 'primeng/popover';
 
 import type { AppLanguage } from '../../../../core/i18n/language';
@@ -67,6 +69,8 @@ type LoadState = 'loading' | 'ready' | 'error' | 'offline';
     Modal,
     Popover,
     Checkbox,
+    DatePicker,
+    Tooltip,
     ReviewEditorForm,
     HasPermissionDirective,
   ],
@@ -87,6 +91,9 @@ export class ReviewsBoard {
 
   private readonly source = signal<Review[]>([]);
   readonly statusFilter = signal<ReviewStatusFilter>('all');
+  readonly searchTerm = signal('');
+  readonly searchOpen = signal(false);
+  readonly dateFilter = signal<string | null>(null);
   readonly first = signal(0);
   readonly pageSize = signal(10);
   readonly total = signal(0);
@@ -98,6 +105,8 @@ export class ReviewsBoard {
       page: Math.floor(this.first() / this.pageSize()) + 1,
       perPage: this.pageSize(),
       status: this.statusFilter(),
+      search: this.searchTerm().trim().toLowerCase(),
+      date: this.dateFilter(),
     };
   });
   readonly filterOpen = signal(false);
@@ -127,6 +136,8 @@ export class ReviewsBoard {
   constructor() {
     effect(() => {
       this.statusFilter();
+      this.searchTerm();
+      this.dateFilter();
       untracked(() => {
         if (this.first() !== 0) {
           this.first.set(0);
@@ -138,8 +149,7 @@ export class ReviewsBoard {
       .pipe(
         debounceTime(150),
         switchMap((query) =>
-          this.api
-            .page(query)
+          this.fetchPage(query)
             .pipe(
               catchError((error: unknown) => {
                 this.failLoad(error);
@@ -259,6 +269,76 @@ export class ReviewsBoard {
 
   protected statusOf(review: Review): 'published' | 'unpublished' {
     return review.published ? 'published' : 'unpublished';
+  }
+
+  /**
+   * Without a search term or date this is the plain server page. With one,
+   * every review for the chosen status is loaded and filtered here, then paged.
+   */
+  private fetchPage(query: {
+    page: number;
+    perPage: number;
+    status: ReviewStatusFilter;
+    search: string;
+    date: string | null;
+  }) {
+    if (!query.search && !query.date) {
+      return this.api.page({ page: query.page, perPage: query.perPage, status: query.status });
+    }
+    return this.api.list().pipe(
+      map((all) => {
+        const matches = all.filter((review) => {
+          if (query.status === 'published' && !review.published) {
+            return false;
+          }
+          if (query.status === 'unpublished' && review.published) {
+            return false;
+          }
+          if (query.date && !review.createdAt.startsWith(query.date)) {
+            return false;
+          }
+          if (!query.search) {
+            return true;
+          }
+          const hay = [
+            review.externalId,
+            review.texts.ar.name,
+            review.texts.ar.role,
+            review.texts.ar.quote,
+            review.texts.en.name,
+            review.texts.en.role,
+            review.texts.en.quote,
+          ]
+            .join(' ')
+            .toLowerCase();
+          return hay.includes(query.search);
+        });
+        const start = (query.page - 1) * query.perPage;
+        return { items: matches.slice(start, start + query.perPage), total: matches.length };
+      }),
+    );
+  }
+
+  protected setDateFilter(value: string | Date | null): void {
+    if (!value) {
+      this.dateFilter.set(null);
+      return;
+    }
+    if (value instanceof Date) {
+      const y = value.getFullYear();
+      const m = `${value.getMonth() + 1}`.padStart(2, '0');
+      const d = `${value.getDate()}`.padStart(2, '0');
+      this.dateFilter.set(`${y}-${m}-${d}`);
+      return;
+    }
+    this.dateFilter.set(value.slice(0, 10) || null);
+  }
+
+  protected toggleSearch(): void {
+    this.searchOpen.update((open) => !open);
+    if (!this.searchOpen()) {
+      this.searchTerm.set('');
+    }
   }
 
   protected isFilterChecked(value: ReviewStatusFilter): boolean {

@@ -67,8 +67,8 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  width: 48px;
-  height: 48px;
+  width: 82px;
+  height: 46px;
 }
 
 .knowledge-board__datepicker .p-datepicker-input,
@@ -86,8 +86,12 @@
 }
 
 .knowledge-board__datepicker .p-datepicker-dropdown {
-  width: 48px;
-  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 82px;
+  height: 46px;
   margin: 0;
   border: 1px solid #eceff3;
   border-radius: 16px;
@@ -95,8 +99,16 @@
   color: $kb-muted;
 }
 
+/* Figma shows a chevron next to the calendar icon. */
+.knowledge-board__datepicker .p-datepicker-dropdown::after {
+  content: '\e902';
+  font-family: primeicons;
+  font-size: 14px;
+  line-height: 1;
+}
+
 .knowledge-board__datepicker .p-datepicker-clear-icon {
-  inset-inline-end: 52px;
+  inset-inline-end: 86px;
 }
 
 .kb-editor__action.p-button {

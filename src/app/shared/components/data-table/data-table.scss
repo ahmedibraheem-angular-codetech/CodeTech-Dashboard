@@ -44,7 +44,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 40px;
+  height: 46px;
   padding: 0 14px;
   border: 1px solid var(--app-border);
   border-radius: 12px;
@@ -54,6 +54,11 @@
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
+}
+
+.app-data-table__filter {
+  min-width: 166px;
+  justify-content: space-between;
 }
 
 .app-data-table__filter i {
@@ -68,7 +73,7 @@
 
 .app-data-table__query {
   width: min(220px, 46vw);
-  height: 40px;
+  height: 46px;
   padding: 0 12px;
   border: 1px solid var(--app-border);
   border-radius: 12px;
@@ -79,7 +84,7 @@
 }
 
 .app-data-table__icon-btn {
-  --p-button-icon-only-width: 40px;
+  --p-button-icon-only-width: 46px;
   --p-button-secondary-background: #fff;
   --p-button-secondary-hover-background: #f8fafc;
   --p-button-secondary-border-color: var(--app-border);
@@ -88,8 +93,8 @@
   --p-button-outlined-secondary-color: var(--app-muted);
   --p-button-border-radius: 12px;
 
-  width: 40px;
-  height: 40px;
+  width: 46px;
+  height: 46px;
 }
 
 .app-data-table__scroll {
@@ -105,7 +110,7 @@
 }
 
 .app-data-table__grid .p-datatable-thead > tr > th {
-  height: 48px;
+  height: 63px;
   padding: 0 16px;
   border: 0;
   border-bottom: 1px solid #f3f4f6;
@@ -118,7 +123,7 @@
 }
 
 .app-data-table__grid .p-datatable-tbody > tr > td {
-  height: 64px;
+  height: 52px;
   padding: 0 16px;
   border: 0;
   border-bottom: 1px solid #f7f7f8;
@@ -255,6 +260,7 @@
 }
 
 .app-data-table-menu.p-popover {
+  margin-block-start: 6px; /* Figma: menu sits 6px below the button */
   border: 1px solid #edeeee;
   border-radius: 16px;
   background: #fff;
@@ -262,14 +268,16 @@
 }
 
 .app-data-table-menu .p-popover-content {
-  padding: 8px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 15px;
 }
 
 .app-data-table-menu__list {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  min-width: 196px;
+  min-width: 164px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -280,8 +288,9 @@
   align-items: center;
   justify-content: flex-start;
   gap: 10px;
-  padding: 8px 10px;
-  border-radius: 10px;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 0;
   color: var(--app-text);
   font-size: 14px;
   cursor: pointer;
@@ -289,6 +298,10 @@
 
 .app-data-table-option:hover {
   background: #f8fafc;
+}
+
+.app-data-table-option:has(.p-checkbox-checked) {
+  background: #f6f9fe;
 }
 
 .app-data-table-menu {

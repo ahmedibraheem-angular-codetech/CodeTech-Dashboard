@@ -88,6 +88,10 @@
   cursor: pointer;
 }
 
+.reviews-board-option.is-selected {
+  background: #f1f5f9;
+}
+
 .reviews-board-option:hover {
   background: #f8fafc;
 }

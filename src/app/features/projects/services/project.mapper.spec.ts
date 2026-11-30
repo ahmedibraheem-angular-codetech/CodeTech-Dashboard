@@ -223,4 +223,20 @@ describe('project.mapper per-language media', () => {
     expect(body.cover).toEqual({ ar: 'c-ar', en: 'c-en' });
     expect(body.gallery?.[0]).toEqual({ id: 5, image: { ar: 'g-ar', en: null } });
   });
+
+  it('sends the typed card subject, falling back to the title per locale', () => {
+    const base = blankProject();
+    const card = {
+      ...base.aboutCards[0]!,
+      title: localeText('عنوان', 'Title'),
+      body: localeText('نص', 'Body'),
+    };
+    const typed = toProjectWrite({
+      ...base,
+      aboutCards: [{ ...card, subjectInput: localeText('موضوع', '') }],
+    });
+    expect(typed.overview_cards?.[0]?.subject).toEqual({ ar: 'موضوع', en: 'Title' });
+    const untouched = toProjectWrite({ ...base, aboutCards: [card] });
+    expect(untouched.overview_cards?.[0]?.subject).toEqual({ ar: 'عنوان', en: 'Title' });
+  });
 });

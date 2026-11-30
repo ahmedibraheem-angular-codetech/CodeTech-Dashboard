@@ -41,6 +41,7 @@
         (clicked)="publishChange.emit(!published())"
       />
       <app-button
+        styleClass="editor-save"
         icon="pi pi-save"
         [disabled]="saving()"
         [loading]="saving()"

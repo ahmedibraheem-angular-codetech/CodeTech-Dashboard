@@ -193,3 +193,43 @@
   border-color: var(--app-danger, #e5484d);
   color: var(--app-danger, #e5484d);
 }
+
+// Figma: challenge tab body shows the image beside the fields.
+.editor-section--split.editor-section--tabs .feature-card.is-active .feature-card__body:has(> .field:nth-child(3)) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 16px;
+  align-items: start;
+}
+
+.editor-section--split.editor-section--tabs .feature-card__body > .field:nth-child(1),
+.editor-section--split.editor-section--tabs .feature-card__body > .field:nth-child(2) {
+  grid-column: 1;
+}
+
+.editor-section--split.editor-section--tabs .feature-card__body > .field:nth-child(3) {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+// Figma: about cards are tabs inside the soft section.
+.editor-section.editor-section--soft.editor-section--tabs > .editor-section__body {
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: flex-start;
+  gap: 0 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+app-project-info-step .editor-section--soft.editor-section--tabs .feature-card {
+  position: static;
+}
+
+.editor-section--soft.editor-section--tabs .feature-card__remove {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: transparent;
+}

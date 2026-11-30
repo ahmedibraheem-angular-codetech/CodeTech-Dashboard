@@ -13,7 +13,7 @@
   [labels]="shellLabels()"
   panelId="service-panel"
   tabIdPrefix="service-tab"
-  (saveDraft)="saveDraft()"
+  (saveDraft)="confirmDraft()"
   (publishChange)="updatePublished($event)"
   [removable]="canDelete()"
   [undoable]="true"

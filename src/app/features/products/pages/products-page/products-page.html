@@ -36,7 +36,7 @@
     [saveDisabled]="
       editorKind() === 'feature'
         ? !text(draftFeature().title).trim()
-        : !text(draftSector().title).trim() || !draftSector().image[locale()].imageUrl
+        : !draftSector().image.ar.imageUrl
     "
     [saveLabel]="saveLabel()"
     [cancelLabel]="ct('common.cancel')"

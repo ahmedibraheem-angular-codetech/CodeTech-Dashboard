@@ -56,18 +56,6 @@ export class ProductsPageEditorForm {
     }));
   }
 
-  protected setSectorTitle(event: Event): void {
-    const value = this.read(event);
-    if (value === undefined) {
-      return;
-    }
-    const language = this.locale();
-    this.sector.update((current) => ({
-      ...current,
-      title: { ...current.title, [language]: value },
-    }));
-  }
-
   protected setSectorImage(file: { name: string; url: string }): void {
     const language = this.locale();
     this.sector.update((current) => ({

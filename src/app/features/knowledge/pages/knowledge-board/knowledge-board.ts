@@ -87,6 +87,7 @@ export class KnowledgeBoard {
   readonly tab = signal<BoardTab>('articles');
   readonly articles = signal<Article[]>([]);
   readonly stats = signal<ArticleStats | null>(null);
+  readonly statsLoading = signal(false);
 
   readonly dateFilter = signal<string | null>(null);
   readonly articleQuery = signal('');
@@ -427,6 +428,7 @@ export class KnowledgeBoard {
 
   private load(): void {
     this.state.set('loading');
+    this.statsLoading.set(true);
     this.articleReload.update((value) => value + 1);
     forkJoin({
       categories: this.api.listCategories(),
@@ -437,8 +439,12 @@ export class KnowledgeBoard {
         next: ({ categories, stats }) => {
           this.rawCategories.set(categories);
           this.stats.set(stats);
+          this.statsLoading.set(false);
         },
-        error: (error: unknown) => this.state.set(loadFailureStatus(error, this.network.online())),
+        error: (error: unknown) => {
+          this.statsLoading.set(false);
+          this.state.set(loadFailureStatus(error, this.network.online()));
+        },
       });
   }
 

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 
 import type { AppLanguage } from '../../../../core/i18n/language';
 import { readLocale, type LocaleText, type ProjectPoint } from '../../models/project.model';
@@ -13,6 +13,21 @@ import { projectPointVisual } from '../../utils/project-detail-visual';
 export class ProjectDetailPoints {
   readonly items = input.required<readonly ProjectPoint[]>();
   readonly locale = input.required<AppLanguage>();
+  /** 'tabs' shows one item at a time (Figma); 'list' shows every row; 'stats' shows value cards. */
+  readonly mode = input<'tabs' | 'list' | 'stats'>('list');
+  readonly label = input('');
+  readonly subjectLabel = input('');
+  readonly titleLabel = input('');
+  readonly bodyLabel = input('');
+  protected readonly active = signal(0);
+
+  protected select(index: number): void {
+    this.active.set(index);
+  }
+
+  protected current(): number {
+    return Math.min(this.active(), Math.max(this.items().length - 1, 0));
+  }
 
   protected text(value: LocaleText): string {
     return readLocale(value, this.locale()) || value.ar;

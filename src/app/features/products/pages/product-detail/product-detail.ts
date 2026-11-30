@@ -15,6 +15,7 @@ import { Router, RouterLink } from '@angular/router';
 import { MessageService } from 'primeng/api';
 
 import type { AppLanguage } from '../../../../core/i18n/translations';
+import { BreadcrumbService } from '../../../../core/services/breadcrumb.service';
 import { LanguageService } from '../../../../core/services/language.service';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
@@ -54,6 +55,7 @@ export class ProductDetailPage {
   private readonly api = inject(ProductsService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
+  private readonly breadcrumbs = inject(BreadcrumbService);
   private readonly messages = inject(MessageService);
   private readonly confirm = viewChild.required(ConfirmDialog);
   readonly lang = inject(LanguageService);
@@ -78,6 +80,16 @@ export class ProductDetailPage {
     effect(() => {
       const id = this.id();
       untracked(() => this.load(id));
+    });
+    effect(() => {
+      const current = this.item();
+      const url = untracked(() => this.router.url.split('?')[0]);
+      if (current) {
+        this.breadcrumbs.setLabel(url, this.text(current.name));
+      }
+    });
+    this.destroyRef.onDestroy(() => {
+      this.breadcrumbs.clearLabel(this.router.url.split('?')[0]);
     });
   }
 

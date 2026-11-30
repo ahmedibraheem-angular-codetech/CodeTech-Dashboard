@@ -9,6 +9,25 @@
       [label]="lang.t('review.add')"
       (clicked)="addReview()"
     />
+    <p-datepicker
+      styleClass="knowledge-board__datepicker"
+      inputStyleClass="knowledge-board__datepicker-input"
+      panelStyleClass="knowledge-board__datepicker-panel"
+      dateFormat="yy-mm-dd"
+      dataType="string"
+      iconDisplay="button"
+      appendTo="body"
+      [pTooltip]="lang.t('review.filterByDate')"
+      tooltipPosition="bottom"
+      [ngModel]="dateFilter()"
+      (ngModelChange)="setDateFilter($event)"
+      [showIcon]="true"
+      [showOnFocus]="false"
+      [showButtonBar]="true"
+      [placeholder]="lang.t('review.filterByDate')"
+      [ariaLabel]="lang.t('review.filterByDate')"
+      [iconAriaLabel]="lang.t('review.filterByDate')"
+    />
   </app-page-header>
 
   <section class="reviews-board__body">
@@ -16,6 +35,26 @@
       <h2 class="reviews-board__count">{{ countLabel() }}</h2>
 
       <div class="reviews-board__tools">
+        @if (searchOpen()) {
+          <input
+            type="search"
+            class="reviews-board__search-input"
+            [attr.aria-label]="lang.t('review.search')"
+            [placeholder]="lang.t('review.search')"
+            [ngModel]="searchTerm()"
+            (ngModelChange)="searchTerm.set($event)"
+          />
+        }
+        <button
+          type="button"
+          class="reviews-board__search"
+          [class.is-open]="searchOpen()"
+          [attr.aria-label]="lang.t('review.search')"
+          [attr.aria-pressed]="searchOpen()"
+          (click)="toggleSearch()"
+        >
+          <i class="pi pi-search" aria-hidden="true"></i>
+        </button>
         <button
           type="button"
           class="reviews-board__filter"
@@ -24,7 +63,7 @@
           [attr.aria-label]="lang.t('review.filter')"
           (click)="filterMenu.toggle($event)"
         >
-          <i class="pi pi-filter" aria-hidden="true"></i>
+          <i class="pi pi-sliders-h" aria-hidden="true"></i>
           <span>{{ filterLabel() }}</span>
           <i
             class="pi"
@@ -45,7 +84,7 @@
           <ul class="reviews-board-menu__list">
             @for (option of filterOptions(); track option.value) {
               <li>
-                <label class="reviews-board-option">
+                <label class="reviews-board-option" [class.is-selected]="isFilterChecked(option.value)">
                   <p-checkbox
                     [binary]="true"
                     [inputId]="'review-filter-' + option.value"

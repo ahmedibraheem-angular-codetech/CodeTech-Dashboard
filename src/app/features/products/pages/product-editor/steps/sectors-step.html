@@ -1,48 +1,62 @@
-<section class="editor-section editor-section--soft">
+<section class="editor-section editor-section--soft editor-section--tabs editor-section--sectors">
   <header class="editor-section__head">
     <h2>{{ editor.copy('product.sectors') }}</h2>
     <span class="icon-badge" aria-hidden="true"><i class="pi pi-globe"></i></span>
   </header>
   <div class="editor-section__body">
     @for (sector of editor.draft().sectors; track sector.id; let index = $index) {
-      <div class="field">
-        <span class="field__label">{{ editor.copy('product.sectorImage') }}</span>
-        <button
-          type="button"
-          class="feature-card__remove"
-          [disabled]="editor.draft().sectors.length === 1 || editor.saving()"
-          [attr.aria-label]="editor.copy('product.deleteTitle')"
-          (click)="editor.removeSector(index)"
+      <article class="feature-card" [class.is-active]="sectorTab() === index">
+        <header
+          class="feature-card__tab"
+          role="button"
+          tabindex="0"
+          (click)="selectSector(index)"
+          (keydown.enter)="selectSector(index)"
+          (keydown.space)="$event.preventDefault(); selectSector(index)"
         >
-          <i class="pi pi-times" aria-hidden="true"></i>
-        </button>
-        <app-product-upload
-          locale="ar"
-          [actions]="true"
-          [clearable]="true"
-          [name]="sector.image.ar.imageName"
-          [url]="sector.image.ar.imageUrl"
-          (picked)="editor.setSectorImage(index, $event, 'ar')"
-          (cleared)="editor.clearSectorImage(index, 'ar')"
-        />
-        @if (editor.sectorImageError(index)) {
-          <app-field-error>{{ editor.sectorImageError(index) }}</app-field-error>
-        }
-        @if (editor.locale() === 'en') {
-          <app-product-upload
-            locale="en"
-            [actions]="true"
-            [clearable]="true"
-            [name]="sector.image.en.imageName"
-            [url]="sector.image.en.imageUrl"
-            (picked)="editor.setSectorImage(index, $event, 'en')"
-            (cleared)="editor.clearSectorImage(index, 'en')"
-          />
-        }
-      </div>
+          <span>{{ editor.copy('product.sectorItem') + ' ' + (index + 1) }}</span>
+          <button
+            type="button"
+            class="feature-card__remove"
+            [disabled]="editor.draft().sectors.length === 1 || editor.saving()"
+            [attr.aria-label]="editor.copy('product.deleteTitle')"
+            (click)="removeSector(index); $event.stopPropagation()"
+          >
+            <i class="pi pi-trash" aria-hidden="true"></i>
+          </button>
+        </header>
+        <div class="feature-card__body">
+          <div class="field">
+            <span class="field__label">{{ editor.copy('product.sectorImage') }}</span>
+            <app-product-upload
+              locale="ar"
+              [actions]="false"
+              [clearable]="true"
+              [name]="sector.image.ar.imageName"
+              [url]="sector.image.ar.imageUrl"
+              (picked)="editor.setSectorImage(index, $event, 'ar')"
+              (cleared)="editor.clearSectorImage(index, 'ar')"
+            />
+            @if (editor.sectorImageError(index)) {
+              <app-field-error>{{ editor.sectorImageError(index) }}</app-field-error>
+            }
+            @if (editor.locale() === 'en') {
+              <app-product-upload
+                locale="en"
+                [actions]="false"
+                [clearable]="true"
+                [name]="sector.image.en.imageName"
+                [url]="sector.image.en.imageUrl"
+                (picked)="editor.setSectorImage(index, $event, 'en')"
+                (cleared)="editor.clearSectorImage(index, 'en')"
+              />
+            }
+          </div>
+        </div>
+      </article>
     }
   </div>
-  <button type="button" class="add-row" (click)="editor.addSector()">
+  <button type="button" class="add-row" (click)="addSector()">
     <span class="add-row__mark" aria-hidden="true"><i class="pi pi-plus"></i></span>
     {{ editor.copy('product.addSector') }}
   </button>
@@ -106,7 +120,7 @@
       [imageName]="editor.draft().solution.image[editor.locale()].imageName"
       [imageUrl]="editor.draft().solution.image[editor.locale()].imageUrl"
       [locale]="editor.locale()"
-      [actions]="true"
+      [actions]="false"
       [clearable]="true"
       [removeDisabled]="true"
       [removeLabel]="editor.copy('product.deleteTitle')"

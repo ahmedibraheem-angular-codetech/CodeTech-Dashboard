@@ -17,6 +17,16 @@
         {{ lang.t('project.editAction') }}
       </a>
       <button
+        *appHasPermission="'projects.update'"
+        type="button"
+        class="detail-feature"
+        [class.is-featured]="featured()"
+        (click)="featureProject()"
+      >
+        <i class="pi" [class.pi-star]="!featured()" [class.pi-star-fill]="featured()" aria-hidden="true"></i>
+        {{ lang.t(featured() ? 'project.featuredState' : 'project.featureAction') }}
+      </button>
+      <button
         *appHasPermission="'projects.delete'"
         type="button"
         class="detail-delete"

@@ -72,7 +72,7 @@
                 <app-product-upload
                   [keyPrefix]="uploadPrefix"
                   [locale]="editor.locale()"
-                  [actions]="true"
+                  [actions]="false"
                   [clearable]="true"
                   [name]="item.image[editor.locale()].imageName"
                   [url]="item.image[editor.locale()].imageUrl"
@@ -103,6 +103,7 @@
           <app-product-upload
             [keyPrefix]="uploadPrefix"
             [locale]="editor.locale()"
+            [actions]="false"
             [clearable]="true"
             [name]="editor.draft().whyImage.image[editor.locale()].imageName"
             [url]="editor.draft().whyImage.image[editor.locale()].imageUrl"

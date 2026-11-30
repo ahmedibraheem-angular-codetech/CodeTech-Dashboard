@@ -18,6 +18,9 @@ export const en = {
   'settings.deleteRoleMessage': 'Delete This Role? This Cannot Be Undone.',
   'settings.deleteRoleAssigned':
     'Users With This Role Keep Their Accounts, But They Lose Access Until Another Role Is Assigned.',
+  'settings.deleteRoleMessageNamed': 'Delete The "{name}" Role? This Cannot Be Undone.',
+  'settings.deleteRoleAssignedNamed':
+    'Users With The "{name}" Role Keep Their Accounts, But They Lose Access Until Another Role Is Assigned.',
   'settings.resource': 'Item',
   'settings.roleSuperAdmin': 'General Manager',
   'settings.roleName': 'Role Name',

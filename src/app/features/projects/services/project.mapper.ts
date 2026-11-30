@@ -128,6 +128,7 @@ function mapAboutCard(dto: ProjectDetailDto['overview_cards'][number]): ProjectP
     title: localeFilled(title) ? title : subject,
     body: locale(dto.description),
     image: sharedMedia(dto.background),
+    subject,
   };
 }
 
@@ -391,7 +392,10 @@ export function toProjectWrite(project: Project): ProjectWriteDto {
     .map((item): ProjectOverviewCardWriteDto => {
       const title = { ar: item.title.ar.trim(), en: item.title.en.trim() };
       const row: ProjectOverviewCardWriteDto = withOptionalId(item.id, {
-        subject: title,
+        subject: {
+          ar: item.subjectInput?.ar.trim() || title.ar,
+          en: item.subjectInput?.en.trim() || title.en,
+        },
         title,
         description: { ar: item.body.ar.trim(), en: item.body.en.trim() },
       });

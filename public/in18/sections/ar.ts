@@ -192,6 +192,8 @@ export const ar: { [K in keyof typeof en]: string } = {
   'review.addSubmit': 'إضافة التقييم',
   'review.export': 'تصدير',
   'review.filter': 'كل الحالات',
+  'review.filterByDate': 'تصفية حسب التاريخ',
+  'review.search': 'بحث',
   'review.filterAll': 'كل الحالات',
   'review.filterPublished': 'تم النشر',
   'review.filterUnpublished': 'غير منشور',

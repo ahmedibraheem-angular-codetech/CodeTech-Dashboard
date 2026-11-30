@@ -44,4 +44,9 @@ export class ProjectDetailIdentity {
   protected show(url: string): boolean {
     return usableProjectImage(url);
   }
+
+  /** Visual only: matches the Figma tile buttons, no request is sent. */
+  protected tileAction(kind: 'delete' | 'download', id: number | string): void {
+    console.log(`[TODO details-identity-${kind}]`, { id });
+  }
 }

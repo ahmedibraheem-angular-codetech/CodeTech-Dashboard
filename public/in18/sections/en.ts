@@ -191,6 +191,8 @@ export const en = {
   'review.addSubmit': 'Add Review',
   'review.export': 'Export',
   'review.filter': 'All Statuses',
+  'review.filterByDate': 'Filter By Date',
+  'review.search': 'Search',
   'review.filterAll': 'All Statuses',
   'review.filterPublished': 'Published',
   'review.filterUnpublished': 'Not Published',

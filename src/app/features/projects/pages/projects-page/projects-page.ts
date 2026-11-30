@@ -170,8 +170,11 @@ export class ProjectsPageManage {
 
   protected async removeStat(stat: ProjectsPageStat): Promise<void> {
     const accepted = await this.confirm().ask({
-      title: this.lang.t('project.page.deleteStatTitle'),
-      message: this.lang.t('project.page.deleteStatMessage'),
+      title: this.lang.t('project.page.deleteStatTitle').replace('{name}', this.text(stat.label)),
+      message: this.lang
+        .t('project.page.deleteStatMessage')
+        .replace('{name}', this.text(stat.label))
+        .replace('{section}', this.lang.t('project.page.numbers')),
       confirmLabel: this.lang.t('about.delete'),
       cancelLabel: this.lang.t('common.cancel'),
       danger: true,

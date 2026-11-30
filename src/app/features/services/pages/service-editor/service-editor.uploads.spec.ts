@@ -1,3 +1,4 @@
+import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 
@@ -21,6 +22,7 @@ describe('ServiceEditor', () => {
     let revoke: ReturnType<typeof vi.fn<(url: string) => void>>;
 
     beforeEach(() => {
+      vi.spyOn(ConfirmDialog.prototype, 'ask').mockResolvedValue(true);
       created = 0;
       revoke = vi.fn<(url: string) => void>();
       URL.createObjectURL = () => `blob:service/${(created += 1)}`;

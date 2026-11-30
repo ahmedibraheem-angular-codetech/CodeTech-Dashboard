@@ -119,6 +119,21 @@ export function draftSetPointField(
   };
 }
 
+export function draftSetAboutSubject(
+  project: Project,
+  index: number,
+  language: AppLanguage,
+  value: string,
+): Project {
+  return {
+    ...project,
+    aboutCards: mapAtIndex(project.aboutCards, index, (item) => ({
+      ...item,
+      subjectInput: writeLocaleText(item.subjectInput ?? { ar: '', en: '' }, language, value),
+    })),
+  };
+}
+
 export function draftAddPoint(project: Project, list: ProjectPointList): Project {
   return { ...project, [list]: [...project[list], projectPoint()] };
 }

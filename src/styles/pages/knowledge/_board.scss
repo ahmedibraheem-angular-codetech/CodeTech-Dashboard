@@ -14,8 +14,8 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 40px;
   border: 1px solid #edeeee;
   border-radius: 10px;
   background: #f1f5f9;
@@ -143,6 +143,11 @@
 .knowledge-table .app-data-table__grid .p-datatable-thead > tr > th,
 .knowledge-table .app-data-table__grid .p-datatable-tbody > tr > td {
   padding-inline: 12px;
+}
+
+/* Figma article rows are 68px high (40px thumbnail plus text). */
+.knowledge-table .app-data-table__grid .p-datatable-tbody > tr > td {
+  height: 68px;
 }
 
 .kb-more.p-button {

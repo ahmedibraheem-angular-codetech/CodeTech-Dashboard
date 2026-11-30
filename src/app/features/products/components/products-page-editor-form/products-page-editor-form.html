@@ -35,22 +35,10 @@
       />
     </div>
   } @else {
-    <label class="field">
-      <span class="field__label">{{ copy('product.page.sectorTitle') }}</span>
-      <p-iconfield>
-        <input
-          pInputText
-          [fluid]="true"
-          [value]="text(sector().title)"
-          [placeholder]="copy('product.page.sectorTitlePh')"
-          (input)="setSectorTitle($event)"
-        />
-        <p-inputicon class="pi pi-pen-to-square" />
-      </p-iconfield>
-    </label>
     <div class="field">
-      <span class="field__label">{{ copy('product.sectorImage') }}</span>
+      <span class="field__label">{{ copy('product.uploadLabel') }}</span>
       <app-product-upload
+        [actions]="false"
         [locale]="locale()"
         [name]="sector().image[locale()].imageName"
         [url]="sector().image[locale()].imageUrl"

@@ -104,6 +104,9 @@ export class ProductsPageManage {
     if (this.editorKind() === 'feature' && this.editorMode() === 'create') {
       return this.ct('product.page.addFeatureAction');
     }
+    if (this.editorKind() === 'sector' && this.editorMode() === 'create') {
+      return this.ct('product.page.addSectorAction');
+    }
     return this.ct('common.saveChanges');
   }
 
@@ -237,9 +240,7 @@ export class ProductsPageManage {
 
   private saveSector(): void {
     const draft = this.draftSector();
-    const language = this.locale();
-    const image = draft.image[language];
-    if (!readLocale(draft.title, language).trim() || !image.imageUrl) {
+    if (!draft.image.ar.imageUrl) {
       return;
     }
     this.saving.set(true);

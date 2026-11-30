@@ -55,7 +55,7 @@ describe('ServiceEditor', () => {
       editor.saveDraft();
       await vi.waitFor(() => expect(editor.saving()).toBe(false));
       expect((await stored(id))?.published).toBe(false);
-      expect(navigate).not.toHaveBeenCalled();
+      expect(navigate).toHaveBeenCalledWith(['/services']);
 
       editor.finish();
       await vi.waitFor(() => expect(navigate).toHaveBeenCalledWith(['/services']));

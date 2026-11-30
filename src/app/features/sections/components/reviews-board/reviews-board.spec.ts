@@ -249,4 +249,24 @@ describe('ReviewsBoard', () => {
     expect(exportCsv).toHaveBeenCalled();
     click.mockRestore();
   });
+
+  it('searches the reviews and filters them by date on the client', async () => {
+    const { board, fixture, list, page, root } = await render();
+    const b = board as unknown as {
+      searchTerm: { set(v: string): void };
+      dateFilter: { set(v: string | null): void };
+    };
+    b.searchTerm.set('zzz-no-match');
+    await settle(fixture);
+    expect(list).toHaveBeenCalled();
+    expect(root.querySelectorAll('app-review-card').length).toBe(0);
+    b.searchTerm.set('');
+    b.dateFilter.set('1999-01-01');
+    await settle(fixture);
+    expect(root.querySelectorAll('app-review-card').length).toBe(0);
+    b.dateFilter.set(null);
+    await settle(fixture);
+    expect(page).toHaveBeenCalled();
+    expect(root.querySelectorAll('app-review-card').length).toBe(1);
+  });
 });

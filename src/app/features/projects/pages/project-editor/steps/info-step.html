@@ -99,7 +99,7 @@
           <app-product-upload
             [keyPrefix]="uploadPrefix"
             [locale]="editor.locale()"
-            [actions]="true"
+            [actions]="false"
             [clearable]="true"
             [name]="editor.draft().cover[editor.locale()].imageName"
             [url]="editor.draft().cover[editor.locale()].imageUrl"
@@ -141,7 +141,7 @@
           <app-product-upload
             [keyPrefix]="uploadPrefix"
             [locale]="editor.locale()"
-            [actions]="true"
+            [actions]="false"
             [clearable]="true"
             [name]="editor.draft().thumb[editor.locale()].imageName"
             [url]="editor.draft().thumb[editor.locale()].imageUrl"
@@ -174,7 +174,7 @@
   </div>
 </div>
 
-<section class="editor-section editor-section--soft">
+<section class="editor-section editor-section--soft editor-section--tabs">
   <header class="editor-section__head">
     <h2>{{ editor.copy('project.aboutCards') }}</h2>
     <span class="icon-badge" aria-hidden="true"><i class="pi pi-id-card"></i></span>
@@ -185,11 +185,19 @@
         [label]="editor.copy('project.aboutItem') + ' ' + (index + 1)"
         [title]="editor.text(card.title)"
         [titleLabel]="editor.copy('project.aboutTitle')"
-        [titlePlaceholder]="editor.copy('project.aboutTitlePh')"
+        [titlePlaceholder]="
+          editor.mode() === 'create'
+            ? editor.copy('project.createAboutTitlePh')
+            : editor.copy('project.aboutTitlePh')
+        "
         [titleError]="editor.aboutTitleError(index)"
         [body]="editor.text(card.body)"
         [bodyLabel]="editor.copy('project.aboutBody')"
-        [bodyPlaceholder]="editor.copy('project.aboutBodyPh')"
+        [bodyPlaceholder]="
+          editor.mode() === 'create'
+            ? editor.copy('project.createAboutBodyPh')
+            : editor.copy('project.aboutBodyPh')
+        "
         [bodyError]="editor.aboutBodyError(index)"
         [iconLabel]="editor.copy('project.aboutBg')"
         [imageName]="card.image[editor.locale()].imageName"
@@ -197,7 +205,7 @@
         [locale]="editor.locale()"
         [uploadKeyPrefix]="uploadPrefix"
         [clearable]="true"
-        [actions]="true"
+        [actions]="false"
         [active]="aboutTab() === index"
         [removeDisabled]="editor.draft().aboutCards.length === 1"
         [removeLabel]="editor.copy('project.deleteTitle')"
@@ -207,7 +215,20 @@
         (imageChange)="editor.setPointImage('aboutCards', index, $event)"
         (imageCleared)="editor.clearPointImage('aboutCards', index)"
         (removed)="removeAbout(index)"
-      />
+      >
+        @if (editor.mode() === 'create') {
+          <label class="field field--subject">
+            <span class="field__label">{{ editor.copy('project.aboutSubject') }}</span>
+            <input
+              pInputText
+              [fluid]="true"
+              [value]="editor.text(card.subjectInput ?? { ar: '', en: '' })"
+              [placeholder]="editor.copy('project.createAboutSubjectPh')"
+              (input)="editor.setAboutSubject(index, $event)"
+            />
+          </label>
+        }
+      </app-feature-card>
     }
   </div>
   <button type="button" class="add-row" (click)="addAbout()">

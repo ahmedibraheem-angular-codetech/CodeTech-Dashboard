@@ -64,6 +64,32 @@ app-product-detail app-page-tabs .p-tab {
   color: $detail-navy;
 }
 
+.detail-edit,
+.detail-feature,
+.detail-delete {
+  display: inline-flex;
+}
+
+.detail-feature {
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid #f59e0b;
+  border-radius: 12px;
+  background: var(--app-surface);
+  color: #f59e0b;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.detail-feature.is-featured {
+  background: #f59e0b;
+  color: #fff;
+}
+
 .detail-delete {
   border: 1px solid #fecdd3;
   background: var(--app-surface);
@@ -612,4 +638,141 @@ app-product-detail .detail-status:not(.is-draft) {
 app-product-detail .detail-status::before {
   width: 6px;
   height: 6px;
+}
+
+// Read-only tabbed items (Figma project details).
+.detail-tabs__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: -1px;
+}
+
+.detail-tabs__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 90px;
+  padding: 8px 12px;
+  border: 1px solid #edeeee;
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  background: #fff;
+  color: var(--app-muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.detail-tabs__tab .pi {
+  color: var(--app-danger);
+  font-size: 11px;
+}
+
+.detail-tabs__tab.is-active {
+  background: #eef6fd;
+  color: #1c81d3;
+}
+
+.detail-tabs__panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  padding: 12px;
+  border: 1px solid #edeeee;
+  border-radius: 0 0 12px 12px;
+  background: #f9fafb;
+}
+
+.detail-tabs__media img {
+  display: block;
+  width: 100%;
+  max-height: 260px;
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+.detail-tabs__fields {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+
+@media (max-width: 640px) {
+  .detail-tabs__panel {
+    grid-template-columns: 1fr;
+  }
+}
+
+.detail-tabs__media {
+  order: 2;
+}
+
+.detail-split {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 800px) {
+  .detail-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+// Figma: results as 3-column value cards.
+.detail-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 12px;
+  list-style: none;
+  border: 1px solid #edeeee;
+  border-radius: 14px;
+  background: #f9fafb;
+}
+
+.detail-stats__card {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid #edeeee;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.detail-stats__icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 10px;
+  background: #f4f6f8;
+  color: #64748b;
+}
+
+.detail-stats__icon img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.detail-stats__title {
+  margin-top: 24px;
+  color: #475467;
+  font-size: 12px;
+}
+
+.detail-stats__value {
+  color: #101828;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+@media (max-width: 800px) {
+  .detail-stats {
+    grid-template-columns: 1fr;
+  }
 }

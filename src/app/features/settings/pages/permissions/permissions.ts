@@ -210,11 +210,11 @@ export class PermissionsPage {
     if (!role || role.isProtected || !this.canDelete() || this.saving()) {
       return;
     }
+    const messageKey =
+      role.usersCount > 0 ? 'settings.deleteRoleAssignedNamed' : 'settings.deleteRoleMessageNamed';
     const accepted = await this.confirm().ask({
       title: this.lang.t('settings.deleteRole'),
-      message: this.lang.t(
-        role.usersCount > 0 ? 'settings.deleteRoleAssigned' : 'settings.deleteRoleMessage',
-      ),
+      message: this.lang.t(messageKey).replace('{name}', role.name),
       confirmLabel: this.lang.t('about.delete'),
       cancelLabel: this.lang.t('common.cancel'),
       danger: true,

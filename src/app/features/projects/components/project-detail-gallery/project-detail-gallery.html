@@ -4,9 +4,19 @@
       <h2>{{ lang.t('project.detailGallery') }}</h2>
       <span class="icon-badge"><i class="pi pi-images" aria-hidden="true"></i></span>
     </header>
-    <div class="project-detail__gallery">
+    <div class="project-detail__gallery project-detail__gallery--row">
       @for (image of images(); track image.id) {
-        <img [src]="mediaUrl(image.image)" alt="" />
+        <span class="detail-tile">
+          <img [src]="mediaUrl(image.image)" alt="" />
+          <span class="detail-tile__actions">
+            <button type="button" class="detail-tile__btn is-danger" (click)="tileAction('delete', image.id)">
+              <i class="pi pi-trash" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="detail-tile__btn" (click)="tileAction('download', image.id)">
+              <i class="pi pi-download" aria-hidden="true"></i>
+            </button>
+          </span>
+        </span>
       }
     </div>
   </article>

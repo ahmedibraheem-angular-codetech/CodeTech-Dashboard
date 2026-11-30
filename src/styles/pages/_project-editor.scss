@@ -122,3 +122,342 @@ app-project-editor .editor-section--features .feature-card__tab {
 app-project-info-step .editor-section--soft .feature-card {
   position: relative;
 }
+
+// Figma: the project tab strip fits on one row (no scroll arrow).
+app-project-detail app-page-tabs .p-tab,
+app-project-editor app-page-tabs .p-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 4px 6px;
+  font-size: 12px;
+}
+
+// Figma: the result value ("40%") is a single-line field.
+app-project-results-step .feature-card__body textarea {
+  height: 48px;
+  min-height: 48px;
+  resize: none;
+  overflow: hidden;
+}
+
+app-project-editor .wizard__label {
+  max-width: 84px;
+  line-height: 1.35;
+}
+
+app-project-editor .identity-grid .uploader {
+  box-sizing: border-box;
+  min-height: 112px;
+  padding: 8px;
+  gap: 12px;
+  border-width: 1px;
+  border-radius: 16px;
+}
+
+app-project-editor .identity-grid .uploader:has(.uploader__preview) {
+  height: 276px;
+  justify-content: flex-start;
+}
+
+app-project-editor .identity-grid .uploader:has(.uploader__preview) .uploader__preview {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  height: 100%;
+  border-radius: 12px;
+}
+
+app-project-editor .identity-grid .uploader:has(.uploader__preview) > span,
+app-project-editor .identity-grid .uploader:has(.uploader__preview) > small {
+  display: none;
+}
+
+app-project-editor .editor-section > .editor-section__head {
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+app-project-editor .editor-section > .editor-section__head .icon-badge {
+  order: -1;
+  flex: none;
+}
+
+/* Add mode only (Figma add frames): repeated items stack title, description, full-width dropzone. */
+app-project-editor.project-editor--create
+  .editor-section--split.editor-section--tabs
+  .feature-card.is-active
+  .feature-card__body:has(> .field:nth-child(3)) {
+  display: flex;
+  flex-direction: column;
+}
+
+app-project-editor.project-editor--create .feature-card__body > .field--subject {
+  order: -1;
+}
+
+app-project-editor.project-editor--create .editor-section--split .feature-card .p-textarea,
+app-project-editor.project-editor--create
+  .editor-section--soft.editor-section--tabs
+  .feature-card
+  .p-textarea {
+  height: 52px;
+  min-height: 52px;
+}
+
+/* Add frames: active tab is neutral (same tone as its card) and the trash stays fully red. */
+app-project-editor.project-editor--create
+  .editor-section--split
+  .feature-card.is-active
+  .feature-card__tab,
+app-project-editor.project-editor--create
+  .editor-section--soft.editor-section--tabs
+  .feature-card.is-active
+  .feature-card__tab {
+  background: #f9fafb;
+  color: var(--app-text);
+}
+
+app-project-editor.project-editor--create .editor-section--split .feature-card__remove:disabled,
+app-project-editor.project-editor--create
+  .editor-section--soft.editor-section--tabs
+  .feature-card__remove:disabled {
+  opacity: 1;
+}
+
+/* Dropzone (Figma inspect: 121px, radius 16, padding 18/16, gap 12), add mode, those three sections. */
+app-project-editor.project-editor--create .editor-section--split .feature-card .uploader,
+app-project-editor.project-editor--create
+  .editor-section--soft.editor-section--tabs
+  .feature-card
+  .uploader {
+  box-sizing: border-box;
+  height: 121px;
+  min-height: 121px;
+  padding: 18px 16px;
+  gap: 12px;
+  border-radius: 16px;
+}
+
+app-project-editor.project-editor--create
+  .editor-section--split
+  .feature-card
+  .uploader:has(.uploader__preview),
+app-project-editor.project-editor--create
+  .editor-section--soft.editor-section--tabs
+  .feature-card
+  .uploader:has(.uploader__preview) {
+  justify-content: flex-start;
+}
+
+app-project-editor.project-editor--create
+  .editor-section--split
+  .feature-card
+  .uploader
+  .uploader__preview,
+app-project-editor.project-editor--create
+  .editor-section--soft.editor-section--tabs
+  .feature-card
+  .uploader
+  .uploader__preview {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  max-height: none;
+  height: 100%;
+}
+
+app-project-editor.project-editor--create
+  .editor-section--split
+  .feature-card
+  .uploader:has(.uploader__preview)
+  > span:not(.uploader__mark),
+app-project-editor.project-editor--create
+  .editor-section--split
+  .feature-card
+  .uploader:has(.uploader__preview)
+  > small,
+app-project-editor.project-editor--create
+  .editor-section--soft.editor-section--tabs
+  .feature-card
+  .uploader:has(.uploader__preview)
+  > span:not(.uploader__mark),
+app-project-editor.project-editor--create
+  .editor-section--soft.editor-section--tabs
+  .feature-card
+  .uploader:has(.uploader__preview)
+  > small {
+  display: none;
+}
+
+app-project-editor .editor-layout__side .editor-section--cover .editor-section__body {
+  width: 100%;
+}
+
+app-project-editor .editor-layout__side .editor-section--cover .uploader {
+  box-sizing: border-box;
+  min-height: 176px;
+  padding: 8px;
+  gap: 12px;
+  border-radius: 16px;
+}
+
+app-project-editor .gallery-grid .uploader {
+  box-sizing: border-box;
+  min-height: 170px;
+  padding: 8px;
+  gap: 12px;
+  border-radius: 16px;
+}
+
+app-project-editor .editor-layout__side .editor-section--cover .uploader:has(.uploader__preview),
+app-project-editor .gallery-grid .uploader:has(.uploader__preview) {
+  height: 176px;
+  justify-content: flex-start;
+}
+
+app-project-editor .gallery-grid .uploader:has(.uploader__preview) {
+  height: 170px;
+}
+
+app-project-editor
+  .editor-layout__side
+  .editor-section--cover
+  .uploader:has(.uploader__preview)
+  .uploader__preview,
+app-project-editor .gallery-grid .uploader:has(.uploader__preview) .uploader__preview {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  max-height: none;
+  height: 100%;
+  border-radius: 12px;
+}
+
+app-project-editor
+  .editor-layout__side
+  .editor-section--cover
+  .uploader:has(.uploader__preview)
+  > span,
+app-project-editor
+  .editor-layout__side
+  .editor-section--cover
+  .uploader:has(.uploader__preview)
+  > small,
+app-project-editor .gallery-grid .uploader:has(.uploader__preview) > span,
+app-project-editor .gallery-grid .uploader:has(.uploader__preview) > small {
+  display: none;
+}
+
+app-project-editor
+  .editor-section.editor-section--soft.editor-section--gallery
+  > .editor-section__body {
+  box-sizing: border-box;
+  gap: 12px;
+  padding: 18px 16px;
+  border: 1px solid rgba(28, 129, 211, 0.4);
+  background: #fff;
+}
+
+app-project-editor .uploader:not(:has(.uploader__preview)) {
+  border-color: transparent;
+  border-radius: 16px;
+  background-color: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Crect x='0.5' y='0.5' rx='15.5' fill='none' stroke='%231C81D3' stroke-opacity='0.4' stroke-dasharray='4 4' style='width:calc(100%25 - 1px);height:calc(100%25 - 1px)'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+app-project-editor .gallery-grid--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+app-project-editor .gallery-grid--single .gallery-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+app-project-editor .gallery-grid--single .gallery-tile__actions {
+  position: static;
+  display: block;
+  direction: inherit;
+}
+
+app-project-editor .gallery-grid--single .gallery-tile__actions button {
+  display: none;
+}
+
+app-project-editor .gallery-grid--single .gallery-tile__label {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  color: var(--app-muted);
+  font-size: 12px;
+}
+
+app-project-editor .gallery-grid--single .uploader {
+  box-sizing: border-box;
+  height: 121px;
+  min-height: 121px;
+  padding: 18px 16px;
+  gap: 12px;
+}
+
+/*
+ * Edit frames: cover and thumbnail show the picture at full tile width in its own aspect ratio
+ * (no inner box). Ratios are measured from the Figma edit frame: cover about 349x196 (16:9),
+ * thumbnail about 349x165, at 1440px wide.
+ */
+app-project-editor:not(.project-editor--create)
+  .editor-layout__side
+  :is(.editor-section--cover, .editor-section--thumb)
+  .uploader:has(.uploader__preview) {
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+}
+
+app-project-editor:not(.project-editor--create)
+  .editor-layout__side
+  :is(.editor-section--cover, .editor-section--thumb)
+  .uploader:has(.uploader__preview)
+  .uploader__preview {
+  flex: none;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  border-radius: 12px;
+}
+
+app-project-editor:not(.project-editor--create)
+  .editor-layout__side
+  .editor-section--cover
+  .uploader:has(.uploader__preview)
+  .uploader__preview {
+  aspect-ratio: 349 / 196;
+}
+
+app-project-editor:not(.project-editor--create)
+  .editor-layout__side
+  .editor-section--thumb
+  .uploader:has(.uploader__preview)
+  .uploader__preview {
+  aspect-ratio: 349 / 165;
+}
+
+app-project-editor:not(.project-editor--create)
+  .editor-layout__side
+  :is(.editor-section--cover, .editor-section--thumb)
+  .uploader:has(.uploader__preview)
+  > span:not(.uploader__mark),
+app-project-editor:not(.project-editor--create)
+  .editor-layout__side
+  :is(.editor-section--cover, .editor-section--thumb)
+  .uploader:has(.uploader__preview)
+  > small {
+  display: none;
+}

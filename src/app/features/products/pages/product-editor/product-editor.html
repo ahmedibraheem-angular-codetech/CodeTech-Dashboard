@@ -1,3 +1,4 @@
+<app-confirm-dialog />
 <app-editor-shell
   [title]="copy(mode() === 'edit' ? 'product.edit' : 'product.add')"
   [mode]="mode()"
@@ -10,13 +11,14 @@
   [lastStep]="lastStep()"
   [locale]="locale()"
   [labels]="shellLabels()"
-  [removable]="mode() === 'edit'"
+  [removable]="canDelete()"
   [undoable]="mode() === 'edit'"
   panelId="product-panel"
   tabIdPrefix="product-tab"
-  (saveDraft)="saveDraft()"
+  (saveDraft)="confirmDraft()"
   (publishChange)="updatePublished($event)"
   (save)="finish()"
+  (remove)="remove()"
   (retry)="retry()"
   (stepChange)="select($event)"
   (next)="next()"

@@ -17,8 +17,6 @@ import {
   apiUsername,
   displayUsername,
 } from './profile.model';
-import { PROFILE_SEED } from './profile.mock';
-
 const PROFILE_PATH = 'admin/profile';
 const PASSWORD_PATH = 'admin/profile/password';
 
@@ -34,22 +32,14 @@ export class ProfileService {
     if (!session) {
       return null;
     }
-    if (session.profileLoaded) {
-      return {
-        name: session.name,
-        email: session.email,
-        roleKey: session.roleKey,
-        username: displayUsername(session.username),
-        phone: session.phone ?? '',
-        lastLogin: session.lastLoginAt,
-        avatarUrl: session.avatarUrl,
-      };
-    }
     return {
-      ...PROFILE_SEED,
       name: session.name,
       email: session.email,
       roleKey: session.roleKey,
+      username: displayUsername(session.username),
+      phone: session.phone ?? '',
+      lastLogin: session.lastLoginAt,
+      avatarUrl: session.avatarUrl,
     };
   });
 
