@@ -1,4 +1,6 @@
+import type { DebugElement } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { Subject, firstValueFrom, of, throwError } from 'rxjs';
@@ -10,6 +12,7 @@ import { LanguageService } from '../../../../core/services/language.service';
 import { localeText, type Product } from '../../models/product.model';
 import { PRODUCTS_SEED, ProductsMemoryService } from '../../testing/products.memory';
 import { ProductsService } from '../../services/products.service';
+import { ProductCard } from '../../../../shared/components/product-card/product-card';
 import { ProductsListPage } from './products-list';
 
 const PRODUCT_GRANTS = [
@@ -420,5 +423,90 @@ describe('ProductsListPage', () => {
     expect(page.first()).toBe(0);
     expect(page.first()).toBeLessThan(page['source']().length);
     expect(cards(root).length).toBeGreaterThan(0);
+  });
+
+  describe('card feature lists', () => {
+    const cardInputs = (fixture: { debugElement: DebugElement }) =>
+      fixture.debugElement
+        .queryAll(By.directive(ProductCard))
+        .map((card) => (card.componentInstance as ProductCard).features());
+
+    it('hands each card the same feature list on every change detection run', async () => {
+      const { fixture } = await render();
+      await settle(fixture);
+
+      const first = cardInputs(fixture);
+      expect(first.length).toBeGreaterThan(0);
+      fixture.detectChanges();
+      fixture.detectChanges();
+      const again = cardInputs(fixture);
+
+      expect(again).toHaveLength(first.length);
+      again.forEach((list, index) => expect(list).toBe(first[index]));
+
+      const page = fixture.componentInstance;
+      const product = page['source']()[0]!;
+      expect(page['cardFeatures'](product)).toBe(page['cardFeatures'](product));
+    });
+
+    it('builds the list from the first four features in the active language', async () => {
+      const { fixture } = await render();
+      await settle(fixture);
+
+      const page = fixture.componentInstance;
+      const product = page['source']()[0]!;
+      const list = page['cardFeatures'](product);
+
+      expect(list).toHaveLength(Math.min(4, product.features.length));
+      list.forEach((entry, index) => {
+        const feature = product.features[index]!;
+        expect(entry).toEqual({
+          id: feature.id,
+          title: feature.title.ar,
+          body: feature.body.ar,
+        });
+      });
+    });
+
+    it('rebuilds the lists when the language changes', async () => {
+      const { fixture } = await render();
+      await settle(fixture);
+
+      const before = cardInputs(fixture);
+      TestBed.inject(LanguageService).set('en');
+      fixture.detectChanges();
+      const after = cardInputs(fixture);
+
+      expect(after).toHaveLength(before.length);
+      after.forEach((list, index) => expect(list).not.toBe(before[index]));
+      const page = fixture.componentInstance;
+      const product = page['source']()[0]!;
+      expect(page['cardFeatures'](product)[0]?.title).toBe(product.features[0]!.title.en);
+    });
+
+    it('rebuilds the lists when the products change', async () => {
+      const { fixture } = await render();
+      await settle(fixture);
+
+      const page = fixture.componentInstance;
+      const product = page['source']()[0]!;
+      const before = page['cardFeatures'](product);
+      page['source'].set(structuredClone(page['source']()));
+      const clone = page['source']()[0]!;
+      const after = page['cardFeatures'](clone);
+
+      expect(after).not.toBe(before);
+      expect(after).toEqual(before);
+    });
+
+    it('still builds a list for a product that is not in the loaded set', async () => {
+      const { fixture } = await render();
+      await settle(fixture);
+
+      const page = fixture.componentInstance;
+      const stranger = structuredClone(PRODUCTS_SEED[0]!);
+
+      expect(page['cardFeatures'](stranger)).toEqual(page['cardFeatures'](page['source']()[0]!));
+    });
   });
 });

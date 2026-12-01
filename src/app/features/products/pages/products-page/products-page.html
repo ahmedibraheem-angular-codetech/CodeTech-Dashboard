@@ -4,7 +4,13 @@
     [subtitle]="lang.t('product.page.subtitle')"
   />
 
-  @if (status() === 'loading' || !content()) {
+  @if (status() === 'error' || status() === 'offline') {
+    <app-state-view
+      [mode]="status() === 'offline' ? 'offline' : 'error'"
+      [message]="lang.t('common.error')"
+      (retry)="retry()"
+    />
+  } @else if (status() === 'loading' || !content()) {
     <app-state-view mode="loading" [message]="lang.t('common.loading')" />
   } @else if (content(); as page) {
     <app-products-page-features

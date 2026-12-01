@@ -62,7 +62,7 @@
         [imageUrl]="item.image[editor.locale()].imageUrl"
         [imageError]="editor.integrationImageError(index)"
         [locale]="editor.locale()"
-        [actions]="true"
+        [actions]="false"
         [clearable]="true"
         [removeDisabled]="editor.draft().integrations.length === 1"
         [removeLabel]="editor.copy('product.deleteTitle')"

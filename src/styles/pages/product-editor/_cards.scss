@@ -102,6 +102,16 @@
   color: #1c81d3;
 }
 
+// D1: the active item tab reads as the surface it opens into (inactive tabs unchanged).
+app-product-editor .editor-section .feature-card.is-active .feature-card__tab {
+  background: var(--app-surface);
+}
+
+// An active tab with a validation error keeps the danger colour.
+app-product-editor .editor-section .feature-card.is-active:not(.has-error) .feature-card__tab {
+  color: var(--app-text);
+}
+
 .editor-section--features .feature-card__body,
 .editor-section--stats .feature-card__body,
 .editor-section--tabs .feature-card__body {

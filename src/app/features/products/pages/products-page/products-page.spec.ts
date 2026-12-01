@@ -1,12 +1,19 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { MessageService } from 'primeng/api';
+import { Subject, throwError } from 'rxjs';
 
 import { authSession } from '../../../../core/auth/auth-session.fixture';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { API_LATENCY_MS } from '../../../../core/config/latency';
+import { LanguageService } from '../../../../core/services/language.service';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { localeText } from '../../models/product.model';
-import type { ProductsPageFeature, ProductsPageSector } from '../../models/products-page.model';
+import type {
+  ProductsPageContent,
+  ProductsPageFeature,
+  ProductsPageSector,
+} from '../../models/products-page.model';
 import { ProductsPageMemoryService } from '../../testing/products.memory';
 import { ProductsPageService } from '../../services/products-page.service';
 import { ProductsPageManage } from './products-page';
@@ -25,6 +32,9 @@ type ManageHarness = ProductsPageManage & {
   text(value: { ar: string; en: string }): string;
   removeFeature(feature: ProductsPageFeature): Promise<void>;
   removeSector(sector: ProductsPageSector): Promise<void>;
+  toggleFeatures(enabled: boolean): void;
+  toggleSectors(enabled: boolean): void;
+  retry(): void;
 };
 
 describe('ProductsPageManage', () => {
@@ -44,7 +54,7 @@ describe('ProductsPageManage', () => {
     vi.restoreAllMocks();
   });
 
-  async function render() {
+  async function render(setup?: (api: ProductsPageService) => void) {
     TestBed.configureTestingModule({
       imports: [ProductsPageManage],
       providers: [
@@ -62,6 +72,7 @@ describe('ProductsPageManage', () => {
         permissions: [...PRODUCT_GRANTS],
       }),
     );
+    setup?.(TestBed.inject(ProductsPageService));
     const fixture = TestBed.createComponent(ProductsPageManage);
     fixture.detectChanges();
     await new Promise((resolve) => setTimeout(resolve, 20));
@@ -276,5 +287,192 @@ describe('ProductsPageManage', () => {
 
     expect(component.content()!.sectors).toHaveLength(before - 1);
     expect(component.content()!.sectors.some((item) => item.id === target.id)).toBe(false);
+  });
+
+  async function settle(fixture: Awaited<ReturnType<typeof render>>) {
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
+
+  const failure = () => throwError(() => new Error('boom'));
+
+  describe('load failures', () => {
+    it('shows an error state with a retry instead of a permanent spinner', async () => {
+      const fixture = await render((api) => {
+        vi.spyOn(api, 'get').mockReturnValue(failure());
+      });
+      const component = page(fixture);
+      const root: HTMLElement = fixture.nativeElement;
+
+      expect(component.status()).toBe('error');
+      expect(component.content()).toBeNull();
+      expect(root.querySelector('app-state-view p-progress-spinner')).toBeNull();
+      expect(root.querySelector('app-state-view .pi-exclamation-circle')).not.toBeNull();
+      expect(root.querySelector('app-state-view button')).not.toBeNull();
+      expect(root.querySelector('app-products-page-features')).toBeNull();
+      expect(root.querySelector('app-products-page-sectors')).toBeNull();
+    });
+
+    it('shows the offline state when the request never reached the server', async () => {
+      const fixture = await render((api) => {
+        vi.spyOn(api, 'get').mockReturnValue(
+          throwError(() => new HttpErrorResponse({ status: 0, statusText: 'Unknown Error' })),
+        );
+      });
+
+      expect(page(fixture).status()).toBe('offline');
+      expect(fixture.nativeElement.querySelector('app-state-view button')).not.toBeNull();
+    });
+
+    it('reloads the page content when the retry button is pressed', async () => {
+      const fixture = await render((api) => {
+        vi.spyOn(api, 'get').mockReturnValueOnce(failure());
+      });
+      const component = page(fixture);
+      const root: HTMLElement = fixture.nativeElement;
+      expect(component.status()).toBe('error');
+
+      root.querySelector<HTMLButtonElement>('app-state-view button')?.click();
+      await settle(fixture);
+
+      expect(component.status()).toBe('ready');
+      expect(component.content()?.features.length).toBeGreaterThan(0);
+      expect(root.querySelector('app-state-view')).toBeNull();
+      expect(root.querySelector('app-products-page-features')).not.toBeNull();
+    });
+
+    it('ignores a stale failure that arrives after a newer load succeeded', async () => {
+      const pending: Subject<ProductsPageContent>[] = [];
+      const fixture = await render((api) => {
+        vi.spyOn(api, 'get').mockImplementation(() => {
+          const subject = new Subject<ProductsPageContent>();
+          pending.push(subject);
+          return subject;
+        });
+      });
+      const component = page(fixture);
+      expect(pending).toHaveLength(1);
+
+      component.retry();
+      expect(pending).toHaveLength(2);
+      const fresh = TestBed.runInInjectionContext(() => new ProductsPageMemoryService());
+      let content: ProductsPageContent | undefined;
+      fresh.get().subscribe((value) => (content = value));
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      pending[1].next(content!);
+      pending[1].complete();
+      pending[0].error(new Error('late'));
+      fixture.detectChanges();
+
+      expect(component.status()).toBe('ready');
+      expect(component.content()).not.toBeNull();
+    });
+  });
+
+  describe('delete failures', () => {
+    it('keeps the feature and shows an error toast when the delete fails', async () => {
+      const fixture = await render();
+      const component = page(fixture);
+      const toast = vi.spyOn(TestBed.inject(MessageService), 'add');
+      vi.spyOn(TestBed.inject(ProductsPageService), 'removeFeature').mockReturnValue(failure());
+      vi.spyOn(ConfirmDialog.prototype, 'ask').mockResolvedValue(true);
+      const target = component.content()!.features[0];
+      const before = component.content()!.features.length;
+
+      await component.removeFeature(target);
+      await settle(fixture);
+
+      expect(component.content()!.features).toHaveLength(before);
+      expect(component.content()!.features.some((item) => item.id === target.id)).toBe(true);
+      expect(toast).toHaveBeenCalledTimes(1);
+      expect(toast).toHaveBeenCalledWith({
+        severity: 'error',
+        summary: TestBed.inject(LanguageService).t('common.error'),
+      });
+    });
+
+    it('keeps the sector and shows an error toast when the delete fails', async () => {
+      const fixture = await render();
+      const component = page(fixture);
+      const toast = vi.spyOn(TestBed.inject(MessageService), 'add');
+      vi.spyOn(TestBed.inject(ProductsPageService), 'removeSector').mockReturnValue(failure());
+      vi.spyOn(ConfirmDialog.prototype, 'ask').mockResolvedValue(true);
+      const target = component.content()!.sectors[0];
+      const before = component.content()!.sectors.length;
+
+      await component.removeSector(target);
+      await settle(fixture);
+
+      expect(component.content()!.sectors).toHaveLength(before);
+      expect(component.content()!.sectors.some((item) => item.id === target.id)).toBe(true);
+      expect(toast).toHaveBeenCalledTimes(1);
+      expect(toast).toHaveBeenCalledWith({
+        severity: 'error',
+        summary: TestBed.inject(LanguageService).t('common.error'),
+      });
+    });
+
+    it('shows the success toast, and no error toast, when the delete works', async () => {
+      const fixture = await render();
+      const component = page(fixture);
+      const toast = vi.spyOn(TestBed.inject(MessageService), 'add');
+      vi.spyOn(ConfirmDialog.prototype, 'ask').mockResolvedValue(true);
+
+      await component.removeFeature(component.content()!.features[0]);
+      await settle(fixture);
+      await component.removeSector(component.content()!.sectors[0]);
+      await settle(fixture);
+
+      expect(toast).toHaveBeenCalledTimes(2);
+      expect(toast.mock.calls.every(([message]) => message.severity === 'success')).toBe(true);
+    });
+  });
+
+  describe('section toggles (unchanged behaviour)', () => {
+    it('rolls the features switch back when the request fails', async () => {
+      const fixture = await render();
+      const component = page(fixture);
+      const request = new Subject<ProductsPageContent>();
+      vi.spyOn(TestBed.inject(ProductsPageService), 'toggleFeatures').mockReturnValue(request);
+      const before = component.content()!.featuresEnabled;
+
+      component.toggleFeatures(!before);
+      expect(component.content()!.featuresEnabled).toBe(!before);
+      request.error(new Error('boom'));
+      await settle(fixture);
+
+      expect(component.content()!.featuresEnabled).toBe(before);
+    });
+
+    it('rolls the sectors switch back when the request fails', async () => {
+      const fixture = await render();
+      const component = page(fixture);
+      const request = new Subject<ProductsPageContent>();
+      vi.spyOn(TestBed.inject(ProductsPageService), 'toggleSectors').mockReturnValue(request);
+      const before = component.content()!.sectorsEnabled;
+
+      component.toggleSectors(!before);
+      expect(component.content()!.sectorsEnabled).toBe(!before);
+      request.error(new Error('boom'));
+      await settle(fixture);
+
+      expect(component.content()!.sectorsEnabled).toBe(before);
+    });
+
+    it('keeps the new switch values when the requests work', async () => {
+      const fixture = await render();
+      const component = page(fixture);
+      const features = !component.content()!.featuresEnabled;
+      const sectors = !component.content()!.sectorsEnabled;
+
+      component.toggleFeatures(features);
+      await settle(fixture);
+      component.toggleSectors(sectors);
+      await settle(fixture);
+
+      expect(component.content()!.featuresEnabled).toBe(features);
+      expect(component.content()!.sectorsEnabled).toBe(sectors);
+    });
   });
 });

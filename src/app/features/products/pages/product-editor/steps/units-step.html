@@ -19,7 +19,7 @@
           [imageName]="unit.image[editor.locale()].imageName"
           [imageUrl]="unit.image[editor.locale()].imageUrl"
           [locale]="editor.locale()"
-          [actions]="true"
+          [actions]="false"
           [clearable]="true"
           [removeDisabled]="editor.draft().units.length === 1 || editor.saving()"
           [removeLabel]="editor.copy('product.deleteTitle')"

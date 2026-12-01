@@ -1754,6 +1754,185 @@ describe('ProductEditor', () => {
       });
     });
   });
+
+  describe('server errors are cleared when the field is edited', () => {
+    type Case = {
+      name: string;
+      path: string;
+      sibling: string;
+      edit: (editor: ProductEditor) => void;
+      message: (editor: ProductEditor) => string;
+    };
+    const text = (value: string) => inputEvent(value);
+    const file = { name: 'a.png', url: 'blob:product/9' };
+
+    const cases: Case[] = [
+      {
+        name: 'offer title',
+        path: 'offerings.0.title.ar',
+        sibling: 'offerings.1.title.ar',
+        edit: (editor) => editor.setPoint('offer', 0, 'title', text('عنوان')),
+        message: (editor) => editor.offerTitleError(0),
+      },
+      {
+        name: 'offer body',
+        path: 'offerings.0.short_description.ar',
+        sibling: 'offerings.1.short_description.ar',
+        edit: (editor) => editor.setPoint('offer', 0, 'body', text('وصف')),
+        message: (editor) => editor.offerBodyError(0),
+      },
+      {
+        name: 'result title',
+        path: 'results.0.title.ar',
+        sibling: 'results.1.title.ar',
+        edit: (editor) => editor.setPoint('results', 0, 'title', text('عنوان')),
+        message: (editor) => editor.resultTitleError(0),
+      },
+      {
+        name: 'result body',
+        path: 'results.0.short_description.ar',
+        sibling: 'results.1.short_description.ar',
+        edit: (editor) => editor.setPoint('results', 0, 'body', text('وصف')),
+        message: (editor) => editor.resultBodyError(0),
+      },
+      {
+        name: 'highlight title (reasons)',
+        path: 'reasons.0.title.ar',
+        sibling: 'reasons.1.title.ar',
+        edit: (editor) => editor.setPoint('highlights', 0, 'title', text('عنوان')),
+        message: (editor) => editor.highlightTitleError(0),
+      },
+      {
+        name: 'tool title (advantages)',
+        path: 'advantages.0.title.ar',
+        sibling: 'advantages.1.title.ar',
+        edit: (editor) => editor.setMediaText('tools', 0, 'title', text('عنوان')),
+        message: (editor) => editor.toolTitleError(0),
+      },
+      {
+        name: 'tool body (advantages)',
+        path: 'advantages.0.short_description.ar',
+        sibling: 'advantages.1.short_description.ar',
+        edit: (editor) => editor.setMediaText('tools', 0, 'body', text('وصف')),
+        message: (editor) => editor.toolBodyError(0),
+      },
+      {
+        name: 'integration image (picked)',
+        path: 'integrations.0.image',
+        sibling: 'integrations.1.image',
+        edit: (editor) => editor.setMediaImage('integrations', 0, file),
+        message: (editor) => editor.integrationImageError(0),
+      },
+      {
+        name: 'integration image (cleared)',
+        path: 'integrations.0.image',
+        sibling: 'integrations.1.image',
+        edit: (editor) => editor.clearMediaImage('integrations', 0),
+        message: (editor) => editor.integrationImageError(0),
+      },
+      {
+        name: 'unit title (modules)',
+        path: 'modules.0.title.ar',
+        sibling: 'modules.1.title.ar',
+        edit: (editor) => editor.setUnit(0, 'title', text('عنوان')),
+        message: (editor) => editor.unitTitleError(0),
+      },
+      {
+        name: 'identity title (identity_items)',
+        path: 'identity_items.0.title.ar',
+        sibling: 'identity_items.1.title.ar',
+        edit: (editor) => editor.setMediaText('identity', 0, 'title', text('عنوان')),
+        message: (editor) => editor.identityTitleError(0),
+      },
+      {
+        name: 'faq question',
+        path: 'faqs.0.question.ar',
+        sibling: 'faqs.1.question.ar',
+        edit: (editor) => editor.setFaq(0, 'question', text('سؤال')),
+        message: (editor) => editor.faqQuestionError(0),
+      },
+      {
+        name: 'faq answer',
+        path: 'faqs.0.answer.ar',
+        sibling: 'faqs.1.answer.ar',
+        edit: (editor) => editor.setFaq(0, 'answer', text('جواب')),
+        message: (editor) => editor.faqAnswerError(0),
+      },
+    ];
+
+    it.each(cases)(
+      'clears the $name error and keeps the other server errors',
+      async ({ path, sibling, edit, message }) => {
+        const fixture = await render('create');
+        const editor = fixture.componentInstance;
+        editor.useLocale('ar');
+        editor.serverErrors.set({
+          [path]: ['Server says no'],
+          [sibling]: ['Sibling error'],
+          'meta_title.ar': ['Other group'],
+        });
+        expect(message(editor)).toBe('Server says no');
+
+        edit(editor);
+
+        expect(editor.serverErrors()[path]).toBeUndefined();
+        expect(message(editor)).toBe('');
+        expect(editor.serverErrors()[sibling]).toEqual(['Sibling error']);
+        expect(editor.serverErrors()['meta_title.ar']).toEqual(['Other group']);
+      },
+    );
+
+    it('only clears the error of the language being edited', async () => {
+      const fixture = await render('create');
+      const editor = fixture.componentInstance;
+      editor.useLocale('en');
+      const paths = [
+        'offerings.0.title',
+        'reasons.0.title',
+        'advantages.0.title',
+        'identity_items.0.title',
+        'modules.0.title',
+        'faqs.0.question',
+      ];
+      editor.serverErrors.set(
+        Object.fromEntries(
+          paths.flatMap((path) => [
+            [`${path}.ar`, ['ar']],
+            [`${path}.en`, ['en']],
+          ]),
+        ),
+      );
+
+      editor.setPoint('offer', 0, 'title', text('Title'));
+      editor.setPoint('highlights', 0, 'title', text('Title'));
+      editor.setMediaText('tools', 0, 'title', text('Title'));
+      editor.setMediaText('identity', 0, 'title', text('Title'));
+      editor.setUnit(0, 'title', text('Title'));
+      editor.setFaq(0, 'question', text('Question'));
+
+      for (const path of paths) {
+        expect(editor.serverErrors()[`${path}.en`]).toBeUndefined();
+        expect(editor.serverErrors()[`${path}.ar`]).toEqual(['ar']);
+      }
+    });
+
+    it('still clears the groups that already worked', async () => {
+      const fixture = await render('create');
+      const editor = fixture.componentInstance;
+      editor.useLocale('ar');
+      editor.serverErrors.set({
+        'features.0.title.ar': ['a'],
+        'challenges.0.short_description.ar': ['b'],
+        'workflow_steps.0.title.ar': ['c'],
+      });
+
+      editor.setPoint('features', 0, 'title', text('عنوان'));
+      editor.setPoint('challenges', 0, 'body', text('وصف'));
+      editor.setPoint('steps', 0, 'title', text('خطوة'));
+
+      expect(editor.serverErrors()).toEqual({});
+    });
+  });
 });
 
 function inputEvent(value: string): Event {

@@ -1,4 +1,4 @@
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpErrorResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
@@ -230,5 +230,207 @@ describe('ProductsService (HTTP)', () => {
     });
     expect(await result).toBe(true);
     expect(service.catalogVisible()).toBe(true);
+  });
+
+  describe('retrying a failed save after uploads', () => {
+    const blob = (url: string, name: string) => ({
+      imageUrl: url,
+      imageName: name,
+      imageUuid: null,
+    });
+    const empty = { imageUrl: '', imageName: '', imageUuid: null };
+
+    const draftWith = (cover: { ar: typeof empty; en: typeof empty }, id = '7') => ({
+      ...blankProduct(),
+      id,
+      name: localeText('منتج', 'Product'),
+      summary: localeText('وصف', 'Desc'),
+      cover,
+      features: [],
+      stats: [],
+      sectors: [],
+      challenges: [],
+      offer: [],
+      results: [],
+      tools: [],
+      integrations: [],
+      units: [],
+      steps: [],
+      identity: [],
+      faqs: [],
+      highlights: [],
+    });
+
+    const fileName = (req: { request: { body: FormData } }) =>
+      (req.request.body.get('file') as File).name;
+
+    async function takeUploads(count: number) {
+      const taken: ReturnType<typeof http.match> = [];
+      for (let attempt = 0; attempt < 50 && taken.length < count; attempt += 1) {
+        taken.push(...http.match(MEDIA));
+        await Promise.resolve();
+      }
+      return taken;
+    }
+
+    async function failedSaveWithUpload(draft: ReturnType<typeof draftWith>, uuid: string) {
+      const attempt = firstValueFrom(service.save(draft)).catch((error: unknown) => error);
+      (await expectRequest(MEDIA)).flush({ data: fileDto({ uuid }) });
+      (await expectRequest(`${LIST}/${draft.id}`)).flush(
+        { message: 'invalid' },
+        { status: 422, statusText: 'Unprocessable Entity' },
+      );
+      await attempt;
+    }
+
+    beforeEach(() => {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async () => ({ ok: true, blob: async () => new Blob(['x'], { type: 'image/png' }) })),
+      );
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    });
+
+    it('reuses the uploaded ticket when the save is retried, and sends the same body', async () => {
+      const draft = draftWith({ ar: blob('blob:https://local/cover', 'cover.png'), en: empty });
+
+      const first = firstValueFrom(service.save(draft)).catch((error: unknown) => error);
+      (await expectRequest(MEDIA)).flush({ data: fileDto({ uuid: 'uploaded-cover' }) });
+      const failed = await expectRequest(`${LIST}/7`);
+      expect(failed.request.body.cover).toEqual({ ar: 'uploaded-cover', en: null });
+      const firstBody = structuredClone(failed.request.body);
+      failed.flush(
+        { message: 'invalid', errors: { 'title.ar': ['required'] } },
+        { status: 422, statusText: 'Unprocessable Entity' },
+      );
+      expect(await first).toBeInstanceOf(HttpErrorResponse);
+
+      // Same draft again: it still holds the blob URL, exactly like the editor after an error.
+      const retry = firstValueFrom(service.save(draft));
+      const put = await expectRequest(`${LIST}/7`);
+      http.expectNone(MEDIA);
+      expect(put.request.body).toEqual(firstBody);
+      put.flush({ data: detailDto(7) });
+      await retry;
+    });
+
+    it('re-uploads only the files whose upload did not finish before the failure', async () => {
+      const draft = draftWith({
+        ar: blob('blob:https://local/cover-ar', 'cover-ar.png'),
+        en: blob('blob:https://local/cover-en', 'cover-en.png'),
+      });
+
+      const first = firstValueFrom(service.save(draft)).catch((error: unknown) => error);
+      const uploads = await takeUploads(2);
+      expect(uploads.map(fileName).sort()).toEqual(['cover-ar.png', 'cover-en.png']);
+      const ar = uploads.find((req) => fileName(req) === 'cover-ar.png');
+      const en = uploads.find((req) => fileName(req) === 'cover-en.png');
+      ar?.flush({ data: fileDto({ uuid: 'uuid-ar' }) });
+      en?.flush({ message: 'boom' }, { status: 500, statusText: 'Server Error' });
+      expect(await first).toBeInstanceOf(HttpErrorResponse);
+      http.expectNone(`${LIST}/7`);
+
+      const retry = firstValueFrom(service.save(draft));
+      const reUpload = await expectRequest(MEDIA);
+      expect(fileName(reUpload)).toBe('cover-en.png');
+      reUpload.flush({ data: fileDto({ uuid: 'uuid-en' }) });
+      const put = await expectRequest(`${LIST}/7`);
+      expect(put.request.body.cover).toEqual({ ar: 'uuid-ar', en: 'uuid-en' });
+      put.flush({ data: detailDto(7) });
+      await retry;
+    });
+
+    it('uploads a replaced file and never sends the ticket of a file the draft dropped', async () => {
+      // Same file name on purpose: a ticket must follow the blob, not the name.
+      const original = draftWith({ ar: blob('blob:https://local/old', 'photo.png'), en: empty });
+      await failedSaveWithUpload(original, 'uuid-old');
+
+      const replaced = draftWith({ ar: blob('blob:https://local/new', 'photo.png'), en: empty });
+      const retry = firstValueFrom(service.save(replaced));
+      const upload = await expectRequest(MEDIA);
+      upload.flush({ data: fileDto({ uuid: 'uuid-new' }) });
+      const put = await expectRequest(`${LIST}/7`);
+      expect(put.request.body.cover).toEqual({ ar: 'uuid-new', en: null });
+      put.flush({ data: detailDto(7) });
+      await retry;
+
+      // The old file is not in any draft anymore, so its ticket was dropped, not kept around.
+      const back = firstValueFrom(service.save(original));
+      const again = await expectRequest(MEDIA);
+      again.flush({ data: fileDto({ uuid: 'uuid-old-2' }) });
+      const last = await expectRequest(`${LIST}/7`);
+      expect(last.request.body.cover).toEqual({ ar: 'uuid-old-2', en: null });
+      last.flush({ data: detailDto(7) });
+      await back;
+    });
+
+    it('uses a ticket once: after a successful save the same blob is uploaded afresh', async () => {
+      const draft = draftWith({ ar: blob('blob:https://local/cover', 'cover.png'), en: empty });
+
+      const saved = firstValueFrom(service.save(draft));
+      (await expectRequest(MEDIA)).flush({ data: fileDto({ uuid: 'uuid-1' }) });
+      (await expectRequest(`${LIST}/7`)).flush({ data: detailDto(7) });
+      await saved;
+
+      const again = firstValueFrom(service.save(draft));
+      (await expectRequest(MEDIA)).flush({ data: fileDto({ uuid: 'uuid-2' }) });
+      const put = await expectRequest(`${LIST}/7`);
+      expect(put.request.body.cover).toEqual({ ar: 'uuid-2', en: null });
+      put.flush({ data: detailDto(7) });
+      await again;
+    });
+
+    it('reuses the ticket without reading the blob again while it is younger than 23 hours', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      const draft = draftWith({ ar: blob('blob:https://local/cover', 'cover.png'), en: empty });
+      await failedSaveWithUpload(draft, 'uuid-kept');
+      const reads = vi.mocked(fetch).mock.calls.length;
+
+      vi.setSystemTime(Date.now() + 22 * 60 * 60 * 1000);
+      const retry = firstValueFrom(service.save(draft));
+      const put = await expectRequest(`${LIST}/7`);
+      http.expectNone(MEDIA);
+      expect(put.request.body.cover).toEqual({ ar: 'uuid-kept', en: null });
+      expect(vi.mocked(fetch).mock.calls.length).toBe(reads);
+      put.flush({ data: detailDto(7) });
+      await retry;
+    });
+
+    it('uploads the file again once its ticket is older than 23 hours', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      const draft = draftWith({ ar: blob('blob:https://local/cover', 'cover.png'), en: empty });
+      await failedSaveWithUpload(draft, 'uuid-stale');
+
+      vi.setSystemTime(Date.now() + 24 * 60 * 60 * 1000);
+      const retry = firstValueFrom(service.save(draft));
+      (await expectRequest(MEDIA)).flush({ data: fileDto({ uuid: 'uuid-fresh' }) });
+      const put = await expectRequest(`${LIST}/7`);
+      expect(put.request.body.cover).toEqual({ ar: 'uuid-fresh', en: null });
+      put.flush({ data: detailDto(7) });
+      await retry;
+    });
+
+    it('drops the tickets of a draft that is no longer saved when another product is saved', async () => {
+      const draftA = draftWith({ ar: blob('blob:https://local/a', 'a.png'), en: empty });
+      await failedSaveWithUpload(draftA, 'uuid-a');
+
+      const draftB = draftWith({ ar: empty, en: empty }, '8');
+      const savedB = firstValueFrom(service.save(draftB));
+      (await expectRequest(`${LIST}/8`)).flush({ data: detailDto(8) });
+      await savedB;
+
+      const retryA = firstValueFrom(service.save(draftA));
+      const upload = await expectRequest(MEDIA);
+      expect(fileName(upload)).toBe('a.png');
+      upload.flush({ data: fileDto({ uuid: 'uuid-a-2' }) });
+      const put = await expectRequest(`${LIST}/7`);
+      expect(put.request.body.cover).toEqual({ ar: 'uuid-a-2', en: null });
+      put.flush({ data: detailDto(7) });
+      await retryA;
+    });
   });
 });

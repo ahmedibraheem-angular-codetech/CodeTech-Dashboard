@@ -11,3 +11,93 @@
       'stats';
   }
 }
+
+// Products only (scoped to app-product-editor, so Projects and Services keep their layout).
+// Nothing below changes a viewport wide enough for the existing fixed sizes: these rules only let
+// things shrink or scroll when there is not enough room.
+
+// R1: the next/back buttons have a fixed width (see _layout.scss). Their hosts cannot shrink below the
+// fixed-width button inside, so on a narrow footer the back button was pushed off screen. Letting the
+// hosts shrink keeps the widths as they are whenever the footer is wide enough.
+app-product-editor .editor-footer {
+  > app-button,
+  > app-button > p-button {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  // R3: ten fixed columns made each library icon about 18px wide. Use as many columns as fit, never
+  // narrower than a comfortable touch target.
+  app-product-editor .icon-library {
+    grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+  }
+
+  // R2: item tabs wrapped onto several rows. Keep them on one row that scrolls sideways, with the
+  // open panel and the add button as full-width rows that stay in view while the tabs scroll.
+  // The section is the size container, so 100cqw is the width of the body the strip scrolls in.
+  app-product-editor {
+    .editor-section--features,
+    .editor-section--stats,
+    .editor-section--tabs {
+      container-type: inline-size;
+    }
+
+    .editor-section--features > .editor-section__body,
+    .editor-section--stats > .editor-section__body,
+    .editor-section--tabs > .editor-section__body {
+      display: grid;
+      grid-auto-flow: column;
+      // Same width as a tab outside this breakpoint (115px, see _cards.scss). A fixed track also keeps
+      // the full-width panel below from stretching the first tab.
+      grid-auto-columns: 115px;
+      grid-template-rows: auto auto auto;
+      align-items: end;
+      justify-content: start;
+      gap: 0 8px;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      scrollbar-width: none;
+    }
+
+    .editor-section--features > .editor-section__body::-webkit-scrollbar,
+    .editor-section--stats > .editor-section__body::-webkit-scrollbar,
+    .editor-section--tabs > .editor-section__body::-webkit-scrollbar {
+      display: none;
+    }
+
+    .editor-section--features .feature-card__tab,
+    .editor-section--stats .feature-card__tab,
+    .editor-section--tabs .feature-card__tab {
+      grid-row: 1;
+      scroll-snap-align: start;
+    }
+
+    .editor-section--features .feature-card__body,
+    .editor-section--stats .feature-card__body,
+    .editor-section--tabs .feature-card__body,
+    .editor-section--features .add-row,
+    .editor-section--stats .add-row,
+    .editor-section--tabs .add-row {
+      grid-column: 1;
+      position: sticky;
+      inset-inline-start: 0;
+      justify-self: start;
+      box-sizing: border-box;
+      width: 100cqw;
+      max-width: none;
+    }
+
+    .editor-section--features .feature-card__body,
+    .editor-section--stats .feature-card__body,
+    .editor-section--tabs .feature-card__body {
+      grid-row: 2;
+    }
+
+    .editor-section--features .add-row,
+    .editor-section--stats .add-row,
+    .editor-section--tabs .add-row {
+      grid-row: 3;
+    }
+  }
+}

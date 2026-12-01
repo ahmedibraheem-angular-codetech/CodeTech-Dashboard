@@ -121,6 +121,22 @@ app-product-editor .locale-switch__option.is-active {
   box-shadow: none;
 }
 
+// D8: the inactive language reads as secondary.
+app-product-editor .locale-switch__option:not(.is-active) {
+  color: var(--app-muted);
+  font-weight: 500;
+}
+
+// D4: lighter placeholders on the text inputs.
+app-product-editor {
+  --p-inputtext-placeholder-color: var(--app-text-subtle);
+}
+
+// D7: textareas keep the size the layout gives them (this includes the product description).
+app-product-editor textarea {
+  resize: none;
+}
+
 .editor-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);

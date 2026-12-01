@@ -141,6 +141,22 @@ import { isApiError, loadFailureStatus, type FieldErrors } from '../../../../cor
 import { ObjectUrls, blobUrls } from '../../../../shared/components/product-upload/object-urls';
 import { ProductsService } from '../../services/products.service';
 
+/** Name of each draft list in the API error paths (`offerings.0.title.ar`, `reasons.1.title.en`). */
+const POINT_LIST_API_KEY: Record<ProductPointList, string> = {
+  features: 'features',
+  challenges: 'challenges',
+  offer: 'offerings',
+  results: 'results',
+  steps: 'workflow_steps',
+  highlights: 'reasons',
+};
+
+const MEDIA_LIST_API_KEY: Record<ProductMediaList, string> = {
+  tools: 'advantages',
+  integrations: 'integrations',
+  identity: 'identity_items',
+};
+
 @Component({
   selector: 'app-product-editor',
   imports: [
@@ -479,11 +495,7 @@ export class ProductEditor {
       draftSetPointField(current, list, index, field, language, value),
     );
     const apiField = field === 'body' ? 'short_description' : 'title';
-    if (list === 'steps') {
-      this.dropServerErrors(`workflow_steps.${index}.${apiField}.${language}`);
-    } else if (list === 'challenges' || list === 'features') {
-      this.dropServerErrors(`${list}.${index}.${apiField}.${language}`);
-    }
+    this.dropServerErrors(`${POINT_LIST_API_KEY[list]}.${index}.${apiField}.${language}`);
   }
 
   addPoint(list: ProductPointList): void {
@@ -511,16 +523,20 @@ export class ProductEditor {
     }
     const language = this.locale();
     this.draft.update((current) => draftSetMediaText(current, list, index, field, language, value));
+    const apiField = field === 'body' ? 'short_description' : 'title';
+    this.dropServerErrors(`${MEDIA_LIST_API_KEY[list]}.${index}.${apiField}.${language}`);
   }
 
   setMediaImage(list: ProductMediaList, index: number, file: { name: string; url: string }): void {
     const language = this.locale();
     this.draft.update((current) => draftSetMediaImage(current, list, index, language, file));
+    this.dropMediaImageErrors(list, index);
   }
 
   clearMediaImage(list: ProductMediaList, index: number): void {
     const language = this.locale();
     this.draft.update((current) => draftClearMediaImage(current, list, index, language));
+    this.dropMediaImageErrors(list, index);
   }
 
   addMedia(list: ProductMediaList): void {
@@ -816,6 +832,8 @@ export class ProductEditor {
     }
     const language = this.locale();
     this.draft.update((current) => draftSetUnit(current, index, field, language, value));
+    const apiField = field === 'body' ? 'short_description' : 'title';
+    this.dropServerErrors(`modules.${index}.${apiField}.${language}`);
   }
 
   setUnitImage(index: number, file: { name: string; url: string }): void {
@@ -880,6 +898,7 @@ export class ProductEditor {
     }
     const language = this.locale();
     this.draft.update((current) => draftSetFaq(current, index, field, language, value));
+    this.dropServerErrors(`faqs.${index}.${field}.${language}`);
   }
 
   addFaq(): void {
@@ -1001,6 +1020,13 @@ export class ProductEditor {
     }
     if (focus.stepIndex >= 0) {
       this.step.set(focus.stepIndex);
+    }
+  }
+
+  /** Only integrations show a server error on their image, and it is not tied to a language. */
+  private dropMediaImageErrors(list: ProductMediaList, index: number): void {
+    if (list === 'integrations') {
+      this.dropServerErrors(`integrations.${index}.image`);
     }
   }
 
