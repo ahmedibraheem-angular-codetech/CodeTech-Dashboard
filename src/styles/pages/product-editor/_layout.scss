@@ -261,3 +261,19 @@ app-project-editor {
     padding-inline: 16px;
   }
 }
+
+// D22 (Figma edit tab strip): the active tab reads bold. Products has 8 steps, so its tabs share the row
+// (the global 145px minimum made them overflow and scroll the last ones out of view); Projects already does this.
+app-product-editor,
+app-service-editor,
+app-project-editor {
+  app-page-tabs .p-tab-active {
+    font-weight: 700;
+  }
+}
+
+app-product-editor app-page-tabs .p-tab {
+  flex: 1 0 auto;
+  min-width: max-content;
+  padding: 4px 10px;
+}
