@@ -28,7 +28,7 @@
         [iconLabel]="editor.copy('project.challengeImage')"
         [imageName]="item.image[editor.locale()].imageName"
         [imageUrl]="item.image[editor.locale()].imageUrl"
-        [locale]="editor.lang.language()"
+        [locale]="editor.locale()"
         [uploadKeyPrefix]="uploadPrefix"
         [clearable]="true"
         [actions]="false"
@@ -83,7 +83,7 @@
         <div class="field">
           <span class="field__label">{{ editor.copy('project.toolImage') }}</span>
           <app-product-upload
-            [locale]="editor.lang.language()"
+            [locale]="editor.locale()"
             [keyPrefix]="uploadPrefix"
             [actions]="false"
             [clearable]="true"

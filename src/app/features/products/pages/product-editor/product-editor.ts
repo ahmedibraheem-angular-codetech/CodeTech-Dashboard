@@ -120,6 +120,7 @@ import {
   isValidProductSlug,
   isValidShortDescription,
   longestProductKeywordLength,
+  splitProductKeywords,
 } from '../../utils/product-field-rules';
 import {
   createModeEditorState,
@@ -913,6 +914,40 @@ export class ProductEditor {
 
   removeFaq(index: number): void {
     this.draft.update((current) => draftRemoveFaq(current, index));
+  }
+
+  keywordChips(): string[] {
+    return splitProductKeywords(readLocale(this.draft().seo.keywords, this.locale()));
+  }
+
+  keywordKey(event: Event): void {
+    const key = (event as KeyboardEvent).key;
+    if (key === ',' || key === '،') {
+      event.preventDefault();
+      this.addKeywords(event);
+    }
+  }
+
+  addKeywords(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const added = splitProductKeywords(input.value);
+    input.value = '';
+    if (!added.length) {
+      return;
+    }
+    const language = this.locale();
+    const next = [...this.keywordChips(), ...added].join(', ');
+    this.draft.update((current) => draftSetSeo(current, 'keywords', language, next));
+    this.dropServerErrorPrefix(`meta_keywords.${language}`);
+  }
+
+  removeKeyword(index: number): void {
+    const language = this.locale();
+    const next = this.keywordChips()
+      .filter((_, at) => at !== index)
+      .join(', ');
+    this.draft.update((current) => draftSetSeo(current, 'keywords', language, next));
+    this.dropServerErrorPrefix(`meta_keywords.${language}`);
   }
 
   setSeo(field: keyof Product['seo'], event: Event): void {

@@ -165,6 +165,7 @@ export const en = {
   'product.seoTitlePh': 'Enter The SEO Title',
   'product.seoKeywords': 'Keywords',
   'product.seoKeywordsPh': 'Enter Keywords Separated By Commas',
+  'product.removeKeyword': 'Remove Keyword',
   'product.seoKeywordsMaxError': 'Each Keyword Must Not Exceed 50 Characters.',
   'product.seoDescription': 'Meta Description',
   'product.seoDescriptionPh': 'Describe The Product For Search Engines',

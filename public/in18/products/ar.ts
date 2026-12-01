@@ -166,6 +166,7 @@ export const ar: { [K in keyof typeof en]: string } = {
   'product.seoTitlePh': 'ادخل عنوان SEO للمنتج',
   'product.seoKeywords': 'كلمات مفتاحية',
   'product.seoKeywordsPh': 'ادخل كلمات مفتاحية مفصولة بفاصلة',
+  'product.removeKeyword': 'حذف الكلمة المفتاحية',
   'product.seoKeywordsMaxError': 'كل كلمة مفتاحية يجب ألا تتجاوز 50 حرفًا.',
   'product.seoDescription': 'الوصف التعريفي للمنتج',
   'product.seoDescriptionPh': 'وصف المنتج للظهور في محركات البحث',

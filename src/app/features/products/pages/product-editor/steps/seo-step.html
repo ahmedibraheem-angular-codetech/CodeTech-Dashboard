@@ -36,15 +36,57 @@
     </label>
     <label class="field">
       <span class="field__label">{{ editor.copy('product.seoKeywords') }}</span>
-      <span class="seo-field">
-        <i class="seo-field__icon pi pi-tag" aria-hidden="true"></i>
-        <input
-          pInputText
-          [fluid]="true"
-          [value]="editor.text(editor.draft().seo.keywords)"
-          [placeholder]="editor.copy('product.seoKeywordsPh')"
-          (input)="editor.setSeo('keywords', $event)"
-        />
+      <span class="seo-field seo-field--keywords">
+        <span class="seo-field__badge" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path
+              d="M2.1418 5.54293L1.92923 6.46406C1.56063 8.06137 1.37632 8.86002 1.59198 9.61198C1.80764 10.3639 2.38721 10.9435 3.54636 12.1027L4.91859 13.4749C6.93533 15.4916 7.9437 16.5 9.19674 16.5C10.4498 16.5 11.4582 15.4916 13.4749 13.4749C15.4916 11.4582 16.5 10.4498 16.5 9.19674C16.5 7.9437 15.4916 6.93533 13.4749 4.91859L12.1027 3.54636C10.9435 2.38721 10.3639 1.80764 9.61198 1.59198C8.86002 1.37632 8.06137 1.56063 6.46406 1.92923L5.54293 2.1418C4.1991 2.45192 3.52719 2.60697 3.06708 3.06708C2.60697 3.52719 2.45192 4.1991 2.1418 5.54293Z"
+              stroke="#576E8A"
+              stroke-width="1.17969"
+            />
+            <circle cx="6.45335" cy="6.65918" r="1.5" stroke="#576E8A" stroke-width="1.17969" opacity="0.5" />
+            <path
+              d="M8.65643 13.875L13.8907 8.64056"
+              stroke="#576E8A"
+              stroke-width="1.17969"
+              stroke-linecap="round"
+              opacity="0.5"
+            />
+          </svg>
+        </span>
+        <span class="seo-keywords">
+          @for (chip of editor.keywordChips(); track $index; let last = $last) {
+            <span class="seo-chip">
+              <span>{{ chip }}</span>
+              <button
+                type="button"
+                class="seo-chip__mark"
+                [attr.aria-label]="editor.copy('product.removeKeyword')"
+                (click)="editor.removeKeyword($index)"
+              >
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path
+                    d="M14.5862 8.54398C14.3945 9.21239 13.8793 9.72757 12.849 10.7579L11.6292 11.9777C9.83657 13.7703 8.94024 14.6667 7.82642 14.6667C6.71261 14.6667 5.81628 13.7703 4.02362 11.9777C2.23096 10.185 1.33464 9.28869 1.33464 8.17488C1.33464 7.06107 2.23096 6.16474 4.02362 4.37208L5.24338 3.15232C6.27374 2.12197 6.78891 1.60679 7.45732 1.41509C8.12573 1.22339 8.83564 1.38722 10.2555 1.71487L11.0743 1.90383C12.2688 2.17948 12.866 2.31731 13.275 2.7263C13.684 3.13528 13.8218 3.73254 14.0975 4.92705L14.2864 5.74583C14.6141 7.16566 14.7779 7.87558 14.5862 8.54398ZM9.25238 4.84732C8.72732 5.37237 8.72732 6.22366 9.25238 6.74872C9.77743 7.27377 10.6287 7.27377 11.1538 6.74872C11.6788 6.22366 11.6788 5.37237 11.1538 4.84732C10.6287 4.32226 9.77743 4.32226 9.25238 4.84732ZM3.30057 8.03405L7.95325 12.6869C8.1485 12.8821 8.46509 12.8822 8.66035 12.6869C8.85562 12.4916 8.85562 12.1751 8.66036 11.9798L4.00769 7.32695C3.81244 7.13169 3.49585 7.13168 3.30059 7.32694C3.10532 7.5222 3.10532 7.83878 3.30057 8.03405Z"
+                    fill="#1C81D3"
+                    fill-rule="evenodd"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+              </button>
+            </span>
+            @if (!last) {
+              <span class="seo-chip__comma" aria-hidden="true">,</span>
+            }
+          }
+          <input
+            pInputText
+            [fluid]="true"
+            [placeholder]="editor.keywordChips().length ? '' : editor.copy('product.seoKeywordsPh')"
+            (keydown.enter)="$event.preventDefault(); editor.addKeywords($event)"
+            (keydown)="editor.keywordKey($event)"
+            (blur)="editor.addKeywords($event)"
+          />
+        </span>
       </span>
       <small class="counter">{{ editor.keywordsLongest() }}/{{ editor.keywordsMax }}</small>
       @if (editor.keywordsErrorText()) {

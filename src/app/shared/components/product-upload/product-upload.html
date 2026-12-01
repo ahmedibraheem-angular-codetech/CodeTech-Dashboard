@@ -9,7 +9,38 @@
       (click)="source.set('upload')"
     >
       {{ copy('uploadIcon') }}
-      <i class="pi pi-upload" aria-hidden="true"></i>
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <g opacity="0.4">
+          <path
+            d="M7.4987 14.1667V9.16666L5.83203 10.8333"
+            stroke="#1C81D3"
+            stroke-width="0.972656"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M7.5 9.16666L9.16667 10.8333"
+            stroke="#1C81D3"
+            stroke-width="0.972656"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </g>
+        <path
+          d="M18.3346 8.33333V12.5C18.3346 16.6667 16.668 18.3333 12.5013 18.3333H7.5013C3.33464 18.3333 1.66797 16.6667 1.66797 12.5V7.5C1.66797 3.33333 3.33464 1.66666 7.5013 1.66666H11.668"
+          stroke="#1C81D3"
+          stroke-width="0.972656"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M18.3346 8.33333H15.0013C12.5013 8.33333 11.668 7.5 11.668 5V1.66666L18.3346 8.33333Z"
+          stroke="#1C81D3"
+          stroke-width="0.972656"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
     </button>
     <button
       type="button"
@@ -20,7 +51,20 @@
       (click)="source.set('library')"
     >
       {{ copy('chooseLibrary') }}
-      <i class="pi pi-face-smile" aria-hidden="true"></i>
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <circle cx="10.0013" cy="10" r="8.33333" stroke="#445366" stroke-width="1.29688" opacity="0.5" />
+        <path
+          d="M7.5 13.3333C8.20865 13.8586 9.07047 14.1667 10 14.1667C10.9295 14.1667 11.7914 13.8586 12.5 13.3333"
+          stroke="#445366"
+          stroke-width="1.29688"
+          stroke-linecap="round"
+        />
+        <path
+          d="M13.3346 8.75C13.3346 9.44036 12.9615 10 12.5013 10C12.0411 10 11.668 9.44036 11.668 8.75C11.668 8.05964 12.0411 7.5 12.5013 7.5C12.9615 7.5 13.3346 8.05964 13.3346 8.75Z"
+          fill="#445366"
+        />
+        <ellipse cx="7.5013" cy="8.75" rx="0.833333" ry="1.25" fill="#445366" />
+      </svg>
     </button>
   </div>
 }

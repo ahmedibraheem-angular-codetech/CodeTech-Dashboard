@@ -64,7 +64,7 @@
             [iconLabel]="editor.copy('project.icon')"
             [imageName]="item.image[editor.locale()].imageName"
             [imageUrl]="item.image[editor.locale()].imageUrl"
-            [locale]="editor.lang.language()"
+            [locale]="editor.locale()"
             [uploadKeyPrefix]="uploadPrefix"
             [actions]="true"
             [clearable]="true"
@@ -98,7 +98,7 @@
           <span class="field__label">{{ editor.copy('project.uploadLabel') }}</span>
           <app-product-upload
             [keyPrefix]="uploadPrefix"
-            [locale]="editor.lang.language()"
+            [locale]="editor.locale()"
             [actions]="false"
             [clearable]="true"
             [name]="editor.draft().cover[editor.locale()].imageName"
@@ -140,7 +140,7 @@
           <span class="field__label">{{ editor.copy('project.uploadLabel') }}</span>
           <app-product-upload
             [keyPrefix]="uploadPrefix"
-            [locale]="editor.lang.language()"
+            [locale]="editor.locale()"
             [actions]="false"
             [clearable]="true"
             [name]="editor.draft().thumb[editor.locale()].imageName"
@@ -202,7 +202,7 @@
         [iconLabel]="editor.copy('project.aboutBg')"
         [imageName]="card.image[editor.locale()].imageName"
         [imageUrl]="card.image[editor.locale()].imageUrl"
-        [locale]="editor.lang.language()"
+        [locale]="editor.locale()"
         [uploadKeyPrefix]="uploadPrefix"
         [clearable]="true"
         [actions]="false"

@@ -294,17 +294,6 @@ app-project-editor .gallery-tile .gallery-tile__remove {
   color: var(--app-danger);
 }
 
-/* The tag icon sits at the inline end, so reserve its space there in both RTL and LTR. */
-app-project-seo-step .seo-field--chips {
-  padding-block: 6px;
-  padding-inline: 12px 42px;
-}
-
-app-project-seo-step .seo-chip {
-  padding-block: 6px;
-  padding-inline: 12px;
-}
-
 /* Figma step 3: the solution description is a short two-line box. */
 app-project-solutions-step .feature-card__body textarea {
   height: 76px;
