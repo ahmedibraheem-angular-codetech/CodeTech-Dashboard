@@ -208,6 +208,11 @@ app-project-editor {
     order: -2;
   }
 
+  // D20: Figma edit-header button text is 14px (the boxes keep their own sizes).
+  .page-header__actions > app-button .p-button {
+    font-size: 14px;
+  }
+
   .page-header__actions > app-button:last-child:not(:first-child) .p-button {
     height: 46px;
     border-radius: 14px;
