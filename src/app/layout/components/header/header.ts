@@ -33,10 +33,8 @@ export class Header {
   readonly lang = inject(LanguageService);
   readonly layout = inject(LayoutService);
   readonly alerts = inject(NotificationsService);
-  /** The language the button switches to, not the one in use. */
-  readonly targetLanguageName = computed(() =>
-    this.lang.t(this.lang.language() === 'ar' ? 'header.languageNameEn' : 'header.languageNameAr'),
-  );
+  /** The language in use (Figma): the chip shows it, the click switches to the other one. */
+  readonly currentLanguageName = computed(() => this.lang.t('header.languageName'));
   readonly zoomLabel = computed(() =>
     this.lang.t(this.layout.zoomDirection() === 'in' ? 'header.zoomIn' : 'header.zoomOut'),
   );
