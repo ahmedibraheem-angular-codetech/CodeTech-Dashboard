@@ -48,6 +48,7 @@ export const ar: { [K in keyof typeof en]: string } = {
   'service.name': 'اسم الخدمة',
   'service.namePh': 'ادخل اسم الخدمة',
   'service.description': 'وصف للخدمة',
+  'service.detail.description': 'وصف الخدمة',
   'service.descriptionPh': 'ادخل وصف للخدمة',
   'service.uploadLabel': 'رفع الصورة',
   'service.uploadIcon': 'رفع الأيقونة',

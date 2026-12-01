@@ -46,6 +46,7 @@ export const en = {
   'service.name': 'Service Name',
   'service.namePh': 'Enter The Service Name',
   'service.description': 'Service Description',
+  'service.detail.description': 'Service Description',
   'service.descriptionPh': 'Write A Short Service Description',
   'service.uploadLabel': 'Upload Image',
   'service.uploadIcon': 'Upload Icon',
