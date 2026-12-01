@@ -48,9 +48,9 @@
 }
 
 .icon-library__item.is-selected {
-  border-color: #1c81d3;
-  background: #e8f3fc;
-  color: #1c81d3;
+  border-color: var(--app-accent);
+  background: var(--app-accent-tint);
+  color: var(--app-accent);
 }
 
 .editor-section--features > .editor-section__body,
@@ -98,8 +98,8 @@
   z-index: 1;
   border-color: #edeeee;
   border-bottom-color: #f9fafb;
-  background: #eef6fd;
-  color: #1c81d3;
+  background: var(--app-accent-tint);
+  color: var(--app-accent);
 }
 
 // D1: the active item tab reads as the surface it opens into (inactive tabs unchanged).

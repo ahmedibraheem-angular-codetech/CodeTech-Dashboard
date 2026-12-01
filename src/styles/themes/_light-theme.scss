@@ -17,6 +17,10 @@
   --app-muted: #{$color-muted};
   --app-border: #{$color-border};
   --app-accent: #{$color-accent};
+  --app-accent-hover: var(--p-primary-600);
+  --app-accent-active: var(--p-primary-700);
+  --app-accent-tint: color-mix(in srgb, var(--app-accent) 8%, #fff);
+  --app-accent-tint-border: color-mix(in srgb, var(--app-accent) 22%, #fff);
   --app-navy: #{$color-navy};
   --app-text-subtle: #{$color-text-subtle};
   --app-sidebar-bg: #{$color-sidebar-bg};

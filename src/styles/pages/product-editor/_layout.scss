@@ -23,31 +23,31 @@
 }
 
 .editor-footer .editor-nav--next {
-  --p-button-primary-background: #1c81d3;
-  --p-button-primary-border-color: #1c81d3;
-  --p-button-primary-hover-background: #1670b8;
-  --p-button-primary-hover-border-color: #1670b8;
-  --p-button-primary-active-background: #125f9c;
-  --p-button-primary-active-border-color: #125f9c;
+  --p-button-primary-background: var(--app-accent);
+  --p-button-primary-border-color: var(--app-accent);
+  --p-button-primary-hover-background: var(--app-accent-hover);
+  --p-button-primary-hover-border-color: var(--app-accent-hover);
+  --p-button-primary-active-background: var(--app-accent-active);
+  --p-button-primary-active-border-color: var(--app-accent-active);
   --p-button-primary-color: #fff;
 
   width: 284.5px;
-  background: #1c81d3;
-  border-color: #1c81d3;
+  background: var(--app-accent);
+  border-color: var(--app-accent);
   color: #fff;
 }
 
 .page-header__actions .editor-save {
-  --p-button-primary-background: #1c81d3;
-  --p-button-primary-border-color: #1c81d3;
-  --p-button-primary-hover-background: #1670b8;
-  --p-button-primary-hover-border-color: #1670b8;
-  --p-button-primary-active-background: #125f9c;
-  --p-button-primary-active-border-color: #125f9c;
+  --p-button-primary-background: var(--app-accent);
+  --p-button-primary-border-color: var(--app-accent);
+  --p-button-primary-hover-background: var(--app-accent-hover);
+  --p-button-primary-hover-border-color: var(--app-accent-hover);
+  --p-button-primary-active-background: var(--app-accent-active);
+  --p-button-primary-active-border-color: var(--app-accent-active);
   --p-button-primary-color: #fff;
 
-  background: #1c81d3;
-  border-color: #1c81d3;
+  background: var(--app-accent);
+  border-color: var(--app-accent);
 }
 
 .editor-footer .editor-nav--back {
@@ -57,13 +57,13 @@
   --p-button-outlined-secondary-border-color: #eceff3;
   --p-button-outlined-secondary-hover-border-color: #eceff3;
   --p-button-outlined-secondary-active-border-color: #eceff3;
-  --p-button-outlined-secondary-color: #12324f;
-  --p-button-outlined-secondary-hover-color: #12324f;
+  --p-button-outlined-secondary-color: var(--app-text);
+  --p-button-outlined-secondary-hover-color: var(--app-text);
 
   width: 286.5px;
   border: 1px solid #eceff3;
   background: #fafafa;
-  color: #12324f;
+  color: var(--app-text);
   opacity: 0.4;
 }
 

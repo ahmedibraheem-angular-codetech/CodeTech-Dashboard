@@ -27,8 +27,8 @@ app-service-detail {
 }
 
 .service-detail .detail-status {
-  background: #e8f1fb;
-  color: #1c81d3;
+  background: var(--app-accent-tint);
+  color: var(--app-accent);
 }
 
 .service-detail .detail-status.is-draft {
@@ -41,10 +41,10 @@ app-service-detail {
   min-width: 118px;
   height: 44px;
   background: var(--app-surface);
-  color: #1c81d3;
+  color: var(--app-accent);
 
   &:hover {
-    background: #e8f1fb;
+    background: var(--app-accent-tint);
     text-decoration: none;
   }
 

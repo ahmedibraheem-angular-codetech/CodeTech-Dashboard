@@ -40,7 +40,7 @@
 
 .products-manage__title h2 {
   margin: 0;
-  color: #0f2744;
+  color: var(--app-secondary);
   font-size: 16px;
   font-weight: 700;
 }
@@ -126,7 +126,7 @@
 }
 
 .manage-tool--edit {
-  background: #eaf3ff;
+  background: var(--app-accent-tint);
   color: var(--app-accent);
 }
 
@@ -136,7 +136,7 @@
 }
 
 .manage-feature-card strong {
-  color: #0f2744;
+  color: var(--app-secondary);
   font-size: 16px;
   font-weight: 700;
   line-height: 1.45;
@@ -167,7 +167,7 @@
 
 // Figma: outlined add button on the product page features/sectors panels (scoped; shared .app-add-btn untouched).
 .products-manage__head .app-add-btn.p-button {
-  border-color: #cae3fd;
+  border-color: var(--app-accent-tint-border);
   background: #fff;
   color: var(--app-accent);
 }

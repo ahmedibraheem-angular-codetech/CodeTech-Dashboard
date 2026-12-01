@@ -14,7 +14,7 @@ app-service-project-card {
 }
 
 .service-project.is-selected {
-  border-color: var(--app-primary, #2f6fed);
+  border-color: var(--app-primary);
 }
 
 .service-project__media {
@@ -46,7 +46,7 @@ app-service-project-card {
 
 .service-project h3 {
   margin: 0;
-  color: #002951;
+  color: var(--app-navy);
   font-size: 16px;
   font-weight: 700;
   line-height: 1.6;

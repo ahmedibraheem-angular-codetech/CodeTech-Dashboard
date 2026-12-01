@@ -1,7 +1,7 @@
 $detail-border: #edeeee;
 $detail-navy: var(--app-text);
 $detail-muted: #94a3b8;
-$detail-tab-active: #eef6fd;
+$detail-tab-active: var(--app-accent-tint);
 $detail-radius: 16px;
 
 app-product-detail .page-header {
@@ -137,7 +137,7 @@ app-product-detail app-page-tabs .p-tab {
   border: 0;
   border-radius: 50%;
   background: $detail-tab-active;
-  color: #1c81d3;
+  color: var(--app-accent);
   font-size: 13px;
 }
 
@@ -245,7 +245,7 @@ app-product-detail app-page-tabs .p-tab {
   border-bottom-color: $detail-border;
   border-radius: $detail-radius $detail-radius 0 0;
   background: #f4f5f7;
-  color: #16324f;
+  color: var(--app-text);
   font: inherit;
   font-size: 13px;
   font-weight: 700;
@@ -256,10 +256,10 @@ app-product-detail app-page-tabs .p-tab {
 
 .stat-tab.is-active {
   z-index: 2;
-  border-color: #c5ddf5;
+  border-color: var(--app-accent-tint-border);
   border-bottom-color: #fff;
   background: $detail-tab-active;
-  color: #1c81d3;
+  color: var(--app-accent);
   border: none;
 }
 
@@ -438,7 +438,7 @@ app-product-detail app-page-tabs .p-tab {
 
 .sector-card__actions a,
 .sector-card__actions button:first-child {
-  color: #1c81d3;
+  color: var(--app-accent);
 }
 
 .sector-card__actions button:disabled {
@@ -662,8 +662,8 @@ app-project-detail .detail-status {
 
 app-product-detail .detail-status:not(.is-draft),
 app-project-detail .detail-status:not(.is-draft) {
-  background: #f6f9fe;
-  color: #3269a9;
+  background: var(--app-accent-tint);
+  color: var(--app-accent-hover);
 }
 
 app-product-detail .detail-status::before,
@@ -702,8 +702,8 @@ app-project-detail .detail-status::before {
 }
 
 .detail-tabs__tab.is-active {
-  background: #eef6fd;
-  color: #1c81d3;
+  background: var(--app-accent-tint);
+  color: var(--app-accent);
 }
 
 .detail-tabs__panel {

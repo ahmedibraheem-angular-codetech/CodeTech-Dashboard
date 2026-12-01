@@ -103,6 +103,6 @@
 
 .uploader__action--primary {
   border-color: transparent;
-  background: #e8f3fc;
-  color: #1c81d3;
+  background: var(--app-accent-tint);
+  color: var(--app-accent);
 }
