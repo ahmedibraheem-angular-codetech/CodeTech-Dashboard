@@ -1,4 +1,4 @@
-<section class="editor-section editor-section--faq">
+<section class="editor-section editor-section--faq editor-section--tabs">
   <header class="editor-section__head">
     <h2>{{ editor.copy('service.faq') }}</h2>
     <span class="icon-badge" aria-hidden="true"><i class="pi pi-question-circle"></i></span>
@@ -6,6 +6,8 @@
   <div class="editor-section__body">
     @for (item of editor.draft().faqs; track item.id; let index = $index) {
       <app-feature-card
+        [active]="tab('faqs', editor.draft().faqs.length) === index"
+        (selected)="selectTab('faqs', index)"
         [label]="editor.copy('service.faqItem') + ' ' + (index + 1)"
         [title]="editor.text(item.question)"
         [titleLabel]="editor.copy('service.faqQuestion')"
@@ -19,13 +21,13 @@
         [showIcon]="false"
         [removeDisabled]="editor.draft().faqs.length === 1"
         [removeLabel]="editor.copy('service.removeItem')"
-        removeIcon="pi-times"
+        removeIcon="pi-trash"
         (titleChange)="editor.setFaq(index, 'question', $event)"
         (bodyChange)="editor.setFaq(index, 'answer', $event)"
-        (removed)="editor.removeFaq(index)"
+        (removed)="editor.removeFaq(index); tabRemoved('faqs', index, editor.draft().faqs.length)"
       />
     }
-    <button type="button" class="add-row" (click)="editor.addFaq()">
+    <button type="button" class="add-row" (click)="editor.addFaq(); tabAdded('faqs', editor.draft().faqs.length)">
       <span class="add-row__mark" aria-hidden="true"><i class="pi pi-plus"></i></span>
       {{ editor.copy('service.addFaq') }}
     </button>

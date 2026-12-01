@@ -36,24 +36,38 @@
 
 <div class="editor-layout">
   <div class="editor-layout__main">
-    <section class="editor-section editor-section--soft">
+    <section class="editor-section editor-section--soft editor-section--tabs">
       <header class="editor-section__head">
         <h2>{{ editor.copy('service.whyItems') }}</h2>
         <span class="icon-badge" aria-hidden="true"><i class="pi pi-question-circle"></i></span>
       </header>
       <div class="editor-section__body">
         @for (item of editor.draft().whyItems; track item.id; let index = $index) {
-          <article class="feature-card is-active">
-            <header class="feature-card__tab">
+          <article
+            class="feature-card"
+            [class.is-active]="tab('whyItems', editor.draft().whyItems.length) === index"
+          >
+            <header
+              class="feature-card__tab"
+              role="button"
+              tabindex="0"
+              (click)="selectTab('whyItems', index)"
+              (keydown.enter)="selectTab('whyItems', index)"
+              (keydown.space)="$event.preventDefault(); selectTab('whyItems', index)"
+            >
               <span>{{ editor.copy('service.whyItem') }} {{ index + 1 }}</span>
               <button
                 type="button"
                 class="feature-card__remove"
                 [disabled]="editor.draft().whyItems.length === 1 || editor.saving()"
                 [attr.aria-label]="editor.copy('service.removeItem')"
-                (click)="editor.removeWhy(index)"
+                (click)="
+                  editor.removeWhy(index);
+                  tabRemoved('whyItems', index, editor.draft().whyItems.length);
+                  $event.stopPropagation()
+                "
               >
-                <i class="pi pi-times" aria-hidden="true"></i>
+                <i class="pi pi-trash" aria-hidden="true"></i>
               </button>
             </header>
             <div class="feature-card__body">
@@ -83,7 +97,7 @@
             </div>
           </article>
         }
-        <button type="button" class="add-row" (click)="editor.addWhy()">
+        <button type="button" class="add-row" (click)="editor.addWhy(); tabAdded('whyItems', editor.draft().whyItems.length)">
           <span class="add-row__mark" aria-hidden="true"><i class="pi pi-plus"></i></span>
           {{ editor.copy('service.addWhy') }}
         </button>

@@ -1,4 +1,4 @@
-<section class="editor-section editor-section--soft">
+<section class="editor-section editor-section--soft editor-section--tabs">
   <header class="editor-section__head">
     <h2>{{ editor.copy('service.stages') }}</h2>
     <span class="icon-badge" aria-hidden="true"><i class="pi pi-sitemap"></i></span>
@@ -6,6 +6,8 @@
   <div class="editor-section__body">
     @for (item of editor.draft().stages; track item.id; let index = $index) {
       <app-feature-card
+        [active]="tab('stages', editor.draft().stages.length) === index"
+        (selected)="selectTab('stages', index)"
         [label]="editor.stageLabel(index)"
         [title]="editor.text(item.title)"
         [titleLabel]="editor.copy('service.stageTitle')"
@@ -22,15 +24,18 @@
         [actions]="false"
         [removeDisabled]="editor.draft().stages.length === 1"
         [removeLabel]="editor.copy('service.removeItem')"
-        removeIcon="pi-times"
+        removeIcon="pi-trash"
         (titleChange)="editor.setPoint('stages', index, 'title', $event)"
         (bodyChange)="editor.setPoint('stages', index, 'body', $event)"
         (imageChange)="editor.setPointImage('stages', index, $event)"
         (imageCleared)="editor.clearPointImage('stages', index)"
-        (removed)="editor.removePoint('stages', index)"
+        (removed)="
+          editor.removePoint('stages', index);
+          tabRemoved('stages', index, editor.draft().stages.length)
+        "
       />
     }
-    <button type="button" class="add-row" (click)="editor.addPoint('stages')">
+    <button type="button" class="add-row" (click)="editor.addPoint('stages'); tabAdded('stages', editor.draft().stages.length)">
       <span class="add-row__mark" aria-hidden="true"><i class="pi pi-plus"></i></span>
       {{ editor.copy('service.addStage') }}
     </button>

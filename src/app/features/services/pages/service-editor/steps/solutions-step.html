@@ -1,4 +1,4 @@
-<section class="editor-section editor-section--soft">
+<section class="editor-section editor-section--soft editor-section--tabs">
   <header class="editor-section__head">
     <h2>{{ editor.copy('service.solutions') }}</h2>
     <span class="icon-badge" aria-hidden="true"><i class="pi pi-check-circle"></i></span>
@@ -6,6 +6,8 @@
   <div class="editor-section__body">
     @for (item of editor.draft().solutions; track item.id; let index = $index) {
       <app-feature-card
+        [active]="tab('solutions', editor.draft().solutions.length) === index"
+        (selected)="selectTab('solutions', index)"
         [label]="editor.copy('service.solutionItem') + ' ' + (index + 1)"
         [title]="editor.text(item.title)"
         [titleLabel]="editor.copy('service.solutionTitle')"
@@ -21,15 +23,18 @@
         [clearable]="true"
         [removeDisabled]="editor.draft().solutions.length === 1"
         [removeLabel]="editor.copy('service.removeItem')"
-        removeIcon="pi-times"
+        removeIcon="pi-trash"
         (titleChange)="editor.setPoint('solutions', index, 'title', $event)"
         (bodyChange)="editor.setPoint('solutions', index, 'body', $event)"
         (imageChange)="editor.setPointImage('solutions', index, $event)"
         (imageCleared)="editor.clearPointImage('solutions', index)"
-        (removed)="editor.removePoint('solutions', index)"
+        (removed)="
+          editor.removePoint('solutions', index);
+          tabRemoved('solutions', index, editor.draft().solutions.length)
+        "
       />
     }
-    <button type="button" class="add-row" (click)="editor.addPoint('solutions')">
+    <button type="button" class="add-row" (click)="editor.addPoint('solutions'); tabAdded('solutions', editor.draft().solutions.length)">
       <span class="add-row__mark" aria-hidden="true"><i class="pi pi-plus"></i></span>
       {{ editor.copy('service.addSolution') }}
     </button>
