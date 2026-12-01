@@ -10,12 +10,12 @@
         <strong>
           <button
             type="button"
-            (click)="copyCode.emit(product().id)"
-            [attr.aria-label]="product().id"
+            (click)="copyCode.emit(product().code)"
+            [attr.aria-label]="product().code"
           >
             <i class="pi pi-copy" aria-hidden="true"></i>
           </button>
-          {{ product().id }}
+          {{ product().code }}
         </strong>
       </div>
       <div class="detail-field">

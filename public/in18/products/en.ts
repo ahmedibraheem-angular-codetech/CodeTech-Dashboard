@@ -50,6 +50,7 @@ export const en = {
   'product.statLabel': 'Description Title',
   'product.statValue': 'Description Value',
   'product.info': 'Product Data',
+  'product.codeCopied': 'Product code copied',
   'product.name': 'Product Title',
   'product.namePh': 'Enter The Product Title',
   'product.summary': 'Product Description',

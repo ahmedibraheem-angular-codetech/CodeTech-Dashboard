@@ -51,6 +51,7 @@ export const ar: { [K in keyof typeof en]: string } = {
   'product.statLabel': 'عنوان الوصف',
   'product.statValue': 'إجابة الوصف',
   'product.info': 'بيانات المنتج',
+  'product.codeCopied': 'تم نسخ كود المنتج',
   'product.name': 'عنوان المنتج',
   'product.namePh': 'ادخل عنوان المنتج',
   'product.summary': 'وصف المنتج',

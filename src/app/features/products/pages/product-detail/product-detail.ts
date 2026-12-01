@@ -115,7 +115,9 @@ export class ProductDetailPage {
       await navigator.clipboard.writeText(code);
     } catch {
       this.messages.add({ severity: 'error', summary: this.lang.t('common.error') });
+      return;
     }
+    this.messages.add({ severity: 'success', summary: this.lang.t('product.codeCopied') });
   }
 
   protected openEditor(): void {

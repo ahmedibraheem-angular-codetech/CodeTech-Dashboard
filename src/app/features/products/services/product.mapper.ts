@@ -152,7 +152,7 @@ function mapCore(
   const description = locale(dto.description);
   return {
     id: String(dto.id),
-    code: dto.code || String(dto.id).padStart(5, '0'),
+    code: dto.code || `Pro-${String(dto.id).padStart(5, '0')}`,
     published: dto.status === 'published',
     name: locale(dto.title),
     summary: filled(summary) ? summary : description,
@@ -184,7 +184,7 @@ export function mapProductDetail(dto: ProductDetailDto): Product {
   const description = locale(dto.description);
   return {
     id: String(dto.id),
-    code: dto.code || String(dto.id).padStart(5, '0'),
+    code: dto.code || `Pro-${String(dto.id).padStart(5, '0')}`,
     published: dto.status === 'published',
     name: locale(dto.title),
     summary: filled(summary) ? summary : description,
