@@ -180,6 +180,13 @@ app-product-editor .editor-section.editor-section--soft > .editor-section__head 
   color: var(--app-danger);
 }
 
+// Sector tabs: the delete icon keeps its danger colour at rest, with no hover change (Figma).
+app-product-editor .editor-section--soft.editor-section--sectors .feature-card__remove,
+app-product-editor .editor-section--soft.editor-section--sectors .feature-card__remove:hover:not(:disabled) {
+  background: transparent;
+  color: var(--app-danger);
+}
+
 .editor-section.editor-section--soft:not(.editor-section--sectors):not(.editor-section--tabs)
   > .editor-section__body
   > .field
