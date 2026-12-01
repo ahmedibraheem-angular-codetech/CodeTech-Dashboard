@@ -689,3 +689,17 @@
     min-height: 220px;
   }
 }
+
+// Figma parity (D16, 143:220073): the tab row sits directly on the page background, without the white
+// bordered card the shared `app-page-tabs` draws, and the field values are regular weight (not 500).
+.project-detail app-page-tabs {
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.detail-field strong,
+.detail-field p {
+  font-weight: 400;
+}
