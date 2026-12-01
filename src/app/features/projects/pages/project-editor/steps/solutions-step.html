@@ -112,36 +112,13 @@
     >
       @for (image of editor.draft().gallery; track image.id; let index = $index) {
         <div class="field gallery-tile">
-          <div class="soft-item__head gallery-tile__actions">
-            <span class="field__label gallery-tile__label"
-              >{{ editor.copy('project.galleryItem') }} {{ index + 1 }}</span
-            >
-            <button
-              type="button"
-              class="feature-card__remove gallery-tile__remove"
-              [disabled]="editor.draft().gallery.length === 1 || editor.saving()"
-              [attr.aria-label]="editor.copy('project.galleryDeleteTitle')"
-              (click)="editor.confirmRemoveGallery(index)"
-            >
-              <i class="pi pi-trash" aria-hidden="true"></i>
-            </button>
-            @if (image.image[editor.locale()].imageUrl) {
-              <button
-                type="button"
-                class="gallery-tile__download"
-                [attr.aria-label]="editor.copy('project.galleryDownload')"
-                [title]="editor.copy('project.galleryDownload')"
-                (click)="editor.downloadGallery(index)"
-              >
-                <i class="pi pi-download" aria-hidden="true"></i>
-              </button>
-            }
-          </div>
+          <span class="field__label gallery-tile__label"
+            >{{ editor.copy('project.galleryItem') }} {{ index + 1 }}</span
+          >
           <app-product-upload
             [keyPrefix]="uploadPrefix"
             [locale]="editor.locale()"
             [actions]="false"
-            [fileRow]="false"
             [clearable]="true"
             [name]="image.image[editor.locale()].imageName"
             [url]="image.image[editor.locale()].imageUrl"
