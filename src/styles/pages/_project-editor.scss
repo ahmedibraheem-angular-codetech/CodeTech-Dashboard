@@ -861,6 +861,12 @@ app-project-editor:not(.project-editor--create) app-project-features-step {
     line-height: 16px;
   }
 
+  // Figma: the attached-image label is 14px (title / description labels stay 12px).
+  .feature-card__body > .field:nth-child(3) > .field__label {
+    font-size: 14px;
+    line-height: 24px;
+  }
+
   // The description box fills the column height (Figma: textarea "fill", min 187px).
   .feature-card__body > .field:nth-child(2) {
     align-self: stretch;
