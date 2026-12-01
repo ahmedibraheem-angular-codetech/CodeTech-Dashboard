@@ -47,6 +47,11 @@ export class AuthService {
   readonly session = signal<AuthSession | null>(this.readSession());
   readonly pendingEmail = signal<string | null>(this.readPending()?.email ?? null);
   readonly isAuthenticated = computed(() => this.session() !== null);
+  /**
+   * True after the session was cleared by an API 401 (see `expireSession`) and until the next
+   * sign-in. Route guards use it to let the user leave an editor whose session is already gone.
+   */
+  readonly sessionExpired = signal(false);
   readonly token = computed(() => this.session()?.token ?? null);
   readonly permissions = computed(() => this.session()?.permissions ?? []);
 
@@ -181,6 +186,9 @@ export class AuthService {
   expireSession(): boolean {
     const hadSession = this.session() !== null || this.readSession() !== null;
     this.clearAllAuth();
+    if (hadSession) {
+      this.sessionExpired.set(true);
+    }
     return hadSession;
   }
 
@@ -241,6 +249,7 @@ export class AuthService {
     this.session.set(session);
     this.writeSession(session);
     this.profileReady = true;
+    this.sessionExpired.set(false);
   }
 
   private sessionFromProfile(

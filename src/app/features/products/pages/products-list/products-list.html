@@ -3,14 +3,14 @@
   <section class="product-board__body">
     <div class="product-board__toolbar">
       <ng-container *appHasPermission="'products.update'">
-        <label class="product-board__catalog">
+        <div class="product-board__catalog">
           <span>{{ lang.t('product.catalog') }}</span>
           <p-toggleswitch
             [ngModel]="api.catalogVisible()"
             (ngModelChange)="api.toggleCatalog()"
             [ariaLabel]="lang.t('product.catalog')"
           />
-        </label>
+        </div>
       </ng-container>
       <a *appHasPermission="'products.create'" class="app-add-btn" routerLink="/products/new">
         <i class="pi pi-plus" aria-hidden="true"></i>

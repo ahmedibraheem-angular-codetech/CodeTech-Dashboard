@@ -4,14 +4,14 @@
   <div class="project-grid">
     <div class="project-grid__toolbar">
       <ng-container *appHasPermission="'projects.update'">
-        <label class="projects-board__catalog">
+        <div class="projects-board__catalog">
           <span>{{ lang.t('project.catalog') }}</span>
           <p-toggleswitch
             [ngModel]="api.catalogVisible()"
             (ngModelChange)="api.toggleCatalog()"
             [ariaLabel]="lang.t('project.catalog')"
           />
-        </label>
+        </div>
       </ng-container>
       <a *appHasPermission="'projects.create'" class="app-add-btn" routerLink="/projects/new">
         <i class="pi pi-plus" aria-hidden="true"></i>

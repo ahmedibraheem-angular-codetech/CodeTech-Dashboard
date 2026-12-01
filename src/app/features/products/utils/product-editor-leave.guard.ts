@@ -1,9 +1,6 @@
-import type { CanDeactivateFn } from '@angular/router';
+import { createEditorLeaveGuard, type EditorLeaveCheck } from '../../../core/guards/editor-leave.guard';
 
-export interface ProductEditorLeaveCheck {
-  canLeave(): boolean | Promise<boolean>;
-}
+export type ProductEditorLeaveCheck = EditorLeaveCheck;
 
 /** Lets the product editor ask before unsaved changes are dropped by a route change. */
-export const productEditorLeaveGuard: CanDeactivateFn<ProductEditorLeaveCheck> = (component) =>
-  component ? component.canLeave() : true;
+export const productEditorLeaveGuard = createEditorLeaveGuard<ProductEditorLeaveCheck>();

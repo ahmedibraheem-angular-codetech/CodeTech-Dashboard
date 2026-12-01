@@ -24,4 +24,7 @@ export const ar: { [K in keyof typeof en]: string } = {
   'seo.descriptionPh': 'وصف للظهور في محركات البحث',
   'seo.fileType': 'الصيغة يجب أن تكون PNG أو JPG',
   'seo.fileSize': 'الحد الأقصى لحجم الصورة 5 ميجابايت',
+  'seo.leaveTitle': 'مغادرة بدون حفظ؟',
+  'seo.leaveMessage': 'لديك تعديلات غير محفوظة، وستفقدها إذا غادرت الصفحة الآن.',
+  'seo.leaveConfirm': 'مغادرة',
 };

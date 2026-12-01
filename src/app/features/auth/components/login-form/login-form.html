@@ -87,15 +87,16 @@
       [label]="lang.t('auth.forgot')"
       (onClick)="forgot.emit()"
     />
-    <label class="remember" for="remember">
-      <span>{{ lang.t('auth.remember') }}</span>
+    <div class="remember">
+      <label for="remember">{{ lang.t('auth.remember') }}</label>
       <p-toggleswitch
         inputId="remember"
         [ngModel]="remember()"
         (ngModelChange)="remember.set($event)"
         [ngModelOptions]="{ standalone: true }"
+        [ariaLabel]="lang.t('auth.remember')"
       />
-    </label>
+    </div>
   </div>
 
   <app-button

@@ -5,6 +5,7 @@ import {
   computed,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MessageService } from 'primeng/api';
@@ -14,6 +15,7 @@ import { loadFailureStatus } from '../../../../core/http/api-error';
 import { NetworkStatusService } from '../../../../core/services/network-status.service';
 import { LanguageService } from '../../../../core/services/language.service';
 import { AppButton } from '../../../../shared/components/app-button/app-button';
+import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { PageTabs } from '../../../../shared/components/page-tabs/page-tabs';
 import { StateView } from '../../../../shared/components/state-view/state-view';
@@ -35,6 +37,7 @@ type LoadState = 'loading' | 'ready' | 'error' | 'offline';
     MetaCard,
     HasPermissionDirective,
     StateView,
+    ConfirmDialog,
   ],
   templateUrl: './seo.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -47,6 +50,7 @@ export class SeoPage {
   private readonly messages = inject(MessageService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly network = inject(NetworkStatusService);
+  private readonly confirm = viewChild.required(ConfirmDialog);
 
   readonly active = signal<SeoTabId>(SEO_PAGES[0].id);
   readonly loadState = signal<LoadState>('loading');
@@ -65,6 +69,11 @@ export class SeoPage {
   readonly dirty = computed(() => {
     this.seo.revision();
     return this.seo.dirty(this.active());
+  });
+  /** Any SEO page with unsaved edits, not only the tab on screen. */
+  private readonly anyDirty = computed(() => {
+    this.seo.revision();
+    return this.pages.some((page) => this.seo.dirty(page.id));
   });
   readonly canUpdate = computed(() => {
     const session = this.auth.session();
@@ -119,5 +128,19 @@ export class SeoPage {
 
   revert(): void {
     this.seo.revert(this.active());
+  }
+
+  /** Route guard hook: asks before unsaved changes are dropped. */
+  async canLeave(): Promise<boolean> {
+    if (!this.anyDirty()) {
+      return true;
+    }
+    return this.confirm().ask({
+      title: this.lang.t('seo.leaveTitle'),
+      message: this.lang.t('seo.leaveMessage'),
+      confirmLabel: this.lang.t('seo.leaveConfirm'),
+      cancelLabel: this.lang.t('common.cancel'),
+      danger: true,
+    });
   }
 }

@@ -316,30 +316,24 @@ app-service-detail {
   gap: 16px;
 }
 
-.service-detail__project {
-  display: block;
-  height: 100%;
-  color: inherit;
-  text-decoration: none;
-}
-
-.service-detail__project app-service-project-card,
-.service-detail__project .service-project {
+// The card renders the link itself (`[link]`), keeping the switch outside the anchor.
+.service-detail__projects app-service-project-card,
+.service-detail__projects .service-project {
   height: 100%;
 }
 
-.service-detail__project .service-project {
+.service-detail__projects .service-project {
   gap: 12px;
   padding: 12px;
   border-radius: 16px;
   box-shadow: none;
 }
 
-.service-detail__project .service-project.is-selected {
+.service-detail__projects .service-project.is-selected {
   border-color: #edeeee;
 }
 
-.service-detail__project .service-project__media {
+.service-detail__projects .service-project__media {
   aspect-ratio: 16 / 10;
   border-radius: 12px;
 }

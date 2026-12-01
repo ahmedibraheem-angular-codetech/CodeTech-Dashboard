@@ -4,6 +4,7 @@ import { authGuard, guestGuard, verifyGuard } from './core/guards/auth.guard';
 import { permissionGuard } from './core/guards/permission.guard';
 import { productEditorLeaveGuard } from './features/products/utils/product-editor-leave.guard';
 import { projectEditorLeaveGuard } from './features/projects/utils/project-editor-leave.guard';
+import { seoLeaveGuard } from './features/seo/utils/seo-leave.guard';
 import type { LegalDocumentKind } from './features/sections/models/legal-document.model';
 
 const placeholder = (path: string, titleKey: string, permission?: string): Routes[number] => ({
@@ -529,6 +530,7 @@ export const routes: Routes = [
       {
         path: 'seo',
         canActivate: [permissionGuard()],
+        canDeactivate: [seoLeaveGuard],
         loadComponent: () => import('./features/seo/pages/seo/seo').then((m) => m.SeoPage),
         data: {
           permission: 'seo.view',

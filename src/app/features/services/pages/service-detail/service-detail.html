@@ -236,17 +236,16 @@
               <ul class="service-detail__projects">
                 @for (project of relatedProjects(); track project.id) {
                   <li>
-                    <a class="service-detail__project" [routerLink]="['/projects', project.id]">
-                      <app-service-project-card
-                        [title]="text(project.name)"
-                        [summary]="text(project.summary)"
-                        [coverUrl]="project.coverUrl"
-                        [selected]="project.published"
-                        [toggleLabel]="lang.t('project.publish')"
-                        [showToggle]="canPublishProject()"
-                        (selectedChange)="publishProject(project.id, $event)"
-                      />
-                    </a>
+                    <app-service-project-card
+                      [link]="['/projects', project.id]"
+                      [title]="text(project.name)"
+                      [summary]="text(project.summary)"
+                      [coverUrl]="project.coverUrl"
+                      [selected]="project.published"
+                      [toggleLabel]="lang.t('project.publish')"
+                      [showToggle]="canPublishProject()"
+                      (selectedChange)="publishProject(project.id, $event)"
+                    />
                   </li>
                 }
               </ul>

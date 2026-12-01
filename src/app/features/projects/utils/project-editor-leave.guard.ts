@@ -1,8 +1,5 @@
-import type { CanDeactivateFn } from '@angular/router';
+import { createEditorLeaveGuard, type EditorLeaveCheck } from '../../../core/guards/editor-leave.guard';
 
-export interface LeaveCheck {
-  canLeave(): boolean | Promise<boolean>;
-}
+export type LeaveCheck = EditorLeaveCheck;
 
-export const projectEditorLeaveGuard: CanDeactivateFn<LeaveCheck> = (component) =>
-  component ? component.canLeave() : true;
+export const projectEditorLeaveGuard = createEditorLeaveGuard<LeaveCheck>();

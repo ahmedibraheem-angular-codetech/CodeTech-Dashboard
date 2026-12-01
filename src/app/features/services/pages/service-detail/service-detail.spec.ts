@@ -540,7 +540,7 @@ describe('ServiceDetailPage', () => {
         expect(cards[index]?.querySelector('img')?.getAttribute('src')).toBe(
           project?.cover.ar.imageUrl,
         );
-        expect(cards[index]?.querySelector('p-toggleswitch')).not.toBeNull();
+        expect(cards[index]?.querySelector('p-toggleswitch')).toBeNull();
       });
       expect(text(root)).not.toContain('لم تعد متوفرة');
     });

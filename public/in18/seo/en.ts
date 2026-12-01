@@ -22,4 +22,7 @@ export const en = {
   'seo.descriptionPh': 'A Description To Appear In Search Engines',
   'seo.fileType': 'Use A PNG Or JPG Image',
   'seo.fileSize': 'Maximum Size Is 5 MB',
+  'seo.leaveTitle': 'Leave Without Saving?',
+  'seo.leaveMessage': 'You Have Unsaved Changes. If You Leave Now They Will Be Lost.',
+  'seo.leaveConfirm': 'Leave',
 } as const;

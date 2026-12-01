@@ -17,7 +17,7 @@ import { MessageService } from 'primeng/api';
 import { catchError, map, of, switchMap } from 'rxjs';
 
 import { AuthService } from '../../../../core/auth/auth.service';
-import { loadFailureStatus } from '../../../../core/http/api-error';
+import { isApiError, loadFailureStatus } from '../../../../core/http/api-error';
 import { BreadcrumbService } from '../../../../core/services/breadcrumb.service';
 import { LanguageService } from '../../../../core/services/language.service';
 import { NetworkStatusService } from '../../../../core/services/network-status.service';
@@ -335,9 +335,20 @@ export class ServiceDetailPage {
     this.api
       .remove(service.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
-        this.messages.add({ severity: 'success', summary: this.lang.t('service.deleted') });
-        void this.router.navigate(['/services']);
+      .subscribe({
+        next: () => {
+          this.messages.add({ severity: 'success', summary: this.lang.t('service.deleted') });
+          void this.router.navigate(['/services']);
+        },
+        error: (error: unknown) => {
+          this.messages.add({
+            severity: 'error',
+            summary:
+              isApiError(error) && error.serverMessage
+                ? error.serverMessage
+                : this.lang.t('common.error'),
+          });
+        },
       });
   }
 
