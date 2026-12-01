@@ -4,17 +4,19 @@ import Aura from '@primeuix/themes/aura';
 export const AppTheme = definePreset(Aura, {
   semantic: {
     primary: {
-      50: '#eff6ff',
-      100: '#dbeafe',
-      200: '#bfdbfe',
-      300: '#93c5fd',
-      400: '#60a5fa',
-      500: '#2f6fed',
-      600: '#1d4ed8',
-      700: '#1e40af',
-      800: '#1e3a8a',
-      900: '#1e3a70',
-      950: '#0b1b44',
+      // Scale centred on the Figma brand blue #1c81d3 (500). 600/700 reuse the hover/active shades the
+      // buttons already hard-code (#1670b8 / #125f9c) so PrimeNG primaries and `--app-accent` agree (D5).
+      50: '#edf5fb',
+      100: '#d6e8f7',
+      200: '#b0d3f0',
+      300: '#82bae7',
+      400: '#4e9ddd',
+      500: '#1c81d3',
+      600: '#1670b8',
+      700: '#125f9c',
+      800: '#104b7a',
+      900: '#0c3659',
+      950: '#072237',
     },
     formField: {
       borderRadius: '12px',

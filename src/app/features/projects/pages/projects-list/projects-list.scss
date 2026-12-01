@@ -103,7 +103,7 @@
   border: 0;
   border-radius: 16px;
   background: color-mix(in srgb, rgb(28 129 211) 5%, #fff);
-  color: #2f6fed;
+  color: var(--app-accent);
   font-size: 16px;
   text-decoration: none;
   cursor: pointer;
