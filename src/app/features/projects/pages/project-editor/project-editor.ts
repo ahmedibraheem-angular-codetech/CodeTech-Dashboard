@@ -233,11 +233,13 @@ export class ProjectEditor {
   readonly stepId = computed(() => PROJECT_STEPS[this.step()].id);
   readonly wizardSteps = computed(() =>
     this.steps.map((item) => {
-      // Figma edit mode names the second tab "التحديات والأدوات" (add mode keeps its own label).
-      const labelKey =
-        this.mode() === 'edit' && item.labelKey === 'project.step.challenges'
-          ? 'project.step.challengesEdit'
-          : item.labelKey;
+      // Figma edit mode uses shorter tab labels ("التحديات والأدوات", "الحلول ومعرض المشروع");
+      // add mode keeps the stepper labels.
+      const editKeys: Record<string, string> = {
+        'project.step.challenges': 'project.step.challengesEdit',
+        'project.step.solutions': 'project.step.solutionsEdit',
+      };
+      const labelKey = (this.mode() === 'edit' && editKeys[item.labelKey]) || item.labelKey;
       return { id: item.id, label: this.copy(labelKey), labelKey };
     }),
   );

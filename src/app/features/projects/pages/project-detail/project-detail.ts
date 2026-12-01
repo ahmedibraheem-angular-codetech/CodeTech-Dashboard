@@ -78,7 +78,12 @@ export class ProjectDetailPage {
   readonly tabs: readonly PageTab[] = PROJECT_STEPS.filter(({ id }) => id !== 'seo').map(
     ({ id, labelKey }) => ({
       id,
-      labelKey: id === 'challenges' ? 'project.step.challengesEdit' : labelKey,
+      labelKey:
+        id === 'challenges'
+          ? 'project.step.challengesEdit'
+          : id === 'solutions'
+            ? 'project.step.solutionsEdit'
+            : labelKey,
     }),
   );
   private readonly reload = signal(0);

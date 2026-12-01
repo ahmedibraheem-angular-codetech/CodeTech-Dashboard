@@ -10,6 +10,7 @@ export const ar: { [K in keyof typeof en]: string } = {
   'project.crumbManage': 'إدارة مشروع',
   'project.editTitle': 'تعديل بيانات المشروع',
   'project.step.challengesEdit': 'التحديات والأدوات',
+  'project.step.solutionsEdit': 'الحلول ومعرض المشروع',
   'project.galleryDownload': 'تنزيل الصورة',
   'project.galleryDeleteTitle': 'حذف الصورة',
   'project.galleryDeleteMessage': 'هل أنت متأكد من حذف هذه الصورة من المشروع بشكل نهائي؟',

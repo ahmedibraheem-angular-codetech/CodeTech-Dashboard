@@ -8,6 +8,7 @@ export const en = {
   'project.crumbManage': 'Manage Project',
   'project.editTitle': 'Edit Project Data',
   'project.step.challengesEdit': 'Challenges And Tools',
+  'project.step.solutionsEdit': 'Solutions And Gallery',
   'project.galleryDownload': 'Download Image',
   'project.galleryDeleteTitle': 'Delete Image',
   'project.galleryDeleteMessage':

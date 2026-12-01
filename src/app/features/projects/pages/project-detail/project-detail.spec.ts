@@ -131,7 +131,7 @@ describe('ProjectDetailPage', () => {
     expect(tool?.getAttribute('src')).toBeTruthy();
     expect(tool?.getAttribute('src')).not.toBe('');
 
-    openTab(fixture, 'الحلول المقدمة ومعرض');
+    openTab(fixture, 'الحلول ومعرض');
     expect(root.textContent).toContain('الحلول المقدمة');
     expect(root.textContent).toContain('منصة موحدة');
     const solutionsImage = root.querySelector('.detail-photo') as HTMLImageElement | null;
@@ -216,7 +216,7 @@ describe('ProjectDetailPage', () => {
     ).not.toBeNull();
     expect(root.textContent).toContain('تحدي محفوظ');
 
-    openTab(fixture, 'الحلول المقدمة ومعرض');
+    openTab(fixture, 'الحلول ومعرض');
     const solutionThumb = [
       ...root.querySelectorAll('.challenge-grid img, .detail-tabs__media img, .detail-stats img'),
     ].find((image) => image.getAttribute('src') === '/images/solution.png');
@@ -284,7 +284,7 @@ describe('ProjectDetailPage', () => {
     expect(root.textContent).not.toContain('أبرز تحديات المشروع');
     expect(root.querySelectorAll('.challenge-grid li, .detail-tabs__media li')).toHaveLength(0);
 
-    openTab(fixture, 'الحلول المقدمة ومعرض');
+    openTab(fixture, 'الحلول ومعرض');
     expect(root.querySelector('.detail-panel')).toBeNull();
     expect(root.querySelectorAll('.challenge-grid li, .detail-tabs__media li')).toHaveLength(0);
     expect(
@@ -373,7 +373,7 @@ describe('ProjectDetailPage', () => {
     expect(root.textContent).not.toContain('التكامل الرقمي');
     expect(root.querySelector('.detail-panel')).toBeNull();
 
-    openTab(fixture, 'الحلول المقدمة ومعرض');
+    openTab(fixture, 'الحلول ومعرض');
     expect(root.querySelector('.detail-photo')).toBeNull();
 
     openTab(fixture, 'خصائص المشروع');
@@ -409,7 +409,7 @@ describe('ProjectDetailPage', () => {
     expect(labels).toEqual([
       'عن المشروع',
       'التحديات والأدوات',
-      'الحلول المقدمة ومعرض المشروع',
+      'الحلول ومعرض المشروع',
       'خصائص المشروع',
       'النتائج المحققة',
       'الهوية الرقمية',
@@ -511,7 +511,7 @@ describe('ProjectDetailPage', () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
     const fixture = await render('wasly');
     const toast = vi.spyOn(TestBed.inject(MessageService), 'add');
-    openTab(fixture, 'الحلول المقدمة ومعرض المشروع');
+    openTab(fixture, 'الحلول ومعرض المشروع');
     const root: HTMLElement = fixture.nativeElement;
     const download = root.querySelector(
       '.detail-tile__btn:not(.detail-tile__btn--danger)',
@@ -721,7 +721,7 @@ describe('ProjectDetailPage', () => {
       const { project, get } = build();
       const fixture = await render('local', { get });
       const root: HTMLElement = fixture.nativeElement;
-      openTab(fixture, 'الحلول المقدمة ومعرض');
+      openTab(fixture, 'الحلول ومعرض');
       expect(count(root, '.project-detail__gallery--row .detail-tile')).toBe(2);
 
       click(root, '.project-detail__gallery--row .detail-tile__btn--danger');
