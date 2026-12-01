@@ -470,66 +470,6 @@ app-project-editor:not(.project-editor--create)
   display: none;
 }
 
-/* Figma step 2 tools (node 143-218992): clean dropzone above an attachment file pill. */
-app-project-editor
-  app-project-challenges-step
-  .editor-section--tabs:not(.editor-section--split)
-  .uploader {
-  box-sizing: border-box;
-  height: 121px;
-  min-height: 121px;
-  padding: 18px 16px;
-  gap: 12px;
-  border-radius: 16px;
-}
-
-app-project-editor .tool-file {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 10px;
-  padding: 10px 14px;
-  border: 1px solid #edeeee;
-  border-radius: 14px;
-  background: #fff;
-}
-
-app-project-editor .tool-file__thumb {
-  width: 44px;
-  height: 44px;
-  flex-shrink: 0;
-  padding: 4px;
-  border: 1px solid #edeeee;
-  border-radius: 10px;
-  background: #f9fafb;
-  object-fit: contain;
-}
-
-app-project-editor .tool-file__name {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--app-navy);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-app-project-editor .tool-file__remove {
-  display: inline-grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  flex-shrink: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 10px;
-  background: #fceeee;
-  color: var(--app-danger);
-  font-size: 14px;
-  cursor: pointer;
-}
 
 /* Dropzone (Figma inspect: 121px, radius 16, padding 18/16, gap 12), add mode, those three sections. */
 app-project-editor.project-editor--create .editor-section--split .feature-card .uploader,

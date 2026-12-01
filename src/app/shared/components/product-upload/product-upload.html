@@ -25,7 +25,7 @@
   </div>
 }
 <div class="uploader-shell mt-2" [class.uploader-shell--dragging]="dragging()">
-  @if (clearable() && hasMedia()) {
+  @if (clearable() && hasMedia() && (!fileRow() || iconName())) {
     <button
       type="button"
       class="uploader__clear"
@@ -53,12 +53,13 @@
   } @else {
     <label
       class="uploader"
+      [class.uploader--file]="fileRow()"
       [class.is-dragging]="dragging()"
       (dragover)="onDragOver($event)"
       (dragleave)="onDragLeave($event)"
       (drop)="onDrop($event)"
     >
-      @if (url() && !url().startsWith('icon:')) {
+      @if (!fileRow() && url() && !url().startsWith('icon:')) {
         <img class="uploader__preview" [src]="url()" alt="" />
       } @else if (iconName(); as icon) {
         <span class="uploader__mark uploader__mark--icon" aria-hidden="true">
@@ -66,11 +67,46 @@
         </span>
       } @else {
         <span class="uploader__mark" aria-hidden="true">
-          <i class="pi" [class.pi-upload]="actions()" [class.pi-file]="!actions()"></i>
+          @if (fileRow()) {
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <g opacity="0.4">
+                <path
+                  d="M11.9987 22.6667V14.6667L9.33203 17.3334"
+                  stroke="#D1D5DB"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M12 14.6667L14.6667 17.3334"
+                  stroke="#D1D5DB"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </g>
+              <path
+                d="M29.3346 13.3334V20C29.3346 26.6667 26.668 29.3334 20.0013 29.3334H12.0013C5.33464 29.3334 2.66797 26.6667 2.66797 20V12C2.66797 5.33335 5.33464 2.66669 12.0013 2.66669H18.668"
+                stroke="#D1D5DB"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M29.3346 13.3334H24.0013C20.0013 13.3334 18.668 12 18.668 8.00002V2.66669L29.3346 13.3334Z"
+                stroke="#D1D5DB"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          } @else {
+            <i class="pi" [class.pi-upload]="actions()" [class.pi-file]="!actions()"></i>
+          }
         </span>
       }
       <span>{{ copy('uploadHint') }}</span>
-      <small>{{ name() || copy('uploadTypes') }}</small>
+      <small>{{ fileRow() && !iconName() ? copy('uploadTypes') : name() || copy('uploadTypes') }}</small>
       @if (sizeError()) {
         <small class="uploader__error">{{ copy('uploadTooLarge') }}</small>
       }
@@ -81,3 +117,57 @@
     </label>
   }
 </div>
+@if (fileRow() && imageFile()) {
+  <div class="uploader-file">
+    @if (clearable()) {
+      <button
+        type="button"
+        class="uploader__clear"
+        [attr.aria-label]="copy('clearImage')"
+        (click)="clear($event)"
+      >
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <path
+            d="M15.3751 4.5H2.625"
+            stroke="#DC2626"
+            stroke-width="1.125"
+            stroke-linecap="round"
+          />
+          <path
+            d="M14.125 6.375L13.78 11.5493C13.6473 13.5405 13.5809 14.5361 12.9322 15.1431C12.2834 15.75 11.2856 15.75 9.29001 15.75H8.70999C6.71439 15.75 5.71659 15.75 5.06783 15.1431C4.41907 14.5361 4.3527 13.5405 4.21996 11.5493L3.875 6.375"
+            stroke="#DC2626"
+            stroke-width="1.125"
+            stroke-linecap="round"
+          />
+          <path
+            opacity="0.5"
+            d="M7.125 8.25L7.5 12"
+            stroke="#DC2626"
+            stroke-width="1.125"
+            stroke-linecap="round"
+          />
+          <path
+            opacity="0.5"
+            d="M10.875 8.25L10.5 12"
+            stroke="#DC2626"
+            stroke-width="1.125"
+            stroke-linecap="round"
+          />
+          <path
+            opacity="0.5"
+            d="M4.875 4.5C4.91691 4.5 4.93786 4.5 4.95686 4.49952C5.57444 4.48387 6.11927 4.09118 6.32941 3.51024C6.33588 3.49237 6.3425 3.47249 6.35576 3.43273L6.42857 3.21429C6.49073 3.02781 6.52181 2.93457 6.56304 2.8554C6.72751 2.53955 7.03181 2.32023 7.38346 2.26407C7.4716 2.25 7.56988 2.25 7.76645 2.25H10.2336C10.4301 2.25 10.5284 2.25 10.6165 2.26407C10.9682 2.32023 11.2725 2.53955 11.437 2.8554C11.4782 2.93457 11.5093 3.02781 11.5714 3.21429L11.6442 3.43273C11.6575 3.47244 11.6641 3.49238 11.6706 3.51024C11.8807 4.09118 12.4256 4.48387 13.0431 4.49952C13.0621 4.5 13.0831 4.5 13.125 4.5"
+            stroke="#DC2626"
+            stroke-width="1.125"
+          />
+        </svg>
+      </button>
+    }
+    <span class="uploader-file__copy">
+      <span class="uploader-file__name">{{ name() }}</span>
+      @if (fileMeta()) {
+        <span class="uploader-file__meta">{{ fileMeta() }}</span>
+      }
+    </span>
+    <img class="uploader__preview uploader-file__thumb" [src]="url()" alt="" />
+  </div>
+}

@@ -11,6 +11,7 @@ import { ProductUpload } from './product-upload';
       <app-product-upload
         [keyPrefix]="prefix"
         [clearable]="clearable"
+        [fileRow]="fileRow"
         [actions]="actions"
         [name]="name"
         [url]="url"
@@ -23,6 +24,7 @@ import { ProductUpload } from './product-upload';
 class Host {
   prefix = 'product';
   clearable = false;
+  fileRow = true;
   actions = false;
 
   show = true;
@@ -307,6 +309,51 @@ describe('ProductUpload', () => {
 
       expect(revoke).toHaveBeenCalledTimes(2);
       expect(revoke).toHaveBeenLastCalledWith('blob:test/2');
+    });
+  });
+
+  describe('file row', () => {
+    it('keeps the dropzone and shows the uploaded file in a row underneath', () => {
+      const fixture = create((host) => {
+        host.follow = true;
+        host.clearable = true;
+      });
+      const input = fileInput(fixture);
+      const file = new File([new Uint8Array(313 * 1024)], 'sector.png', {
+        type: 'image/png',
+        lastModified: new Date(2026, 7, 31, 12).getTime(),
+      });
+      Object.defineProperty(input, 'files', { value: [file], configurable: true });
+      input.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+
+      const label = fixture.nativeElement.querySelector('label.uploader') as HTMLElement;
+      expect(label.querySelector('img')).toBeNull();
+      expect(label.textContent).toContain('Click To Upload An Image Or Drag And Drop It Here');
+      expect(label.textContent).toContain('PNG,JPG. Maximum Size 5 MB');
+
+      const row = fixture.nativeElement.querySelector('.uploader-file') as HTMLElement;
+      expect(row.querySelector('.uploader-file__name')?.textContent?.trim()).toBe('sector.png');
+      expect(row.querySelector('.uploader-file__meta')?.textContent?.trim()).toBe(
+        '313 KB . 31 Aug, 2026',
+      );
+      expect(row.querySelector('img.uploader__preview')?.getAttribute('src')).toBe('blob:test/1');
+
+      (row.querySelector('.uploader__clear') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('.uploader-file')).toBeNull();
+      expect(label.textContent).toContain('Click To Upload An Image Or Drag And Drop It Here');
+    });
+
+    it('keeps the preview inside the dropzone when the file row is off', () => {
+      const fixture = create((host) => {
+        host.follow = true;
+        host.fileRow = false;
+      });
+      pick(fixture, 'tile.png');
+      const label = fixture.nativeElement.querySelector('label.uploader') as HTMLElement;
+      expect(label.querySelector('img.uploader__preview')?.getAttribute('src')).toBe('blob:test/1');
+      expect(fixture.nativeElement.querySelector('.uploader-file')).toBeNull();
     });
   });
 

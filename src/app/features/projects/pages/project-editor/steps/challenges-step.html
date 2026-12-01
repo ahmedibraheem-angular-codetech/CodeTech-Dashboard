@@ -86,34 +86,12 @@
             [locale]="editor.lang.language()"
             [keyPrefix]="uploadPrefix"
             [actions]="false"
-            [clearable]="false"
-            [name]="''"
-            [url]="''"
+            [clearable]="true"
+            [name]="tool.image[editor.locale()].imageName"
+            [url]="tool.image[editor.locale()].imageUrl"
             (picked)="editor.setMediaImage('tools', index, $event)"
+            (cleared)="editor.clearMediaImage('tools', index)"
           />
-          @if (
-            tool.image[editor.locale()].imageUrl &&
-            !tool.image[editor.locale()].imageUrl.startsWith('icon:')
-          ) {
-            <div class="tool-file">
-              <img
-                class="tool-file__thumb"
-                [src]="tool.image[editor.locale()].imageUrl"
-                [alt]="tool.image[editor.locale()].imageName || editor.copy('project.toolItem')"
-              />
-              <span class="tool-file__name">{{
-                tool.image[editor.locale()].imageName || 'image.png'
-              }}</span>
-              <button
-                type="button"
-                class="tool-file__remove"
-                [attr.aria-label]="editor.copy('project.removeItem')"
-                (click)="editor.clearMediaImage('tools', index)"
-              >
-                <i class="pi pi-trash" aria-hidden="true"></i>
-              </button>
-            </div>
-          }
         </div>
       </app-feature-card>
     }

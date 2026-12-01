@@ -925,20 +925,20 @@ describe('ProjectEditor', () => {
       await settle(fixture);
 
       const toolsSection = root.querySelectorAll('app-project-challenges-step .editor-section')[1]!;
-      expect(toolsSection.querySelector('.uploader__preview')).toBeNull();
-      const attachment = toolsSection.querySelector('.tool-file');
+      expect(toolsSection.querySelector('label.uploader img.uploader__preview')).toBeNull();
+      const attachment = toolsSection.querySelector('.uploader-file');
       expect(attachment).not.toBeNull();
-      expect(attachment?.querySelector('.tool-file__thumb')?.getAttribute('src')).toBe(
+      expect(attachment?.querySelector('.uploader__preview')?.getAttribute('src')).toBe(
         'blob:tool-1',
       );
-      expect(attachment?.querySelector('.tool-file__name')?.textContent?.trim()).toBe(
+      expect(attachment?.querySelector('.uploader-file__name')?.textContent?.trim()).toBe(
         'figma-logo.png',
       );
 
-      attachment?.querySelector<HTMLButtonElement>('.tool-file__remove')?.click();
+      attachment?.querySelector<HTMLButtonElement>('.uploader__clear')?.click();
       await settle(fixture);
 
-      expect(toolsSection.querySelector('.tool-file')).toBeNull();
+      expect(toolsSection.querySelector('.uploader-file')).toBeNull();
       expect(editor.draft().tools[0]?.image.ar.imageUrl).toBe('');
     });
   });

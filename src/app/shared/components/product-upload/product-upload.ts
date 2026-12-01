@@ -15,6 +15,14 @@ import { IMAGE_UPLOAD_TYPES } from '../../utils/image-upload';
 import { ObjectUrls } from './object-urls';
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function formatFileMeta(file: File): string {
+  const kilobytes = Math.max(1, Math.round(file.size / 1024));
+  const date = new Date(file.lastModified);
+  const label = `${date.getDate()} ${MONTHS[date.getMonth()]}, ${date.getFullYear()}`;
+  return `${kilobytes} KB . ${label}`;
+}
 
 @Component({
   selector: 'app-product-upload',
@@ -32,18 +40,28 @@ export class ProductUpload {
   readonly keyPrefix = input('product');
 
   readonly clearable = input(false);
+  /** Figma file row under the dropzone. The projects gallery keeps the in-frame preview. */
+  readonly fileRow = input(true);
   readonly picked = output<{ name: string; url: string }>();
   readonly cleared = output<void>();
   protected readonly source = signal<'upload' | 'library'>('upload');
   protected readonly sizeError = signal(false);
   protected readonly typeError = signal(false);
   protected readonly dragging = signal(false);
+  protected readonly fileMeta = signal('');
 
   protected readonly icons = ICON_LIBRARY_IDS;
 
   private ownedByControl = '';
+  private measuredUrl = '';
 
   constructor() {
+    effect(() => {
+      if (this.url() !== this.measuredUrl) {
+        this.fileMeta.set('');
+      }
+    });
+
     effect(() => {
       const bound = this.url();
       if (bound !== this.ownedByControl) {
@@ -62,6 +80,11 @@ export class ProductUpload {
 
   protected hasMedia(): boolean {
     return this.url().length > 0;
+  }
+
+  protected imageFile(): boolean {
+    const url = this.url();
+    return url.length > 0 && !url.startsWith('icon:');
   }
 
   protected iconName(): string | null {
@@ -103,6 +126,8 @@ export class ProductUpload {
     event.stopPropagation();
     this.sizeError.set(false);
     this.typeError.set(false);
+    this.measuredUrl = '';
+    this.fileMeta.set('');
     this.replaceOwned('');
     this.source.set('upload');
     this.cleared.emit();
@@ -124,6 +149,8 @@ export class ProductUpload {
     }
     this.sizeError.set(false);
     const url = this.objectUrls.create(file);
+    this.measuredUrl = url;
+    this.fileMeta.set(formatFileMeta(file));
     this.replaceOwned(url);
     this.picked.emit({ name: file.name, url });
   }
@@ -152,6 +179,8 @@ export class ProductUpload {
   protected pickIcon(icon: string): void {
     this.sizeError.set(false);
     this.typeError.set(false);
+    this.measuredUrl = '';
+    this.fileMeta.set('');
     this.replaceOwned('');
     this.source.set('library');
     this.picked.emit({ name: icon, url: `icon:${icon}` });
