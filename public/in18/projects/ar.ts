@@ -59,7 +59,7 @@ export const ar: { [K in keyof typeof en]: string } = {
   'project.draft': 'مسودة',
   'project.step.about': 'عن المشروع',
   'project.step.challenges': 'أبرز التحديات والأدوات',
-  'project.step.solutions': 'الحلول ومعرض المشروع',
+  'project.step.solutions': 'الحلول المقدمة ومعرض المشروع',
   'project.step.features': 'خصائص المشروع',
   'project.step.results': 'النتائج المحققة',
   'project.step.identity': 'الهوية الرقمية',
