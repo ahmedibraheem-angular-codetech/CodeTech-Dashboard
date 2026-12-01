@@ -65,17 +65,16 @@
 
   <app-modal
     [(visible)]="editorOpen"
-    [title]="ct('project.page.editStat')"
+    [title]="lang.t('project.page.editStat')"
     icon="pi pi-pencil"
     styleClass="app-modal--wide"
-    [dir]="editorDir()"
     [saving]="saving()"
     [saveDisabled]="!canSave()"
-    [saveLabel]="ct('common.saveChanges')"
-    [cancelLabel]="ct('common.cancel')"
+    [saveLabel]="lang.t('common.saveChanges')"
+    [cancelLabel]="lang.t('common.cancel')"
     (save)="saveNumbers()"
   >
-    <div class="projects-numbers-editor">
+    <div class="projects-numbers-editor" [attr.dir]="editorDir()">
       <app-locale-switch [value]="locale()" (picked)="locale.set($event)" />
 
       <div class="projects-numbers-editor__grid">

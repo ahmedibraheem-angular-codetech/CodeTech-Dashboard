@@ -177,7 +177,7 @@ export class ArticleEditor {
   readonly dir = computed(() => (this.locale() === 'ar' ? 'rtl' : 'ltr'));
 
   readonly title = computed(() =>
-    this.ct(this.mode === 'edit' ? 'knowledge.edit' : 'knowledge.add'),
+    this.lang.t(this.mode === 'edit' ? 'knowledge.edit' : 'knowledge.add'),
   );
 
   readonly categoryOptions = computed(() => {

@@ -150,22 +150,27 @@ export class SocialLinksPage {
   );
 
   readonly updatedLabel = computed(() => {
-    this.locale();
     const site = this.site();
     if (!site?.updatedAt) {
       return '';
     }
-    return this.t('social.lastUpdated').replace(
+    return this.ui('social.lastUpdated').replace(
       '{date}',
-      formatIsoDate(site.updatedAt, this.locale()),
+      formatIsoDate(site.updatedAt, this.lang.language()),
     );
   });
 
   readonly logoPreviewUrl = computed(() => this.site()?.logo.url ?? null);
   readonly logoPreviewName = computed(() => this.site()?.logo.name ?? '');
 
+  /** Bilingual field labels inside the form. */
   t(key: string): string {
     return this.lang.lookup(key, this.locale()) ?? key;
+  }
+
+  /** Page headings and actions stay in the interface language. */
+  ui(key: string): string {
+    return this.lang.t(key);
   }
 
   readonly canUpdate = computed(() => {
@@ -251,8 +256,7 @@ export class SocialLinksPage {
   }
 
   protected channelTitle(channel: SocialChannel): string {
-    this.locale();
-    return this.t(`social.platform.${channel.platform}`);
+    return this.ui(`social.platform.${channel.platform}`);
   }
 
   protected channelUrl(channel: SocialChannel): string {
@@ -260,18 +264,15 @@ export class SocialLinksPage {
   }
 
   protected openLinkLabel(channel: SocialChannel): string {
-    this.locale();
-    return this.t('social.openLink').replace('{name}', this.channelTitle(channel));
+    return this.ui('social.openLink').replace('{name}', this.channelTitle(channel));
   }
 
   protected copyLinkLabel(channel: SocialChannel): string {
-    this.locale();
-    return this.t('social.copyLink').replace('{name}', this.channelTitle(channel));
+    return this.ui('social.copyLink').replace('{name}', this.channelTitle(channel));
   }
 
   protected urlFieldLabel(channel: SocialChannel): string {
-    this.locale();
-    return this.t('social.urlField').replace('{name}', this.channelTitle(channel));
+    return this.ui('social.urlField').replace('{name}', this.channelTitle(channel));
   }
 
   protected onCopyResult(result: SocialLinkCopyResult): void {

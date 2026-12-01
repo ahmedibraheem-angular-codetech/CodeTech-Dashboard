@@ -20,7 +20,10 @@ describe('ServiceEditor', () => {
       expect(editor.locale()).toBe('en');
       expect(panel()?.getAttribute('dir')).toBe('ltr');
       expect(root.textContent).toContain('Service Details');
-      expect(root.textContent).toContain('Why We Need The Service');
+      expect(root.textContent).toContain('لماذا تحتاج للخدمة');
+      expect(root.textContent).toContain('إضافة خدمة جديدة');
+      expect(root.textContent).toContain('التالي');
+      expect(root.textContent).not.toContain('Add A New Service');
       expect(root.textContent).not.toContain('بيانات الخدمة');
     });
 
@@ -40,9 +43,11 @@ describe('ServiceEditor', () => {
         await settle(fixture);
         expect(root.textContent, `step ${step}`).toContain(text);
       }
-      expect(editor.copy('service.next')).toBe('Next');
+      expect(root.textContent).toContain('حلول الخدمة');
+      expect(root.textContent).not.toContain('Service Solutions');
       editor.useLocale('ar');
-      expect(editor.copy('service.next')).toBe('التالي');
+      fixture.detectChanges();
+      expect(root.textContent).toContain('حلول الخدمة');
     });
 
     it('uses the service upload copy and not the product or project copy', async () => {

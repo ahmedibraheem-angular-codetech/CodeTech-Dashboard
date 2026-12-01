@@ -7,14 +7,14 @@
     (retry)="reload()"
   />
 } @else {
-  <section class="page social-page" [attr.dir]="locale() === 'ar' ? 'rtl' : 'ltr'">
-    <app-page-header [title]="t('nav.social')">
+  <section class="page social-page">
+    <app-page-header [title]="ui('nav.social')">
       <app-button
         *appHasPermission="'site_settings.create'"
         icon="pi pi-plus"
         iconPos="end"
         styleClass="app-add-btn"
-        [label]="t('social.addChannel')"
+        [label]="ui('social.addChannel')"
         (clicked)="openAdd()"
       />
     </app-page-header>
@@ -25,7 +25,7 @@
       <article class="social-panel social-panel--details">
         <header class="social-panel__head">
           <span class="social-panel__icon" aria-hidden="true"><i class="pi pi-file"></i></span>
-          <h2>{{ t('social.siteDetails') }}</h2>
+          <h2>{{ ui('social.siteDetails') }}</h2>
         </header>
         <form class="social-fields social-panel__shell" [formGroup]="form">
           <label class="field">
@@ -80,7 +80,7 @@
       <article class="social-panel social-panel--image">
         <header class="social-panel__head">
           <span class="social-panel__icon" aria-hidden="true"><i class="pi pi-image"></i></span>
-          <h2>{{ t('social.uploadImage') }}</h2>
+          <h2>{{ ui('social.uploadImage') }}</h2>
         </header>
         <div class="social-panel__shell">
           <label class="social-upload">
@@ -90,7 +90,7 @@
             @if (logoPreviewUrl(); as imageUrl) {
               <img [src]="imageUrl" [alt]="logoPreviewName()" />
             } @else {
-              <span class="social-upload__empty">{{ t('social.uploadHint') }}</span>
+              <span class="social-upload__empty">{{ ui('social.uploadHint') }}</span>
             }
             @if (canUpdate()) {
               <span class="social-upload__badge" aria-hidden="true">
@@ -105,7 +105,7 @@
     <article class="social-panel social-panel--location">
       <header class="social-panel__head">
         <span class="social-panel__icon" aria-hidden="true"><i class="pi pi-map-marker"></i></span>
-        <h2>{{ t('social.location') }}</h2>
+        <h2>{{ ui('social.location') }}</h2>
       </header>
       <div class="social-panel__shell">
         <div class="social-location">
@@ -145,7 +145,7 @@
             <iframe
               class="social-map__frame"
               [src]="mapEmbedUrl()"
-              [title]="t('social.location')"
+              [title]="ui('social.location')"
               loading="lazy"
               referrerpolicy="no-referrer-when-downgrade"
               allowfullscreen
@@ -158,7 +158,7 @@
     <section class="social-panel social-panel--links social-links">
       <header class="social-panel__head social-links__head">
         <span class="social-panel__icon" aria-hidden="true"><i class="pi pi-link"></i></span>
-        <h2>{{ t('social.communicationLinks') }}</h2>
+        <h2>{{ ui('social.communicationLinks') }}</h2>
       </header>
       <div class="social-links__grid">
         @for (channel of channels(); track channel.id) {
@@ -166,8 +166,8 @@
             [channel]="channel"
             [title]="channelTitle(channel)"
             [url]="channelUrl(channel)"
-            [editLabel]="t('social.edit')"
-            [deleteLabel]="t('social.delete')"
+            [editLabel]="ui('social.edit')"
+            [deleteLabel]="ui('social.delete')"
             [openLabel]="openLinkLabel(channel)"
             [copyLabel]="copyLinkLabel(channel)"
             [urlFieldLabel]="urlFieldLabel(channel)"
@@ -191,14 +191,14 @@
             icon="pi pi-save"
             iconPos="start"
             styleClass="social-page__save"
-            [label]="t('common.saveChanges')"
+            [label]="ui('common.saveChanges')"
             [loading]="saving()"
             (clicked)="save()"
           />
           <app-button
             variant="outlined"
             styleClass="social-page__cancel"
-            [label]="t('common.cancel')"
+            [label]="ui('common.cancel')"
             [disabled]="saving()"
             (clicked)="cancel()"
           />

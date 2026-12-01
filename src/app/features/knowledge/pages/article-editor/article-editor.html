@@ -5,7 +5,7 @@
         styleClass="kb-editor__primary"
         [icon]="justSaved() ? 'pi pi-pencil' : 'pi pi-save'"
         iconPos="end"
-        [label]="justSaved() ? ct('knowledge.edit') : ct('common.saveChanges')"
+        [label]="justSaved() ? lang.t('knowledge.edit') : lang.t('common.saveChanges')"
         [loading]="saving()"
         [disabled]="status() !== 'ready'"
         (clicked)="save()"
@@ -15,7 +15,7 @@
         variant="outlined"
         icon="pi pi-undo"
         iconPos="end"
-        [label]="ct('knowledge.undo')"
+        [label]="lang.t('knowledge.undo')"
         [disabled]="saving() || status() !== 'ready'"
         (clicked)="undo()"
       />
@@ -25,7 +25,7 @@
         variant="outlined"
         [icon]="article()?.featured ? 'pi pi-star-fill' : 'pi pi-star'"
         iconPos="end"
-        [label]="ct(article()?.featured ? 'knowledge.unfeature' : 'knowledge.feature')"
+        [label]="lang.t(article()?.featured ? 'knowledge.unfeature' : 'knowledge.feature')"
         [disabled]="saving() || status() !== 'ready'"
         (clicked)="toggleFeatured()"
       />
@@ -36,7 +36,7 @@
         [outlined]="true"
         icon="pi pi-trash"
         iconPos="end"
-        [label]="ct('knowledge.delete')"
+        [label]="lang.t('knowledge.delete')"
         [disabled]="saving() || status() !== 'ready'"
         (clicked)="remove()"
       />
@@ -45,7 +45,7 @@
         styleClass="kb-editor__primary"
         icon="pi pi-send"
         iconPos="end"
-        [label]="ct('knowledge.publish')"
+        [label]="lang.t('knowledge.publish')"
         [loading]="saving()"
         (clicked)="publish()"
       />
@@ -54,7 +54,7 @@
         variant="outlined"
         icon="pi pi-file"
         iconPos="end"
-        [label]="ct('knowledge.saveDraft')"
+        [label]="lang.t('knowledge.saveDraft')"
         [disabled]="saving()"
         (clicked)="saveDraft()"
       />

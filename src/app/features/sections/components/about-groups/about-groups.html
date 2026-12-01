@@ -135,11 +135,11 @@
 
 <app-modal
   [(visible)]="editorOpen"
-  [title]="ct(modalTitle())"
+  [title]="lang.t(modalTitle())"
   [icon]="icon()"
   [saving]="saving()"
-  [saveLabel]="ct('common.saveChanges')"
-  [cancelLabel]="ct('common.cancel')"
+  [saveLabel]="lang.t('common.saveChanges')"
+  [cancelLabel]="lang.t('common.cancel')"
   (save)="save()"
 >
   <div class="block-form">

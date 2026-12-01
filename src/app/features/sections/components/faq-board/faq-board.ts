@@ -137,21 +137,17 @@ export class FaqBoard {
   readonly editorTitle = computed(() => {
     switch (this.editor()) {
       case 'create':
-        return this.ct('faq.createTitle');
+        return this.lang.t('faq.createTitle');
       case 'edit':
-        return this.ct('faq.editTitle');
+        return this.lang.t('faq.editTitle');
       case 'create-category':
-        return this.ct('faq.createCategoryTitle');
+        return this.lang.t('faq.createCategoryTitle');
       case 'edit-category':
-        return this.ct('faq.editCategoryTitle');
+        return this.lang.t('faq.editCategoryTitle');
       default:
         return '';
     }
   });
-
-  protected ct(key: string): string {
-    return this.lang.lookup(key, this.editorLocale()) ?? this.lang.t(key);
-  }
 
   readonly editorIcon = computed(() => {
     const mode = this.editor();
@@ -167,15 +163,15 @@ export class FaqBoard {
   readonly editorSaveLabel = computed(() => {
     const mode = this.editor();
     if (mode === 'create') {
-      return this.ct('faq.addQuestion');
+      return this.lang.t('faq.addQuestion');
     }
     if (mode === 'create-category') {
-      return this.ct('faq.addCategoryAction');
+      return this.lang.t('faq.addCategoryAction');
     }
     if (mode === 'edit-category') {
-      return this.ct('faq.saveCategory');
+      return this.lang.t('faq.saveCategory');
     }
-    return this.ct('common.saveChanges');
+    return this.lang.t('common.saveChanges');
   });
 
   readonly editorSaveIcon = computed(() =>

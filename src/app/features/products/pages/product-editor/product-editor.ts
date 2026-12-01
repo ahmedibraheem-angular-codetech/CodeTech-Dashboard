@@ -249,10 +249,10 @@ export class ProductEditor {
       return;
     }
     const accepted = await this.confirm().ask({
-      title: this.copy('product.deleteTitle'),
-      message: this.copy('product.deleteMessage'),
-      confirmLabel: this.copy('about.delete'),
-      cancelLabel: this.copy('common.cancel'),
+      title: this.ui('product.deleteTitle'),
+      message: this.ui('product.deleteMessage'),
+      confirmLabel: this.ui('about.delete'),
+      cancelLabel: this.ui('common.cancel'),
       danger: true,
     });
     if (!accepted) {
@@ -263,11 +263,11 @@ export class ProductEditor {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
-          this.messages.add({ severity: 'success', summary: this.copy('product.deleted') });
+          this.messages.add({ severity: 'success', summary: this.ui('product.deleted') });
           this.leaveForList();
         },
         error: () => {
-          this.messages.add({ severity: 'error', summary: this.copy('common.error') });
+          this.messages.add({ severity: 'error', summary: this.ui('common.error') });
         },
       });
   }
@@ -276,23 +276,23 @@ export class ProductEditor {
   readonly wizardSteps = computed(() =>
     this.steps.map((item) => ({
       id: item.id,
-      label: this.copy(item.labelKey),
+      label: this.ui(item.labelKey),
       labelKey: item.labelKey,
     })),
   );
   readonly shellLabels = computed<EditorShellLabels>(() => ({
-    saveDraft: this.copy('product.saveDraft'),
-    publish: this.copy('product.publish'),
-    unpublish: this.copy('product.unpublish'),
-    save: this.copy(this.mode() === 'edit' ? 'common.saveChanges' : 'common.save'),
-    remove: this.copy('about.delete'),
-    undo: this.copy('product.undo'),
-    next: this.copy('product.next'),
-    previous: this.copy('product.previous'),
-    finish: this.copy('product.finish'),
-    loading: this.copy('common.loading'),
-    missing: this.copy('product.notFound'),
-    error: this.copy('common.error'),
+    saveDraft: this.ui('product.saveDraft'),
+    publish: this.ui('product.publish'),
+    unpublish: this.ui('product.unpublish'),
+    save: this.ui(this.mode() === 'edit' ? 'common.saveChanges' : 'common.save'),
+    remove: this.ui('about.delete'),
+    undo: this.ui('product.undo'),
+    next: this.ui('product.next'),
+    previous: this.ui('product.previous'),
+    finish: this.ui('product.finish'),
+    loading: this.ui('common.loading'),
+    missing: this.ui('product.notFound'),
+    error: this.ui('common.error'),
   }));
   readonly lastStep = computed(() => this.step() === PRODUCT_STEPS.length - 1);
 
@@ -347,8 +347,14 @@ export class ProductEditor {
     return readLocale(value, this.locale());
   }
 
+  /** Labels and placeholders inside the form. The locale switch changes these only. */
   copy(key: string): string {
     return this.lang.lookup(key, this.locale()) ?? key;
+  }
+
+  /** Title, tabs, and actions stay in the interface language. */
+  ui(key: string): string {
+    return this.lang.t(key);
   }
 
   useLocale(language: AppLanguage): void {
@@ -376,10 +382,10 @@ export class ProductEditor {
     this.undoing = true;
     try {
       const accepted = await this.confirm().ask({
-        title: this.copy('product.undoTitle'),
-        message: this.copy('product.undoMessage'),
-        confirmLabel: this.copy('product.undoConfirm'),
-        cancelLabel: this.copy('common.cancel'),
+        title: this.ui('product.undoTitle'),
+        message: this.ui('product.undoMessage'),
+        confirmLabel: this.ui('product.undoConfirm'),
+        cancelLabel: this.ui('common.cancel'),
         danger: true,
       });
       if (!accepted || this.saving() || !this.dirty()) {
@@ -395,7 +401,7 @@ export class ProductEditor {
       this.objectUrls.abandon(stale);
       this.nameError.set(false);
       this.serverErrors.set({});
-      this.messages.add({ severity: 'info', summary: this.copy('product.undone') });
+      this.messages.add({ severity: 'info', summary: this.ui('product.undone') });
     } finally {
       this.undoing = false;
     }
@@ -407,10 +413,10 @@ export class ProductEditor {
       return true;
     }
     return this.confirm().ask({
-      title: this.copy('product.leaveTitle'),
-      message: this.copy('product.leaveMessage'),
-      confirmLabel: this.copy('product.leaveConfirm'),
-      cancelLabel: this.copy('common.cancel'),
+      title: this.ui('product.leaveTitle'),
+      message: this.ui('product.leaveMessage'),
+      confirmLabel: this.ui('product.leaveConfirm'),
+      cancelLabel: this.ui('common.cancel'),
       danger: true,
     });
   }
@@ -441,10 +447,10 @@ export class ProductEditor {
 
   async confirmDraft(): Promise<void> {
     const accepted = await this.confirm().ask({
-      title: this.copy('product.draftConfirmTitle'),
-      message: this.copy('product.draftConfirmMessage'),
-      confirmLabel: this.copy('common.save'),
-      cancelLabel: this.copy('common.cancel'),
+      title: this.ui('product.draftConfirmTitle'),
+      message: this.ui('product.draftConfirmMessage'),
+      confirmLabel: this.ui('common.save'),
+      cancelLabel: this.ui('common.cancel'),
       neutral: true,
     });
     if (accepted) {

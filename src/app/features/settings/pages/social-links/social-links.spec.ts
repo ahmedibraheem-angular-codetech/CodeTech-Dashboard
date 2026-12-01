@@ -255,7 +255,7 @@ describe('SocialLinksPage', () => {
     expect(toast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'error' }));
   });
 
-  it('switches section direction, copy, and bilingual drafts with the locale switch', async () => {
+  it('switches bilingual form fields without changing the rest of the page', async () => {
     const fixture = await render();
     const root: HTMLElement = fixture.nativeElement;
     const page = fixture.componentInstance as unknown as {
@@ -265,23 +265,23 @@ describe('SocialLinksPage', () => {
       t: (key: string) => string;
     };
 
-    const section = root.querySelector('.social-page');
-    expect(section?.getAttribute('dir')).toBe('rtl');
+    const description = root.querySelector<HTMLTextAreaElement>('[formcontrolname="description"]');
     expect(root.querySelector('h1')?.textContent).toContain('روابط التواصل الاجتماعي');
     expect(page.locale()).toBe('ar');
-    expect(page.t('social.siteDetails')).toBe('تفاصيل الموقع');
+    expect(description?.getAttribute('dir')).toBe('rtl');
+    expect(page.t('social.siteDescription')).toBe('وصف الموقع');
 
     page.setLocale('en');
     fixture.detectChanges();
 
     expect(page.locale()).toBe('en');
-    expect(section?.getAttribute('dir')).toBe('ltr');
-    expect(page.t('social.siteDetails')).toBe('Site Details');
+    expect(description?.getAttribute('dir')).toBe('ltr');
+    expect(page.t('social.siteDescription')).toBe('Site Description');
     expect(page.form.controls.description.value).toMatch(/CodeTech/);
     expect(page.form.controls.locationName.value).toBe('Kingdom of Saudi Arabia');
-    expect(root.querySelector('h1')?.textContent).toContain('Social Links');
-    expect(root.textContent).toContain('Site Details');
-    expect(root.textContent).toContain('Edit');
+    expect(root.querySelector('h1')?.textContent).toContain('روابط التواصل الاجتماعي');
+    expect(root.textContent).toContain('تفاصيل الموقع');
+    expect(root.textContent).not.toContain('Site Details');
   });
 
   it('does not call site settings when saving a social channel', async () => {

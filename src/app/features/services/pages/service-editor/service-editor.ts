@@ -153,18 +153,18 @@ export class ServiceEditor {
       })),
   );
   readonly shellLabels = computed<EditorShellLabels>(() => ({
-    saveDraft: this.copy('service.saveDraft'),
-    publish: this.copy('service.publish'),
-    unpublish: this.copy('service.unpublish'),
-    save: this.copy(this.mode() === 'edit' ? 'service.saveChanges' : 'common.save'),
-    remove: this.copy('about.delete'),
-    undo: this.copy('service.undo'),
-    next: this.copy('service.next'),
-    previous: this.copy('service.previous'),
-    finish: this.copy('service.finish'),
-    loading: this.copy('common.loading'),
-    missing: this.copy('service.notFound'),
-    error: this.copy('common.error'),
+    saveDraft: this.ui('service.saveDraft'),
+    publish: this.ui('service.publish'),
+    unpublish: this.ui('service.unpublish'),
+    save: this.ui(this.mode() === 'edit' ? 'service.saveChanges' : 'common.save'),
+    remove: this.ui('about.delete'),
+    undo: this.ui('service.undo'),
+    next: this.ui('service.next'),
+    previous: this.ui('service.previous'),
+    finish: this.ui('service.finish'),
+    loading: this.ui('common.loading'),
+    missing: this.ui('service.notFound'),
+    error: this.ui('common.error'),
   }));
   readonly lastStep = computed(() => this.step() === SERVICE_STEPS.length - 1);
 
@@ -221,8 +221,14 @@ export class ServiceEditor {
     return readLocale(value, this.locale());
   }
 
+  /** Labels and placeholders inside the form. The locale switch changes these only. */
   copy(key: string): string {
     return this.lang.lookup(key, this.locale()) ?? key;
+  }
+
+  /** Title, tabs, and actions stay in the interface language. */
+  ui(key: string): string {
+    return this.lang.t(key);
   }
 
   useLocale(language: AppLanguage): void {
@@ -232,7 +238,7 @@ export class ServiceEditor {
   private stepLabel(item: { id: string; labelKey: string }): { label: string; labelKey: string } {
     const labelKey =
       this.mode() === 'edit' && item.id === 'sectors' ? 'service.step.sectorsFaq' : item.labelKey;
-    return { label: this.copy(labelKey), labelKey };
+    return { label: this.ui(labelKey), labelKey };
   }
 
   readonly canDelete = computed(() => {
@@ -250,10 +256,10 @@ export class ServiceEditor {
       return;
     }
     const accepted = await this.confirm().ask({
-      title: this.copy('service.deleteTitle'),
-      message: this.copy('service.deleteMessage'),
-      confirmLabel: this.copy('about.delete'),
-      cancelLabel: this.copy('common.cancel'),
+      title: this.ui('service.deleteTitle'),
+      message: this.ui('service.deleteMessage'),
+      confirmLabel: this.ui('about.delete'),
+      cancelLabel: this.ui('common.cancel'),
       danger: true,
     });
     if (!accepted) {
@@ -263,7 +269,7 @@ export class ServiceEditor {
       .remove(id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
-        this.messages.add({ severity: 'success', summary: this.copy('service.deleted') });
+        this.messages.add({ severity: 'success', summary: this.ui('service.deleted') });
         void this.router.navigate(['/services']);
       });
   }
@@ -307,10 +313,10 @@ export class ServiceEditor {
 
   async confirmDraft(): Promise<void> {
     const accepted = await this.confirm().ask({
-      title: this.copy('service.draftConfirmTitle'),
-      message: this.copy('service.draftConfirmMessage'),
-      confirmLabel: this.copy('common.save'),
-      cancelLabel: this.copy('common.cancel'),
+      title: this.ui('service.draftConfirmTitle'),
+      message: this.ui('service.draftConfirmMessage'),
+      confirmLabel: this.ui('common.save'),
+      cancelLabel: this.ui('common.cancel'),
       neutral: true,
     });
     if (accepted) {

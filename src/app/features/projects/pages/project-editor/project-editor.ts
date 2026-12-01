@@ -206,10 +206,10 @@ export class ProjectEditor {
       return;
     }
     const accepted = await this.confirm().ask({
-      title: this.copy('project.deleteTitle'),
-      message: this.copy('project.deleteMessage'),
-      confirmLabel: this.copy('about.delete'),
-      cancelLabel: this.copy('common.cancel'),
+      title: this.ui('project.deleteTitle'),
+      message: this.ui('project.deleteMessage'),
+      confirmLabel: this.ui('about.delete'),
+      cancelLabel: this.ui('common.cancel'),
       danger: true,
     });
     if (!accepted) {
@@ -220,12 +220,12 @@ export class ProjectEditor {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
-          this.messages.add({ severity: 'success', summary: this.copy('project.deleted') });
+          this.messages.add({ severity: 'success', summary: this.ui('project.deleted') });
           this.leaving = true;
           void this.router.navigate(['/projects']);
         },
         error: () => {
-          this.messages.add({ severity: 'error', summary: this.copy('common.error') });
+          this.messages.add({ severity: 'error', summary: this.ui('common.error') });
         },
       });
   }
@@ -240,22 +240,22 @@ export class ProjectEditor {
         'project.step.solutions': 'project.step.solutionsEdit',
       };
       const labelKey = (this.mode() === 'edit' && editKeys[item.labelKey]) || item.labelKey;
-      return { id: item.id, label: this.copy(labelKey), labelKey };
+      return { id: item.id, label: this.ui(labelKey), labelKey };
     }),
   );
   readonly shellLabels = computed<EditorShellLabels>(() => ({
-    saveDraft: this.copy('project.saveDraft'),
-    publish: this.copy('project.publish'),
-    unpublish: this.copy('project.unpublish'),
-    save: this.copy(this.mode() === 'edit' ? 'common.saveChanges' : 'common.save'),
-    remove: this.copy('about.delete'),
-    undo: this.copy('project.undo'),
-    next: this.copy('project.next'),
-    previous: this.copy('project.previous'),
-    finish: this.copy('project.finish'),
-    loading: this.copy('common.loading'),
-    missing: this.copy('project.notFound'),
-    error: this.copy('common.error'),
+    saveDraft: this.ui('project.saveDraft'),
+    publish: this.ui('project.publish'),
+    unpublish: this.ui('project.unpublish'),
+    save: this.ui(this.mode() === 'edit' ? 'common.saveChanges' : 'common.save'),
+    remove: this.ui('about.delete'),
+    undo: this.ui('project.undo'),
+    next: this.ui('project.next'),
+    previous: this.ui('project.previous'),
+    finish: this.ui('project.finish'),
+    loading: this.ui('common.loading'),
+    missing: this.ui('project.notFound'),
+    error: this.ui('common.error'),
   }));
   readonly lastStep = computed(() => this.step() === PROJECT_STEPS.length - 1);
 
@@ -310,9 +310,14 @@ export class ProjectEditor {
     return readLocale(value, this.locale());
   }
 
-  /** Editor chrome follows the interface language; only field values follow `locale()`. */
+  /** Labels and placeholders inside the form. The locale switch changes these only. */
   copy(key: string): string {
-    return this.lang.lookup(key, this.lang.language()) ?? key;
+    return this.lang.lookup(key, this.locale()) ?? key;
+  }
+
+  /** Title, tabs, and actions stay in the interface language. */
+  ui(key: string): string {
+    return this.lang.t(key);
   }
 
   useLocale(language: AppLanguage): void {
@@ -325,7 +330,7 @@ export class ProjectEditor {
       return;
     }
     if (!this.dirty()) {
-      this.messages.add({ severity: 'info', summary: this.copy('project.nothingToUndo') });
+      this.messages.add({ severity: 'info', summary: this.ui('project.nothingToUndo') });
       return;
     }
     const current = this.draft();
@@ -335,7 +340,7 @@ export class ProjectEditor {
     this.objectUrls.abandon(current);
     this.nameError.set(false);
     this.serverErrors.set({});
-    this.messages.add({ severity: 'info', summary: this.copy('project.undone') });
+    this.messages.add({ severity: 'info', summary: this.ui('project.undone') });
   }
 
   /** Route guard hook: asks before unsaved changes are dropped. */
@@ -344,10 +349,10 @@ export class ProjectEditor {
       return true;
     }
     return this.confirm().ask({
-      title: this.copy('project.leaveTitle'),
-      message: this.copy('project.leaveMessage'),
-      confirmLabel: this.copy('project.leaveConfirm'),
-      cancelLabel: this.copy('common.cancel'),
+      title: this.ui('project.leaveTitle'),
+      message: this.ui('project.leaveMessage'),
+      confirmLabel: this.ui('project.leaveConfirm'),
+      cancelLabel: this.ui('common.cancel'),
       danger: true,
     });
   }
@@ -378,10 +383,10 @@ export class ProjectEditor {
 
   async confirmDraft(): Promise<void> {
     const accepted = await this.confirm().ask({
-      title: this.copy('project.draftConfirmTitle'),
-      message: this.copy('project.draftConfirmMessage'),
-      confirmLabel: this.copy('common.save'),
-      cancelLabel: this.copy('common.cancel'),
+      title: this.ui('project.draftConfirmTitle'),
+      message: this.ui('project.draftConfirmMessage'),
+      confirmLabel: this.ui('common.save'),
+      cancelLabel: this.ui('common.cancel'),
       neutral: true,
     });
     if (accepted) {
@@ -634,10 +639,10 @@ export class ProjectEditor {
 
   async confirmRemoveGallery(index: number): Promise<void> {
     const accepted = await this.confirm().ask({
-      title: this.copy('project.galleryDeleteTitle'),
-      message: this.copy('project.galleryDeleteMessage'),
-      confirmLabel: this.copy('about.delete'),
-      cancelLabel: this.copy('common.cancel'),
+      title: this.ui('project.galleryDeleteTitle'),
+      message: this.ui('project.galleryDeleteMessage'),
+      confirmLabel: this.ui('about.delete'),
+      cancelLabel: this.ui('common.cancel'),
       danger: true,
     });
     if (accepted) {

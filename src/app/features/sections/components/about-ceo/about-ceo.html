@@ -67,11 +67,11 @@
 
 <app-modal
   [(visible)]="editorOpen"
-  [title]="ct('about.ceo')"
+  [title]="lang.t('about.ceo')"
   icon="pi pi-user"
   [saving]="saving()"
-  [saveLabel]="ct('common.saveChanges')"
-  [cancelLabel]="ct('common.cancel')"
+  [saveLabel]="lang.t('common.saveChanges')"
+  [cancelLabel]="lang.t('common.cancel')"
   (save)="save()"
 >
   <div class="block-form">

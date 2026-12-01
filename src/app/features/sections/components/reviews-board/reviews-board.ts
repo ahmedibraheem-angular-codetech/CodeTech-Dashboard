@@ -204,16 +204,12 @@ export class ReviewsBoard {
   readonly editorLocale = signal<AppLanguage>(this.lang.language());
 
   readonly editorTitle = computed(() =>
-    this.editor() === 'edit' ? this.ct('review.editTitle') : this.ct('review.createTitle'),
+    this.editor() === 'edit' ? this.lang.t('review.editTitle') : this.lang.t('review.createTitle'),
   );
 
   readonly editorSaveLabel = computed(() =>
-    this.editor() === 'edit' ? this.ct('common.saveChanges') : this.ct('review.addSubmit'),
+    this.editor() === 'edit' ? this.lang.t('common.saveChanges') : this.lang.t('review.addSubmit'),
   );
-
-  protected ct(key: string): string {
-    return this.lang.lookup(key, this.editorLocale()) ?? this.lang.t(key);
-  }
 
   readonly editorSaveIcon = computed(() =>
     this.editor() === 'edit' ? 'pi pi-save' : 'pi pi-plus',

@@ -65,9 +65,9 @@ export class ProductsPageManage {
   protected readonly editorTitle = computed(() => {
     const edit = this.editorMode() === 'edit';
     if (this.editorKind() === 'feature') {
-      return this.ct(edit ? 'product.page.editFeature' : 'product.page.addFeature');
+      return this.lang.t(edit ? 'product.page.editFeature' : 'product.page.addFeature');
     }
-    return this.ct(edit ? 'product.page.editSector' : 'product.page.addSector');
+    return this.lang.t(edit ? 'product.page.editSector' : 'product.page.addSector');
   });
   readonly locale = signal<AppLanguage>(this.lang.language());
   readonly draftFeature = signal<ProductsPageFeature>(productsPageFeature());
@@ -82,10 +82,6 @@ export class ProductsPageManage {
 
   protected text(value: { ar: string; en: string }): string {
     return readLocale(value, this.locale());
-  }
-
-  protected ct(key: string): string {
-    return this.lang.lookup(key, this.locale()) ?? this.lang.t(key);
   }
 
   protected openFeature(feature?: ProductsPageFeature): void {
@@ -106,12 +102,12 @@ export class ProductsPageManage {
 
   protected saveLabel(): string {
     if (this.editorKind() === 'feature' && this.editorMode() === 'create') {
-      return this.ct('product.page.addFeatureAction');
+      return this.lang.t('product.page.addFeatureAction');
     }
     if (this.editorKind() === 'sector' && this.editorMode() === 'create') {
-      return this.ct('product.page.addSectorAction');
+      return this.lang.t('product.page.addSectorAction');
     }
-    return this.ct('common.saveChanges');
+    return this.lang.t('common.saveChanges');
   }
 
   protected saveEditor(): void {

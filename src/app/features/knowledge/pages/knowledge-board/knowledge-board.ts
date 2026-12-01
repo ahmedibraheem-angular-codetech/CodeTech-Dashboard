@@ -162,18 +162,14 @@ export class KnowledgeBoard {
   readonly editorLocale = signal<AppLanguage>(this.lang.language());
 
   readonly editorTitle = computed(() =>
-    this.ct(
+    this.lang.t(
       this.editor() === 'edit' ? 'knowledge.editCategoryTitle' : 'knowledge.createCategoryTitle',
     ),
   );
 
   readonly editorSaveLabel = computed(() =>
-    this.ct(this.editor() === 'edit' ? 'knowledge.saveCategory' : 'knowledge.addCategoryAction'),
+    this.lang.t(this.editor() === 'edit' ? 'knowledge.saveCategory' : 'knowledge.addCategoryAction'),
   );
-
-  protected ct(key: string): string {
-    return this.lang.lookup(key, this.editorLocale()) ?? this.lang.t(key);
-  }
 
   constructor() {
     effect(() => {
