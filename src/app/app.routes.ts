@@ -405,7 +405,7 @@ export const routes: Routes = [
               ),
             data: {
               permission: 'services.view',
-              breadcrumb: 'service.step.why',
+              breadcrumb: ':id',
               titleKey: 'nav.services',
             },
           },

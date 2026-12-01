@@ -96,7 +96,7 @@ describe('ServiceDetailPage', () => {
             {
               path: 'services/:id',
               component: ServiceDetailPage,
-              data: { breadcrumb: 'service.step.why' },
+              data: { breadcrumb: ':id' },
             },
           ],
           withComponentInputBinding(),
@@ -640,12 +640,22 @@ describe('ServiceDetailPage', () => {
   describe('breadcrumb', () => {
     const lastCrumb = () => TestBed.inject(BreadcrumbService).crumbs().at(-1)?.key;
 
-    it('ends with the generic service details label, not the service name', async () => {
+    it('ends with the service name (Figma parity), following the shown service', async () => {
       const { harness } = await open('/services/web-development');
-      expect(lastCrumb()).toBe('service.step.why');
+      expect(lastCrumb()).toBe('تطوير المواقع الإلكترونية');
       await harness.navigateByUrl('/services/mobile-apps');
       await settle(harness);
-      expect(lastCrumb()).toBe('service.step.why');
+      expect(lastCrumb()).toBe('تطوير تطبيقات الجوال');
+    });
+
+    it('does not leave the old service label behind', async () => {
+      const { harness } = await open('/services/web-development');
+      await harness.navigateByUrl('/services/mobile-apps');
+      await settle(harness);
+      const keys = TestBed.inject(BreadcrumbService)
+        .crumbs()
+        .map((crumb) => crumb.key);
+      expect(keys).not.toContain('تطوير المواقع الإلكترونية');
     });
   });
 
