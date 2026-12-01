@@ -10,8 +10,8 @@ app-services-page {
 
 .services-board app-page-header .page-header .mt-3 {
   margin-top: 10px !important;
-  color: #9aa4b5;
-  font-size: 9.6px;
+  // Same subtitle as the Products/Projects boards (shared `.muted`: --app-muted, --app-font-sm) instead of
+  // the former 9.6px #9aa4b5 (D2: unreadable, ~2.5:1 contrast).
   line-height: 1.4;
 }
 
@@ -28,8 +28,8 @@ app-services-page {
 .services-board__title {
   margin: 0;
   color: var(--app-text);
-  font-size: 17px;
-  font-weight: 500;
+  font-size: 20px;
+  font-weight: 700;
   line-height: 38px;
 }
 
