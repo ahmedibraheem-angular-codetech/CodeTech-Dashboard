@@ -150,12 +150,25 @@ export class ProjectDetailPage {
     }
   }
 
-  /** TEMPORARY local toggle until a feature endpoint exists. */
-  protected toggleFeatured(): void {
+  /** TEMPORARY local toggle until a feature endpoint exists. Confirm before featuring. */
+  protected async toggleFeatured(): Promise<void> {
     const project = this.item();
-    if (project) {
-      this.localEdits.toggleFeatured(project.id);
+    if (!project) {
+      return;
     }
+    if (!this.localEdits.featured()) {
+      const accepted = await this.confirm().ask({
+        title: this.lang.t('project.featureConfirmTitle'),
+        message: this.lang.t('project.featureConfirmMessage'),
+        confirmLabel: this.lang.t('project.featureConfirm'),
+        cancelLabel: this.lang.t('common.cancel'),
+        featured: true,
+      });
+      if (!accepted) {
+        return;
+      }
+    }
+    this.localEdits.toggleFeatured(project.id);
   }
 
   /** TEMPORARY: confirms, then hides the item locally. Nothing is sent to the backend. */

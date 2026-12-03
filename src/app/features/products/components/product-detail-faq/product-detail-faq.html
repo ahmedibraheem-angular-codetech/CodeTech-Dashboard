@@ -4,7 +4,11 @@
       <h2>{{ lang.t('product.whyChoose') }}</h2>
       <span class="icon-badge"><i class="pi pi-star" aria-hidden="true"></i></span>
     </header>
-    <app-detail-points [items]="product().highlights" [locale]="locale()" />
+    <app-detail-points
+      [items]="product().highlights"
+      [locale]="locale()"
+      [variant]="'whyChoose'"
+    />
   </article>
   <article class="detail-panel">
     <header class="detail-panel__head">
@@ -15,8 +19,8 @@
       @for (faq of product().faqs; track faq.id; let index = $index) {
         <article class="faq-item">
           <header>
+            <span class="faq-item__num">{{ (index + 1).toString().padStart(2, '0') }}</span>
             <strong>{{ text(faq.question) }}</strong>
-            <span>{{ (index + 1).toString().padStart(2, '0') }}</span>
           </header>
           <p>{{ text(faq.answer) }}</p>
         </article>

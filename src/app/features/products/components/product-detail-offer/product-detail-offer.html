@@ -20,34 +20,44 @@
       <h2>{{ lang.t('product.integration') }}</h2>
       <span class="icon-badge"><i class="pi pi-link" aria-hidden="true"></i></span>
     </header>
-    <div class="logo-grid">
-      @for (item of product().integrations; track item.id; let index = $index) {
-        <article class="logo-card">
-          @if (iconClass(media(item.image).imageUrl); as icon) {
-            <i [class]="icon" aria-hidden="true"></i>
-          } @else if (media(item.image).imageUrl; as integrationUrl) {
-            <img [src]="integrationUrl" [alt]="text(item.title)" />
-          }
-          @if (canUpdate()) {
-            <span class="sector-card__actions">
-              <a
-                [routerLink]="['/products', product().id, 'edit']"
-                [attr.aria-label]="lang.t('product.editAction')"
-              >
-                <i class="pi pi-pen-to-square" aria-hidden="true"></i>
-              </a>
-              <button
-                type="button"
-                [disabled]="product().integrations.length < 2"
-                [attr.aria-label]="lang.t('about.delete')"
-                (click)="removeItem.emit({ list: 'integrations', index })"
-              >
-                <i class="pi pi-trash" aria-hidden="true"></i>
-              </button>
-            </span>
-          }
-        </article>
-      }
+    <div class="logo-tray">
+      <div class="logo-grid">
+        @for (item of product().integrations; track item.id; let index = $index) {
+          <article class="logo-card">
+            @let art = integrationArt(media(item.image).imageUrl);
+            @if (art.image) {
+              <img [src]="art.image" [alt]="text(item.title)" />
+            } @else if (art.icon) {
+              <i [class]="art.icon" aria-hidden="true"></i>
+            }
+            @if (canUpdate() || canDelete()) {
+              <span class="logo-card__actions">
+                @if (canUpdate()) {
+                  <button
+                    type="button"
+                    class="logo-card__tool logo-card__tool--edit"
+                    [attr.aria-label]="lang.t('product.editAction')"
+                    (click)="openEditor.emit()"
+                  >
+                    <i class="pi pi-download" aria-hidden="true"></i>
+                  </button>
+                }
+                @if (canDelete()) {
+                  <button
+                    type="button"
+                    class="logo-card__tool logo-card__tool--delete"
+                    [disabled]="product().integrations.length < 2"
+                    [attr.aria-label]="lang.t('about.delete')"
+                    (click)="removeItem.emit({ list: 'integrations', index })"
+                  >
+                    <i class="pi pi-trash" aria-hidden="true"></i>
+                  </button>
+                }
+              </span>
+            }
+          </article>
+        }
+      </div>
     </div>
   </article>
 </div>

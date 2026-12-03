@@ -5,7 +5,11 @@
 .project-detail {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
+}
+
+:host ::ng-deep .page-header {
+  min-height: 109px;
 }
 
 .project-detail .page-header__actions {
@@ -17,35 +21,42 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
-  padding: 12px;
-  border: 1px solid #edeeee;
-  border-radius: 14px;
-  background: #f9fafb;
   margin: 0;
+  padding: 12px;
   list-style: none;
+  border: 1px solid #edeeee;
+  border-radius: 16px;
+  background: #f7f8fa;
 }
 
 .project-detail__tags li {
   display: inline-flex;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
-  height: 80px;
-  padding: 0 10px;
+  height: 77px;
+  padding-block: 8px;
+  padding-inline: 12px;
   border: 1px solid #edeeee;
-  border-radius: 10px;
-  background: #fff;
-  color: #64748b;
-  font-size: 13px;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #576e8a;
+  font-size: 12px;
   font-weight: 500;
 }
 
-.project-detail__tag-icon {
+.project-detail__tag-icon,
+.project-detail__tags li > .pi {
+  order: 0;
   flex-shrink: 0;
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
+  font-size: 14px;
+  line-height: 16px;
   object-fit: contain;
+  color: #576e8a;
 }
 
 .project-detail__no-image {
@@ -72,41 +83,80 @@
   font-weight: 700;
 }
 
-// Figma: tools are small white tiles (six per row) with delete and download on top.
+// Figma: tools are white tiles (six per row) on a gray tray; trash + download top-left.
 .project-detail__tools {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 12px;
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid #edeeee;
+  border-radius: 16px;
+  background: #f7f8fa;
 }
 
 .project-detail__tool.detail-tile {
   align-content: center;
   justify-items: center;
-  padding: 36px 12px 12px;
-  border: 1px solid #e3e8f2;
-  border-radius: 14px;
-  background: #fff;
+  min-height: 168px;
+  aspect-ratio: 1 / 1.08;
+  padding: 40px 14px 18px;
+  border: 1px solid #edeeee;
+  border-radius: 16px;
+  background: #ffffff;
   text-align: center;
 }
 
 .project-detail__tool.detail-tile img {
-  width: 100%;
-  height: 72px;
+  width: 72%;
+  max-width: 96px;
+  height: 88px;
   object-fit: contain;
   background: transparent;
+}
+
+.project-detail__tool.detail-tile figcaption {
+  display: none;
+}
+
+.project-detail__tools .detail-tile__actions {
+  inset-block-start: 10px;
+  left: 10px;
+  gap: 6px;
+  padding: 0;
+}
+
+.project-detail__tools .detail-tile__btn {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 10px;
+  background: #edf5fb;
+  color: #1c81d3;
+  font-size: 12px;
+}
+
+.project-detail__tools .detail-tile__btn--danger {
+  background: #fceeee;
+  color: #dc2626;
 }
 
 // Figma: two columns (data wider than covers), data first with the tags below it, the two covers
 // in the other column. Both columns end on the same line: the description and the covers stretch.
 .project-detail__about {
   display: grid;
-  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-  gap: 16px;
-  align-items: stretch;
+  grid-template-columns: minmax(0, 596fr) minmax(0, 494fr);
+  gap: 11px;
+  align-items: start;
 }
 
-.project-detail__about > .detail-stack > .detail-panel:not(:has(.project-detail__tags)) {
-  flex: 1;
+.project-detail__about > .detail-stack {
+  flex: none;
+  align-self: start;
+  gap: 11px;
+}
+
+.project-detail__about > .detail-stack > .detail-panel {
+  flex: none;
 }
 
 .project-detail__about .detail-fields {
@@ -114,20 +164,62 @@
   grid-template-rows: auto auto 1fr;
 }
 
-// Figma: covers sit in a bordered, padded frame.
-.detail-photo {
+// Figma: covers sit in a gray frame, image 238px, radius 16.
+.project-detail__shot {
+  display: flex;
   flex: 1 1 auto;
-  box-sizing: border-box;
   min-height: 0;
-  padding: 8px;
+  padding: 12px;
   border: 1px solid #edeeee;
-  border-radius: 14px;
-  background: #fff;
-  aspect-ratio: 1.62;
+  border-radius: 16px;
+  background: #f9fafb;
 }
 
-// Figma: the solutions image fills the height of the solutions list beside it.
-.detail-split .detail-photo {
+.project-detail__shot .detail-photo {
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  width: 100%;
+  height: 238px;
+  min-height: 238px;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: #fff;
+  aspect-ratio: auto;
+  object-fit: cover;
+}
+
+// Library marks and vector previews stay whole inside the frame. Photos still cover it.
+.project-detail__shot .detail-photo[src$='.svg'],
+.detail-split .detail-photo[src$='.svg'],
+.detail-tabs__media img[src$='.svg'],
+.project-detail__gallery img[src$='.svg'],
+.project-detail__tool img[src$='.svg'] {
+  object-fit: contain;
+  background: #fff;
+}
+
+// Figma: solutions image sits on a light tray; the panel itself stays white.
+.project-detail__solutions-shot {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 12px;
+  border: 1px solid #edeeee;
+  border-radius: 16px;
+  background: #f9fafb;
+}
+
+.project-detail__solutions-shot .detail-photo {
+  aspect-ratio: auto;
+  min-height: 240px;
+  border-radius: 12px;
+  background: transparent;
+  object-fit: contain;
+}
+
+// Keep the older selector for any other split photos.
+.detail-split > .detail-photo {
   aspect-ratio: auto;
   min-height: 240px;
 }
@@ -137,10 +229,55 @@
   grid-template-columns: 1fr;
 }
 
+// Header actions on this page only. The shared detail sheet still sets 44px for
+// product detail and this host; the page selector wins here. 48px has no token.
+.project-detail .detail-feature,
+.project-detail .detail-edit,
+.project-detail .detail-delete {
+  height: 48px;
+  padding-block: 12px;
+  padding-inline: 16px;
+  border-radius: 16px;
+  font-weight: 400;
+  box-shadow: 0 12px 8px rgb(113 113 113 / 2%);
+}
+
+// The six step tabs share one row. Limited to this page so the editor strip
+// keeps its content width. No width token exists for this.
+:host ::ng-deep .project-detail app-page-tabs .p-tab {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.project-detail .detail-feature {
+  border-color: rgb(242 122 0 / 20%);
+  color: #f27a00;
+  white-space: nowrap;
+}
+
+.project-detail .detail-edit {
+  border-color: #cae3fd;
+  color: #1c81d3;
+  white-space: nowrap;
+}
+
+.project-detail .detail-delete {
+  gap: 10px;
+  border-color: #fecaca;
+  color: #dc2626;
+}
+
+.project-detail .detail-status:not(.is-draft) {
+  background: #f6f9fe;
+  color: #0074d4;
+  font-weight: 500;
+}
+
 // Figma: once featured the star is filled and the label changes; the button stays outlined.
 .project-detail .detail-feature.is-featured {
-  background: #fffaf0;
-  color: #d97706;
+  background: #fff8f0;
+  border-color: #f27a00;
+  color: #f27a00;
 }
 
 .project-detail .detail-feature.is-featured .pi-star-fill {
@@ -210,16 +347,68 @@
   background: #1b1b1b;
 }
 
+// Figma: gallery row matches digital-integration tools tray + white tiles.
 .project-detail__gallery--row {
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid #edeeee;
+  border-radius: 16px;
+  background: #f7f8fa;
 }
 
-.project-detail__gallery--row img {
-  aspect-ratio: 16 / 9;
+.project-detail__gallery--row .detail-tile {
+  display: grid;
+  align-content: stretch;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid #edeeee;
+  border-radius: 16px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.project-detail__gallery--row .detail-tile img {
+  width: 100%;
+  height: 100%;
+  min-height: 140px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  aspect-ratio: 16 / 10;
+  background: transparent;
+  object-fit: cover;
+}
+
+.project-detail__gallery--row .detail-tile__actions {
+  inset-block-start: 10px;
+  left: 10px;
+  gap: 6px;
+  padding: 0;
+}
+
+.project-detail__gallery--row .detail-tile__btn {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 10px;
+  background: #edf5fb;
+  color: #1c81d3;
+  font-size: 12px;
+}
+
+.project-detail__gallery--row .detail-tile__btn--danger {
+  background: #fceeee;
+  color: #dc2626;
 }
 
 .project-detail__identity {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+// Identity title/body inputs: white field surface only (Figma).
+.project-detail__identity-fields .detail-field {
+  background: #ffffff;
 }
 
 .detail-tile {
@@ -239,6 +428,7 @@
   display: flex;
   direction: ltr;
   gap: 8px;
+  padding: 10px;
 }
 
 .detail-tile__btn {
@@ -300,7 +490,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
 }
 
-@media (max-width: 1200px) {
+@media (max-width: 800px) {
   .project-detail__gallery--row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -353,14 +543,102 @@
 
 // ---- Visual audit against the Figma details frames ----
 
-// Panel heading icon: rounded square, neutral (not the blue circle used by other details).
+// Panel heading icon: 44px circle on #f7f8fa, title 20/500.
+.detail-panel {
+  gap: 16px;
+  border-color: #f0f1f3;
+}
+
+.detail-panel__head {
+  gap: 10px;
+}
+
+.detail-panel__head h2 {
+  font-weight: 500;
+  line-height: 1.5;
+}
+
 .detail-panel__head .icon-badge {
-  width: 40px;
-  height: 40px;
-  border: 1px solid #edeeee;
-  border-radius: 10px;
-  background: #f9fafb;
-  color: #64748b;
+  order: -1;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: #f7f8fa;
+  color: #7087a8;
+  font-size: 18px;
+}
+
+.project-detail__about .detail-field {
+  gap: 6px;
+  justify-content: flex-start;
+  align-items: stretch;
+  min-height: 78px;
+  padding: 12px 14px;
+  border: 1px solid rgb(0 0 0 / 5%);
+  border-radius: 16px;
+  background: #f9fafc;
+}
+
+.project-detail__about .detail-field span {
+  color: #7087a8;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+}
+
+.project-detail__about .detail-field strong,
+.project-detail__about .detail-field p {
+  inline-size: 100%;
+  margin: 0;
+  color: #323e52;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.project-detail__about .detail-fields > .detail-field:last-child {
+  min-block-size: 248px;
+  justify-content: flex-start;
+}
+
+.project-detail__about .detail-fields > .detail-field:last-child p {
+  align-self: stretch;
+}
+
+.project-detail__about > .detail-stack:first-child > .detail-panel:last-child {
+  min-block-size: 208px;
+}
+
+// Field icons stay at the inline start (visual right in RTL), next to the value.
+.project-detail__about .detail-field__lead {
+  flex-direction: row;
+  justify-content: flex-start;
+}
+
+.project-detail__about .detail-field__lead > .pi {
+  order: 0;
+  flex-shrink: 0;
+  margin-inline: 0;
+  color: #7087a8;
+}
+
+.project-detail__about .project-detail__shot {
+  flex: none;
+}
+
+.project-detail__about .detail-photo {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  min-block-size: 0;
+  height: auto;
+  min-height: 0;
+  object-fit: cover;
+}
+
+.project-detail__about > .detail-stack:last-child .detail-photo {
+  aspect-ratio: 1.78 / 1;
 }
 
 .detail-split {
@@ -405,15 +683,277 @@
   background: #f9fafb;
   justify-content: flex-start;
   white-space: nowrap;
-  color: var(--app-text);
-  font-size: 13px;
-  font-weight: 700;
+  color: #324153;
+  font-size: 14px;
+  font-weight: 500;
 }
 
 .detail-tabs__item .detail-tabs__tab.is-active {
-  border-color: color-mix(in srgb, var(--app-accent) 30%, transparent);
-  background: var(--app-accent-tint);
-  color: var(--app-accent);
+  border-color: rgb(28 129 211 / 20%);
+  background: rgb(28 129 211 / 6%);
+  color: #1c81d3;
+}
+
+// About cards only. Other tab strips keep the 137px width.
+:host(.project-detail__about-cards) .detail-tabs__item {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+}
+
+:host(.project-detail__about-cards) .detail-tabs__item .detail-tabs__tab {
+  block-size: 49px;
+  height: 49px;
+  background: #ffffff;
+  border: 1px solid #edeeee;
+  border-bottom-color: #f9fafb;
+}
+
+:host(.project-detail__about-cards) .detail-tabs__item .detail-tabs__tab.is-active {
+  border-color: rgb(28 129 211 / 20%);
+  background: rgb(28 129 211 / 6%);
+  color: #1c81d3;
+}
+
+:host(.project-detail__about-cards) .detail-tabs__panel {
+  grid-template-columns: minmax(0, 61fr) minmax(0, 39fr);
+  gap: 16px;
+  padding: 16px 12px;
+  border-radius: 0 0 16px 16px;
+  background: #f9fafc;
+}
+
+:host(.project-detail__about-cards) .detail-tabs__fields {
+  gap: 12px;
+}
+
+:host(.project-detail__about-cards) .detail-field {
+  gap: 6px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+:host(.project-detail__about-cards) .detail-field span {
+  display: block;
+  color: #7087a8;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  text-align: start;
+}
+
+:host(.project-detail__about-cards) .detail-field strong,
+:host(.project-detail__about-cards) .detail-field p {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 48px;
+  padding-block: 12px;
+  padding-inline: 14px;
+  border: 1px solid #edeeee;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #323e52;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+:host(.project-detail__about-cards) .detail-field:last-child p {
+  min-block-size: 96px;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+:host(.project-detail__about-cards) .detail-field__lead {
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 10px;
+}
+
+:host(.project-detail__about-cards) .detail-field__lead > .pi {
+  order: 0;
+  box-sizing: border-box;
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+  margin-inline: 0;
+  border: 1px solid #edeeee;
+  border-radius: 8px;
+  color: #7087a8;
+  font-size: 12px;
+  line-height: 1;
+}
+
+:host(.project-detail__about-cards) .detail-tabs__media {
+  gap: 6px;
+}
+
+:host(.project-detail__about-cards) .detail-tabs__media-label {
+  margin-bottom: 0;
+  color: #7087a8;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  text-align: start;
+}
+
+:host(.project-detail__about-cards) .detail-tabs__media img {
+  flex: none;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: auto;
+  height: auto;
+  min-block-size: 0;
+  min-height: 0;
+  max-block-size: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  aspect-ratio: 406 / 248;
+  border-radius: 16px;
+  background: transparent;
+  object-fit: cover;
+}
+
+// Challenges tab cards: same field/media rhythm as the about cards, with a photo tile.
+:host(.project-detail__challenge-cards) .detail-tabs__item {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+}
+
+:host(.project-detail__challenge-cards) .detail-tabs__item .detail-tabs__tab {
+  block-size: 49px;
+  height: 49px;
+  background: #ffffff;
+  border: 1px solid #edeeee;
+  border-bottom-color: #f9fafb;
+}
+
+:host(.project-detail__challenge-cards) .detail-tabs__item .detail-tabs__tab.is-active {
+  border-color: rgb(28 129 211 / 20%);
+  background: rgb(28 129 211 / 6%);
+  color: #1c81d3;
+}
+
+:host(.project-detail__challenge-cards) .detail-tabs__panel {
+  grid-template-columns: minmax(0, 61fr) minmax(0, 39fr);
+  gap: 16px;
+  padding: 16px 12px;
+  border-radius: 0 0 16px 16px;
+  background: #f9fafc;
+}
+
+:host(.project-detail__challenge-cards) .detail-tabs__fields {
+  gap: 12px;
+}
+
+// Figma: label + value live together inside one white bordered card.
+:host(.project-detail__challenge-cards) .detail-field {
+  gap: 8px;
+  min-height: 0;
+  padding: 12px 14px;
+  border: 1px solid #edeeee;
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+:host(.project-detail__challenge-cards) .detail-field span {
+  display: block;
+  color: #7087a8;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  text-align: start;
+}
+
+:host(.project-detail__challenge-cards) .detail-field strong,
+:host(.project-detail__challenge-cards) .detail-field p {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #323e52;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+:host(.project-detail__challenge-cards) .detail-field:last-child {
+  min-block-size: 148px;
+}
+
+:host(.project-detail__challenge-cards) .detail-field:last-child p {
+  min-block-size: 0;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+:host(.project-detail__challenge-cards) .detail-field__lead {
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 10px;
+}
+
+:host(.project-detail__challenge-cards) .detail-field__lead > .pi {
+  order: 0;
+  box-sizing: border-box;
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+  margin-inline: 0;
+  border: 1px solid #edeeee;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #7087a8;
+  font-size: 12px;
+  line-height: 1;
+}
+
+:host(.project-detail__challenge-cards) .detail-tabs__media {
+  gap: 6px;
+}
+
+:host(.project-detail__challenge-cards) .detail-tabs__media-label {
+  margin-bottom: 0;
+  color: #7087a8;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  text-align: start;
+}
+
+:host(.project-detail__challenge-cards) .detail-tabs__media img {
+  flex: none;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: auto;
+  height: auto;
+  min-block-size: 0;
+  min-height: 0;
+  max-block-size: none;
+  max-height: none;
+  padding: 12px;
+  border: 1px solid #edeeee;
+  aspect-ratio: 360 / 245;
+  border-radius: 16px;
+  background: #ffffff;
+  object-fit: contain;
+}
+
+.detail-stack:has(.project-detail__about) {
+  gap: 12px;
 }
 
 .detail-panel__head h2 {
@@ -457,77 +997,147 @@
   background: #fff;
 }
 
-// Features tab, values from Figma Dev Mode:
-// - tab body: bottom radius 16, border 1px #EDEEEE, padding 24/12, fill #F9FAFB; fields 616 : image 386.
-// - text field: the label sits above a white box (radius 16, border 1px, padding 12/14); the
-//   description box fills the leftover height.
-// - attached image block: white, vertical, fixed 279px high, radius 16, padding 18/16, gap 12.
+// Features tab: same rhythm as challenges — tabs + fields/image on #f9fafb.
 .detail-tabs--white .detail-tabs__panel {
   grid-template-columns: minmax(0, 616fr) minmax(0, 386fr);
   gap: 16px;
-  padding: 24px 12px;
+  padding: 16px 12px;
   border-radius: 0 0 16px 16px;
   background: #f9fafb;
 }
 
 .detail-tabs--white .detail-tabs__fields {
-  gap: 14px;
+  gap: 12px;
 }
 
+// Figma: label + value share one white bordered card.
 .detail-tabs--white .detail-field {
   gap: 8px;
-  padding: 0;
-  border: 0;
-  background: transparent;
+  min-height: 0;
+  padding: 12px 14px;
+  border: 1px solid #edeeee;
+  border-radius: 16px;
+  background: #ffffff;
 }
 
 .detail-tabs--white .detail-field:last-child {
   display: flex;
   flex: 1;
   flex-direction: column;
+  min-block-size: 148px;
 }
 
 .detail-tabs--white .detail-field span {
-  color: #475467;
+  display: block;
+  color: #7087a8;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  text-align: start;
 }
 
 .detail-tabs--white .detail-field strong,
 .detail-tabs--white .detail-field p {
   box-sizing: border-box;
-  align-items: center;
-  width: 100%;
-  min-height: 48px;
-  padding: 12px 14px;
-  border: 1px solid #edeeee;
-  border-radius: 16px;
-  background: #fff;
+  inline-size: 100%;
+  min-block-size: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #323e52;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
 }
 
 .detail-tabs--white .detail-field:last-child p {
   flex: 1;
   align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.detail-tabs--white .detail-field__lead {
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 10px;
+}
+
+.detail-tabs--white .detail-field__lead > .pi {
+  order: 0;
+  box-sizing: border-box;
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+  margin-inline: 0;
+  border: 1px solid #edeeee;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #7087a8;
+  font-size: 12px;
+  line-height: 1;
 }
 
 .detail-tabs--white .detail-tabs__media {
   box-sizing: border-box;
-  gap: 12px;
-  height: 279px;
-  padding: 18px 16px;
-  border-radius: 16px;
-  background: #fff;
+  gap: 0;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 
 .detail-tabs--white .detail-tabs__media-label {
-  margin-bottom: 0;
+  display: none;
 }
 
 .detail-tabs--white .detail-tabs__media img {
-  flex: 1;
+  flex: none;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: auto;
+  height: auto;
   min-height: 0;
   max-height: none;
-  padding: 0;
-  border: 0;
-  background: transparent;
+  padding: 12px;
+  border: 1px solid #edeeee;
+  aspect-ratio: 345 / 265;
+  border-radius: 16px;
+  background: #ffffff;
+  object-fit: contain;
+}
+
+:host(.project-detail__feature-cards) .detail-tabs__item {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+}
+
+:host(.project-detail__feature-cards) .detail-tabs__item .detail-tabs__tab {
+  block-size: 49px;
+  height: 49px;
+  background: #ffffff;
+  border: 1px solid #edeeee;
+  border-bottom-color: #f9fafb;
+}
+
+:host(.project-detail__feature-cards) .detail-tabs__item .detail-tabs__tab.is-active {
+  border-color: rgb(28 129 211 / 20%);
+  background: rgb(28 129 211 / 6%);
+  color: #1c81d3;
+}
+
+.detail-tabs__media img[src*='iconLibrary'] {
+  box-sizing: border-box;
+  padding: 56px;
+  object-fit: contain;
+  background: #fff;
 }
 
 // Item action buttons (delete / download): small tinted squares at the top corner of the tile.
@@ -554,22 +1164,22 @@
 
 // Tools: white tiles, six per row.
 .project-detail__tool.detail-tile {
-  min-height: 150px;
-  padding: 44px 12px 14px;
+  min-height: 168px;
+  padding: 40px 14px 18px;
 }
 
 .project-detail__tool.detail-tile img {
-  height: 80px;
+  height: 88px;
 }
 
-// Gallery row: four framed tiles per row.
+// Gallery row photos fill the white tile (tray + actions match tools).
 .project-detail__gallery--row .detail-tile img {
   box-sizing: border-box;
-  padding: 6px;
-  border: 1px solid #e3e8f2;
-  border-radius: 14px;
-  background: #fff;
-  aspect-ratio: 1.43;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  aspect-ratio: 16 / 10;
   object-fit: cover;
 }
 
@@ -589,27 +1199,50 @@
 .challenge-grid .detail-features__icon {
   width: 52px;
   height: 52px;
-  border-radius: 14px;
+  border-radius: 50%;
   background: #f9fafb;
 }
 
-// Results: taller value cards, as in the Figma frame.
+// Results: 3-up metric cards — small label, large percentage.
+.detail-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding: 16px;
+}
+
 .detail-stats__card {
-  padding: 20px;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 10px;
+  min-height: 148px;
+  padding: 18px 16px;
+  border-radius: 16px;
 }
 
 .detail-stats__icon {
-  width: 48px;
-  height: 48px;
+  justify-self: start;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #f4f6f8;
+  color: #64748b;
+  font-size: 14px;
 }
 
 .detail-stats__title {
-  margin-top: 36px;
-  font-size: 13px;
+  margin-top: 18px;
+  color: #475467;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.45;
 }
 
 .detail-stats__value {
+  color: #101828;
   font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 // ---- Responsive calibration ----
@@ -669,17 +1302,32 @@
     height: 64px;
   }
 
+  .detail-stats {
+    grid-template-columns: 1fr;
+  }
+
   .detail-stats__card {
     padding: 16px;
   }
 
   .detail-stats__title {
-    margin-top: 20px;
+    margin-top: 12px;
+    font-size: 11px;
+  }
+
+  .detail-stats__value {
+    font-size: 24px;
   }
 }
 
 // The solutions list and its image stack on small screens (the 8:5 split above would override the
 // shared single-column rule).
+@media (max-width: 900px) {
+  .detail-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 800px) {
   .detail-split {
     grid-template-columns: 1fr;
@@ -690,15 +1338,7 @@
   }
 }
 
-// Figma parity (D16, 143:220073): the tab row sits directly on the page background, without the white
-// bordered card the shared `app-page-tabs` draws, and the field values are regular weight (not 500).
-.project-detail app-page-tabs {
-  height: 48px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-
+// The view step tabs use the same bar as the update page (`app-page-tabs`).
 .detail-field strong,
 .detail-field p {
   font-weight: 400;

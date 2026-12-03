@@ -7,13 +7,13 @@
     <div class="step-grid">
       @for (step of product().steps; track step.id; let index = $index) {
         <article class="step-card">
-          <div>
-            <strong>{{ index + 1 }}. {{ text(step.title) }}</strong>
-            <p>{{ text(step.body) }}</p>
-          </div>
           @if (media(step.image).imageUrl; as stepUrl) {
             <img [src]="stepUrl" alt="" />
           }
+          <div class="step-card__body">
+            <strong>{{ index + 1 }}. {{ text(step.title) }}</strong>
+            <p>{{ text(step.body) }}</p>
+          </div>
         </article>
       }
     </div>
@@ -80,7 +80,7 @@
       </header>
       @if (product().identity[identityIndex()]; as identityItem) {
         @if (media(identityItem.image).imageUrl; as image) {
-          <img class="detail-photo detail-photo--tall" [src]="image" alt="" />
+          <img class="detail-photo" [src]="image" alt="" />
         }
       }
     </article>

@@ -13,6 +13,8 @@ export class SectorCard {
   readonly editLabel = input('');
   readonly deleteLabel = input('');
   readonly deleteDisabled = input(false);
+  /** Visual only — edit still emits `editRequested` (e.g. `pi pi-download` on product detail). */
+  readonly editIcon = input('pi pi-pen-to-square');
 
   readonly showActions = input(true);
 

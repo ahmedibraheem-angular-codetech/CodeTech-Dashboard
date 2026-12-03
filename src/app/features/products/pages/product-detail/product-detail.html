@@ -57,6 +57,7 @@
         <app-product-detail-offer
           [product]="product"
           [locale]="locale()"
+          (openEditor)="openEditor()"
           (removeItem)="onRemoveItem($event)"
         />
       }

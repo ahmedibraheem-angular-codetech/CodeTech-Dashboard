@@ -598,7 +598,14 @@ describe('ProjectDetailPage', () => {
       expect(button().querySelector('.pi-star')).not.toBeNull();
 
       button().click();
-      fixture.detectChanges();
+      await settle(fixture);
+      expect(ask).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: 'تميز المشروع',
+          confirmLabel: 'تميز المشروع',
+          featured: true,
+        }),
+      );
       expect(button().textContent).toContain('مشروع مميز');
       expect(button().getAttribute('aria-pressed')).toBe('true');
       expect(button().querySelector('.pi-star-fill')).not.toBeNull();

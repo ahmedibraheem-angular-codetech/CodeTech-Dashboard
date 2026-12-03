@@ -42,7 +42,7 @@
                   {{ text(unit.title) }}
                 </strong>
               </div>
-              <div class="detail-field">
+              <div class="detail-field detail-field--fill">
                 <span>{{ lang.t('product.unitBody') }}</span>
                 <p class="detail-field__lead">
                   <i class="pi pi-align-left" aria-hidden="true"></i>
@@ -51,7 +51,12 @@
               </div>
             </div>
             <h3 class="detail-subhead">{{ lang.t('product.unitFeatures') }}</h3>
-            <app-detail-points [items]="unit.points" [locale]="locale()" fallback="pi-clock" />
+            <app-detail-points
+              [items]="unit.points"
+              [locale]="locale()"
+              [variant]="'unitFeatures'"
+              fallback="pi-clock"
+            />
           </div>
         }
       </div>
@@ -63,7 +68,9 @@
       </header>
       @if (product().units[unitIndex()]; as unitItem) {
         @if (media(unitItem.image).imageUrl; as image) {
-          <img class="detail-photo detail-photo--tall" [src]="image" alt="" />
+          <div class="detail-photo-frame">
+            <img class="detail-photo" [src]="image" alt="" />
+          </div>
         }
       }
     </article>
@@ -73,6 +80,6 @@
       <h2>{{ lang.t('product.productBenefits') }}</h2>
       <span class="icon-badge"><i class="pi pi-star" aria-hidden="true"></i></span>
     </header>
-    <app-detail-points [items]="product().highlights" [locale]="locale()" />
+    <app-detail-points [items]="product().tools" [locale]="locale()" fallback="pi-star" />
   </article>
 </div>

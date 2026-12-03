@@ -38,7 +38,7 @@ export const ar: { [K in keyof typeof en]: string } = {
   'product.step.identity': 'خطوات التنفيذ والهوية الرقمية',
   'product.step.faq': 'الأسئلة الشائعة والمميزات',
   'product.step.seo': 'SEO',
-  'product.detail.offerTools': 'ما نقدمه والنتائج والأدوات',
+  'product.detail.offerTools': 'ما نقدمة والنتائج',
   'product.detail.unitsFeatures': 'وحدات النظام والمزايا',
   'product.live': 'تم النشر',
   'product.editAction': 'تعديل',

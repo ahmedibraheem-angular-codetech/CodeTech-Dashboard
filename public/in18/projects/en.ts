@@ -175,6 +175,10 @@ export const en = {
   'project.detailIdentityBody': 'Identity Description',
   'project.featureAction': 'Feature Project',
   'project.featuredState': 'Featured Project',
+  'project.featureConfirmTitle': 'Feature Project',
+  'project.featureConfirmMessage':
+    'This project will appear in the featured projects section on the website, so visitors can reach it more easily.',
+  'project.featureConfirm': 'Feature Project',
   'project.removeItemMessage': 'Do You Want To Delete This Item?',
   'project.removeImageMessage': 'Do You Want To Delete This Image?',
   'project.page.subtitle': 'Manage The Projects Page Displayed On The Site.',

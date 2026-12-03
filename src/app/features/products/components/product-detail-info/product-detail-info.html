@@ -25,7 +25,7 @@
           {{ text(product().name) }}
         </strong>
       </div>
-      <div class="detail-field">
+      <div class="detail-field detail-field--fill">
         <span>{{ lang.t('product.summary') }}</span>
         <p class="detail-field__lead">
           <i class="pi pi-building" aria-hidden="true"></i>
@@ -41,7 +41,9 @@
       <span class="icon-badge"><i class="pi pi-image" aria-hidden="true"></i></span>
     </header>
     @if (media(product().cover).imageUrl; as coverUrl) {
-      <img class="detail-photo" [src]="coverUrl" alt="" />
+      <div class="detail-photo-frame">
+        <img class="detail-photo" [src]="coverUrl" alt="" />
+      </div>
     }
   </article>
 
@@ -111,18 +113,19 @@
     <ul class="detail-features">
       @for (feature of product().features; track feature.id) {
         <li>
-          <span>
-            <strong>{{ text(feature.title) }}</strong>
-            <small>{{ text(feature.body) }}</small>
-          </span>
           <span class="detail-features__icon">
-            @if (iconClass(media(feature.image).imageUrl); as icon) {
-              <i [class]="icon" aria-hidden="true"></i>
-            } @else if (media(feature.image).imageUrl; as featureImageUrl) {
-              <img [src]="featureImageUrl" alt="" />
+            @let art = featureArt(media(feature.image).imageUrl);
+            @if (art.image) {
+              <img [src]="art.image" alt="" />
+            } @else if (art.icon) {
+              <i [class]="art.icon" aria-hidden="true"></i>
             } @else {
               <i class="pi pi-star" aria-hidden="true"></i>
             }
+          </span>
+          <span>
+            <strong>{{ text(feature.title) }}</strong>
+            <small>{{ text(feature.body) }}</small>
           </span>
         </li>
       }

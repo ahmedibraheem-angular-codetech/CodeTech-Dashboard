@@ -176,6 +176,10 @@ export const ar: { [K in keyof typeof en]: string } = {
   'project.detailIdentityBody': 'وصف الهوية',
   'project.featureAction': 'تمييز المشروع',
   'project.featuredState': 'مشروع مميز',
+  'project.featureConfirmTitle': 'تميز المشروع',
+  'project.featureConfirmMessage':
+    'سيتم تميز هذا المشروع ليظهر ضمن قسم المشاريع المميزة في الموقع. مما يساعد الزوار على الوصول إليه بسهولة.',
+  'project.featureConfirm': 'تميز المشروع',
   'project.removeItemMessage': 'هل تريد حذف هذا العنصر؟',
   'project.removeImageMessage': 'هل تريد حذف هذه الصورة؟',
   'project.page.subtitle': 'إدارة صفحة المشاريع المعروضة بالموقع',

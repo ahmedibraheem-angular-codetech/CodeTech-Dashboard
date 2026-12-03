@@ -1,16 +1,23 @@
-<ul class="challenge-grid">
+<ul
+  class="challenge-grid"
+  [class.challenge-grid--unit-features]="variant() === 'unitFeatures'"
+  [class.challenge-grid--why-choose]="variant() === 'whyChoose'"
+>
   @for (item of items(); track item.id) {
     <li>
-      <span>
-        <strong>{{ text(item.title) }}</strong>
-        <small>{{ text(item.body) }}</small>
-      </span>
       <span class="detail-features__icon">
-        @if (iconClass(media(item.image).imageUrl); as icon) {
-          <i [class]="icon" aria-hidden="true"></i>
+        @let art = pointArt(media(item.image).imageUrl);
+        @if (art.image) {
+          <img [src]="art.image" alt="" />
+        } @else if (art.icon) {
+          <i [class]="art.icon" aria-hidden="true"></i>
         } @else {
           <i [class]="'pi ' + fallback()" aria-hidden="true"></i>
         }
+      </span>
+      <span>
+        <strong>{{ text(item.title) }}</strong>
+        <small>{{ text(item.body) }}</small>
       </span>
     </li>
   }

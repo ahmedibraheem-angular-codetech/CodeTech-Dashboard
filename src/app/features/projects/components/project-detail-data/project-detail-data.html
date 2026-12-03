@@ -9,27 +9,27 @@
             <article class="detail-panel">
               <header class="detail-panel__head">
                 <h2>{{ lang.t('project.info') }}</h2>
-                <span class="icon-badge"><i class="pi pi-briefcase" aria-hidden="true"></i></span>
+                <span class="icon-badge"><i class="pi pi-box" aria-hidden="true"></i></span>
               </header>
               <div class="detail-fields">
                 <div class="detail-field">
                   <span>ID</span>
-                  <strong class="detail-field__lead">{{ project().code }}</strong>
+                  <strong class="detail-field__lead">
+                    <i class="pi pi-id-card" aria-hidden="true"></i>
+                    {{ project().code }}
+                  </strong>
                 </div>
                 <div class="detail-field">
                   <span>{{ lang.t('project.detailName') }}</span>
                   <strong class="detail-field__lead">
-                    <i class="pi pi-user" aria-hidden="true"></i>
+                    <i class="pi pi-pen-to-square" aria-hidden="true"></i>
                     {{ text(project().name) }}
                   </strong>
                 </div>
                 @if (summary()) {
                   <div class="detail-field">
                     <span>{{ lang.t('project.summary') }}</span>
-                    <p class="detail-field__lead">
-                      <i class="pi pi-align-left" aria-hidden="true"></i>
-                      {{ summary() }}
-                    </p>
+                    <p class="detail-field__lead">{{ summary() }}</p>
                   </div>
                 }
               </div>
@@ -38,7 +38,7 @@
               <article class="detail-panel">
                 <header class="detail-panel__head">
                   <h2>{{ lang.t('project.categories') }}</h2>
-                  <span class="icon-badge"><i class="pi pi-tags" aria-hidden="true"></i></span>
+                  <span class="icon-badge"><i class="pi pi-th-large" aria-hidden="true"></i></span>
                 </header>
                 <ul class="project-detail__tags">
                   @for (category of categories(); track category.id) {
@@ -63,11 +63,13 @@
                 <span class="icon-badge"><i class="pi pi-image" aria-hidden="true"></i></span>
               </header>
               @if (coverUrl(); as cover) {
-                <img
-                  class="detail-photo"
-                  [src]="cover"
-                  [alt]="text(project().coverAlt) || text(project().name)"
-                />
+                <div class="project-detail__shot">
+                  <img
+                    class="detail-photo"
+                    [src]="cover"
+                    [alt]="text(project().coverAlt) || text(project().name)"
+                  />
+                </div>
               } @else {
                 <div class="project-detail__no-image">
                   <i class="pi pi-image" aria-hidden="true"></i>
@@ -81,11 +83,13 @@
                 <span class="icon-badge"><i class="pi pi-image" aria-hidden="true"></i></span>
               </header>
               @if (thumbUrl(); as thumb) {
-                <img
-                  class="detail-photo"
-                  [src]="thumb"
-                  [alt]="text(project().thumbAlt) || text(project().name)"
-                />
+                <div class="project-detail__shot">
+                  <img
+                    class="detail-photo"
+                    [src]="thumb"
+                    [alt]="text(project().thumbAlt) || text(project().name)"
+                  />
+                </div>
               } @else {
                 <div class="project-detail__no-image">
                   <i class="pi pi-image" aria-hidden="true"></i>
@@ -100,9 +104,10 @@
           <article class="detail-panel">
             <header class="detail-panel__head">
               <h2>{{ lang.t('project.aboutCards') }}</h2>
-              <span class="icon-badge"><i class="pi pi-info-circle" aria-hidden="true"></i></span>
+              <span class="icon-badge"><i class="pi pi-id-card" aria-hidden="true"></i></span>
             </header>
             <app-project-detail-points
+              class="project-detail__about-cards"
               [items]="aboutCards()"
               [locale]="locale()"
               mode="tabs"
@@ -125,11 +130,10 @@
           <article class="detail-panel">
             <header class="detail-panel__head">
               <h2>{{ lang.t('project.challenges') }}</h2>
-              <span class="icon-badge"
-                ><i class="pi pi-exclamation-triangle" aria-hidden="true"></i
-              ></span>
+              <span class="icon-badge"><i class="pi pi-share-alt" aria-hidden="true"></i></span>
             </header>
             <app-project-detail-points
+              class="project-detail__challenge-cards"
               [items]="challenges()"
               [locale]="locale()"
               mode="tabs"
@@ -147,7 +151,7 @@
           <article class="detail-panel">
             <header class="detail-panel__head">
               <h2>{{ lang.t('project.tools') }}</h2>
-              <span class="icon-badge"><i class="pi pi-wrench" aria-hidden="true"></i></span>
+              <span class="icon-badge"><i class="pi pi-paperclip" aria-hidden="true"></i></span>
             </header>
             <div class="project-detail__tools">
               @for (tool of tools(); track tool.id) {
@@ -203,11 +207,13 @@
               <h2>{{ lang.t('project.solutionsImage') }}</h2>
               <span class="icon-badge"><i class="pi pi-image" aria-hidden="true"></i></span>
             </header>
-            <img
-              class="detail-photo"
-              [src]="image.media.imageUrl"
-              [alt]="text(image.title) || lang.t('project.solutionsImage')"
-            />
+            <div class="project-detail__solutions-shot">
+              <img
+                class="detail-photo"
+                [src]="image.media.imageUrl"
+                [alt]="text(image.title) || lang.t('project.solutionsImage')"
+              />
+            </div>
           </article>
         }
       </div>
@@ -220,13 +226,13 @@
             <span class="icon-badge"><i class="pi pi-star" aria-hidden="true"></i></span>
           </header>
           <app-project-detail-points
+            class="project-detail__feature-cards"
             [items]="features()"
             [locale]="locale()"
             mode="tabs"
             [label]="lang.t('project.featureItem')"
             [titleLabel]="lang.t('project.featureTitle')"
             [bodyLabel]="lang.t('project.featureBody')"
-            [imageLabel]="lang.t('project.featureImage')"
             [whiteSurface]="true"
             [removable]="true"
             [removeLabel]="lang.t('project.removeItem')"

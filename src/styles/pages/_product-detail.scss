@@ -4,17 +4,34 @@ $detail-muted: #94a3b8;
 $detail-tab-active: var(--app-accent-tint);
 $detail-radius: 16px;
 
+app-product-detail .page {
+  gap: 12px;
+}
+
 app-product-detail .page-header {
   gap: 16px;
 }
 
 app-product-detail .page-header__actions {
+  flex: none;
   flex-wrap: nowrap;
   align-items: center;
+  gap: 12px;
 }
 
+app-product-detail .page-header__main > .muted {
+  margin-top: 4px;
+  color: var(--app-muted);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.7;
+}
+
+/* Keep all six detail tabs readable on one row when space allows. */
 app-product-detail app-page-tabs .p-tab {
-  padding-inline: 10px;
+  flex: 1 0 auto;
+  min-width: 0;
+  padding-inline: 8px;
 }
 
 .detail-status {
@@ -102,11 +119,30 @@ app-product-detail app-page-tabs .p-tab {
   gap: 16px;
 }
 
+/* Figma: wider start column (~1.2) / narrower end (~1fr) on product detail split rows. */
+app-product-detail-info .detail-overview,
+app-product-detail-sectors .detail-overview,
+app-product-detail-units .detail-overview,
+app-product-detail-identity .detail-overview {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+}
+
+app-product-detail-sectors .app-sector-grid {
+  border-color: var(--app-border);
+  background: var(--app-surface-muted);
+}
+
+/* Titles are burned into sector images; keep the slot empty with no overlay chrome. */
+app-product-detail-sectors .app-sector-card__title:empty {
+  display: none;
+}
+
 .detail-panel {
   display: flex;
   flex-direction: column;
   gap: 14px;
   min-width: 0;
+  min-height: 0;
   padding: 16px;
   border: 1px solid $detail-border;
   border-radius: $detail-radius;
@@ -132,8 +168,10 @@ app-product-detail app-page-tabs .p-tab {
 
 .detail-panel__head .icon-badge {
   order: -1;
+  display: grid;
   width: 32px;
   height: 32px;
+  place-items: center;
   border: 0;
   border-radius: 50%;
   background: $detail-tab-active;
@@ -144,7 +182,7 @@ app-product-detail app-page-tabs .p-tab {
 .detail-fields,
 .stat-fields {
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
 
 .stat-fields {
@@ -154,17 +192,19 @@ app-product-detail app-page-tabs .p-tab {
 .detail-field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 12px 14px;
+  gap: 8px;
+  padding-block: 12px;
+  padding-inline: 14px;
   border: 1px solid $detail-border;
   border-radius: 14px;
-  background: #f9fafb;
+  background: var(--app-surface-muted);
 }
 
 .detail-field span {
-  color: $detail-muted;
+  color: var(--app-text-subtle);
   font-size: 12px;
   font-weight: 500;
+  line-height: 1.2;
 }
 
 .detail-field strong,
@@ -174,7 +214,7 @@ app-product-detail app-page-tabs .p-tab {
   justify-content: flex-start;
   gap: 8px;
   margin: 0;
-  color: $detail-navy;
+  color: var(--app-navy);
   font-size: 14px;
   font-weight: 500;
   line-height: 1.6;
@@ -193,7 +233,7 @@ app-product-detail app-page-tabs .p-tab {
 .detail-field .pi,
 .detail-field button {
   flex-shrink: 0;
-  color: $detail-muted;
+  color: var(--app-text-subtle);
 }
 
 .detail-field button {
@@ -206,19 +246,158 @@ app-product-detail app-page-tabs .p-tab {
   cursor: pointer;
 }
 
+.detail-photo-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 10px;
+  border: 1px dashed color-mix(in srgb, var(--app-accent) 28%, var(--app-border));
+  border-radius: 14px;
+  background: var(--app-surface-muted);
+}
+
+.detail-photo-frame .detail-photo {
+  width: 100%;
+  height: auto;
+  max-height: var(--detail-photo-max-h, 17.5rem);
+  min-height: 0;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 10px;
+}
+
 .detail-photo {
   width: 100%;
-  flex: 1;
-  min-height: 180px;
-  object-fit: cover;
+  height: auto;
+  min-height: 0;
   display: block;
   border-radius: 14px;
+}
+
+/*
+ * Text + image split rows (tabs 1–5): grow the body/summary field to fill the
+ * stretched panel, and cap paired photos so a tall asset does not dominate the row.
+ */
+.detail-overview > .detail-panel > .detail-fields {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+
+.detail-overview > .detail-panel > .stat-block {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.detail-overview > .detail-panel > .stat-block > .stat-panel {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.detail-overview > .detail-panel > .stat-block > .stat-panel > .detail-fields {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+
+.detail-field--fill {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.detail-overview > .detail-panel > .detail-photo-frame,
+.detail-overview > .detail-panel > .detail-photo,
+.detail-overview > .detail-panel > .detail-photo--tall {
+  flex: 0 1 auto;
+}
+
+/* Cap only paired split-row photos — not stats/feature images nested deeper. */
+.detail-overview > .detail-panel > .detail-photo,
+.detail-overview > .detail-panel > .detail-photo--tall {
+  width: 100%;
+  height: auto;
+  max-height: var(--detail-photo-max-h, 17.5rem);
+  object-fit: contain;
+  object-position: center;
+}
+
+/*
+ * Tab 4 only: dashed unit-image frame grows with the stretched image card.
+ * Tab 5 identity image is a bare photo (no dashed frame) — see rules below.
+ */
+app-product-detail-units .detail-overview > .detail-panel > .detail-photo-frame {
+  flex: 1 1 auto;
+  align-items: stretch;
+  min-height: 0;
+}
+
+app-product-detail-units .detail-overview > .detail-panel > .detail-photo-frame .detail-photo {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  object-position: top center;
+}
+
+/*
+ * Tab 5 only: identity unit image — no dashed frame; fill remaining card height.
+ * Grey identity panel stays content-sized (no flex grow on fields / panel).
+ */
+app-product-detail-identity .detail-overview > .detail-panel > .detail-photo {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  min-height: 0;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 20px;
+  background: var(--app-surface-muted);
+}
+
+app-product-detail-identity .detail-overview > .detail-panel > .stat-block,
+app-product-detail-identity .detail-overview > .detail-panel > .stat-block > .stat-panel,
+app-product-detail-identity .detail-overview > .detail-panel > .stat-block > .stat-panel > .detail-fields {
+  flex: 0 0 auto;
+}
+
+/* Tab 4 product-benefits panel only (not unit feature points inside the overview). */
+app-product-detail-units > .detail-stack > .detail-panel .challenge-grid {
+  align-items: start;
+}
+
+app-product-detail-units > .detail-stack > .detail-panel .challenge-grid li {
+  align-items: center;
+  height: auto;
+  min-height: 0;
+  padding-block: 12px;
+}
+
+app-product-detail-units > .detail-stack > .detail-panel .challenge-grid .detail-features__icon {
+  margin-block-start: 0;
+}
+
+/* Tab 4 only: unit-features subhead — secondary text, not card-title weight. */
+app-product-detail-units .detail-subhead {
+  color: var(--app-muted);
+  font-size: 14px;
+  font-weight: 500;
 }
 
 .stat-block {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  min-height: 0;
 }
 
 .stat-tabs {
@@ -228,23 +407,36 @@ app-product-detail app-page-tabs .p-tab {
   flex-wrap: nowrap;
   align-items: flex-end;
   gap: 8px;
+  overflow-x: auto;
+  overflow-y: visible;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.stat-tabs::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 .stat-tab {
   display: inline-flex;
   position: relative;
-  flex: 1 1 0;
+  flex: 1 0 0;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  min-width: 0;
+  min-width: max-content;
+  overflow: visible;
   height: 42px;
-  margin: 0 0 -1px;
-  padding: 0 14px;
-  border: 1px solid #e8eaee;
+  margin-block: 0 -1px;
+  margin-inline: 0;
+  padding-block: 0;
+  padding-inline: 14px;
+  border: 1px solid var(--app-border);
   border-bottom-color: $detail-border;
   border-radius: $detail-radius $detail-radius 0 0;
-  background: #f4f5f7;
+  background: var(--app-canvas);
   color: var(--app-text);
   font: inherit;
   font-size: 13px;
@@ -257,18 +449,22 @@ app-product-detail app-page-tabs .p-tab {
 .stat-tab.is-active {
   z-index: 2;
   border-color: var(--app-accent-tint-border);
-  border-bottom-color: #fff;
+  border-bottom-color: var(--app-surface);
   background: $detail-tab-active;
   color: var(--app-accent);
-  border: none;
 }
 
 .stat-tab__remove {
   display: grid;
+  flex-shrink: 0;
   place-items: center;
-  color: #e5001e;
+  color: var(--app-danger);
   font-size: 13px;
   line-height: 1;
+}
+
+.stat-tab.is-active .stat-tab__remove {
+  color: var(--app-danger);
 }
 
 .stat-tab__remove[aria-disabled='true'] {
@@ -280,23 +476,35 @@ app-product-detail app-page-tabs .p-tab {
   display: flex;
   position: relative;
   z-index: 0;
-  flex: 1;
   flex-direction: column;
   gap: 12px;
   min-width: 0;
+  min-height: 0;
   padding: 16px;
   border: 1px solid $detail-border;
   border-start-start-radius: 0;
-  background: #f4f5f7;
+  // border-start-end-radius: $detail-radius;
+  // border-end-start-radius: $detail-radius;
+  border-end-end-radius: $detail-radius;
+  background: var(--app-canvas);
 }
 
 .stat-panel .detail-field {
-  background: #fff;
+  background: var(--app-surface);
 }
 
 .stat-panel .detail-photo {
-  min-height: 200px;
+  width: 100%;
+  height: auto;
+  min-height: 0;
   border-radius: $detail-radius;
+}
+
+/* Tab 1 only: cap stats illustration height without touching shared split-row photo rules. */
+app-product-detail-info .stat-panel .detail-photo {
+  max-height: var(--detail-photo-max-h, 17.5rem);
+  object-fit: contain;
+  object-position: center;
 }
 
 .detail-features,
@@ -315,26 +523,38 @@ app-product-detail app-page-tabs .p-tab {
 .challenge-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  align-items: stretch;
   gap: 10px;
 }
 
 .detail-features li,
 .challenge-grid li {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: flex-start;
   gap: 12px;
+  min-width: 0;
+  min-height: 0;
   border: 1px solid $detail-border;
   border-radius: 14px;
-  background: #f9fafb;
+  background: var(--app-surface-muted);
 }
 
 .detail-features li {
-  padding: 12px 14px;
+  align-items: center;
+  padding-block: 12px;
+  padding-inline: 14px;
+  background: var(--app-surface-muted);
 }
 
 .challenge-grid li {
-  padding: 14px;
+  padding-block: 14px;
+  padding-inline: 14px;
+  background: var(--app-surface-muted);
+}
+
+.challenge-grid .detail-features__icon {
+  margin-block-start: 2px;
 }
 
 .detail-features strong,
@@ -346,18 +566,22 @@ app-product-detail app-page-tabs .p-tab {
 
 .detail-features strong,
 .challenge-grid strong {
-  color: $detail-navy;
+  color: var(--app-navy);
   font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
 }
 
 .detail-features small,
 .challenge-grid small {
-  color: $detail-muted;
+  margin-top: 2px;
+  color: var(--app-text-subtle);
   font-size: 12px;
+  line-height: 1.5;
 }
 
+/* Icon is first in the feature/challenge DOM → inline-start (right in RTL). */
 .detail-features__icon {
-  order: -1;
   display: grid;
   flex-shrink: 0;
   width: 40px;
@@ -373,6 +597,61 @@ app-product-detail app-page-tabs .p-tab {
   width: 20px;
   height: 20px;
   object-fit: contain;
+}
+
+/*
+ * Tab 4 unit-features + Tab 6 why-choose (DetailPoints variants).
+ * White card / muted icon box — after shared challenge-grid so specificity wins.
+ */
+.challenge-grid.challenge-grid--unit-features,
+.challenge-grid.challenge-grid--why-choose {
+  gap: 8px;
+  align-items: start;
+}
+
+.challenge-grid.challenge-grid--unit-features li,
+.challenge-grid.challenge-grid--why-choose li {
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--app-border);
+  border-radius: 16px;
+  background: var(--app-surface);
+}
+
+.challenge-grid.challenge-grid--unit-features .detail-features__icon,
+.challenge-grid.challenge-grid--why-choose .detail-features__icon {
+  width: 52px;
+  height: 52px;
+  margin-block-start: 0;
+  border: 1px solid var(--app-border);
+  border-radius: 16px;
+  background: var(--app-surface-muted);
+  color: var(--app-muted);
+  font-size: 24px;
+}
+
+.challenge-grid.challenge-grid--unit-features .detail-features__icon img,
+.challenge-grid.challenge-grid--why-choose .detail-features__icon img {
+  width: 24px;
+  height: 24px;
+}
+
+.challenge-grid.challenge-grid--unit-features strong,
+.challenge-grid.challenge-grid--why-choose strong {
+  color: var(--app-navy);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.challenge-grid.challenge-grid--unit-features small,
+.challenge-grid.challenge-grid--why-choose small {
+  margin-top: 2px;
+  color: var(--app-muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 20px;
 }
 
 .detail-stack {
@@ -447,86 +726,128 @@ app-product-detail app-page-tabs .p-tab {
 }
 
 .detail-photo--tall {
-  min-height: 280px;
+  width: 100%;
+  height: auto;
+  max-height: var(--detail-photo-max-h, 17.5rem);
+  min-height: 0;
+  object-fit: contain;
+  object-position: center;
 }
 
 .step-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: 8px;
 }
 
+/* RTL: image first in DOM → inline-start (right); text follows on the left. */
 .step-card {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px;
-  border: 1px solid $detail-border;
-  border-radius: $detail-radius;
-  background: #f9fafb;
-}
-
-.step-card strong {
-  display: block;
-  color: $detail-navy;
-  font-size: 15px;
-}
-
-.step-card p {
-  margin: 6px 0 0;
-  color: $detail-muted;
-  font-size: 12px;
-  line-height: 1.7;
-}
-
-.step-card img {
-  width: 112px;
-  height: 84px;
-  flex-shrink: 0;
-  object-fit: cover;
-  border-radius: 12px;
-}
-
-.faq-list {
-  display: flex;
-  flex-direction: column;
+  justify-content: flex-start;
   gap: 12px;
-}
-
-.faq-item {
+  min-width: 0;
   padding: 16px;
-  border: 1px solid $detail-border;
+  border: 1px solid var(--app-border);
   border-radius: $detail-radius;
   background: var(--app-surface);
 }
 
-.faq-item header {
+.step-card__body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.step-card strong {
+  display: block;
+  color: var(--app-navy);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.step-card p {
+  margin: 4px 0 0;
+  color: var(--app-muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.step-card img {
+  width: 12.6875rem;
+  height: 8.4375rem;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 20px;
+}
+
+/* Tab 6 FAQ — number first in DOM → inline-start (right in RTL). */
+app-product-detail-faq {
+  /* Figma FAQ shell (#f9fafb / #f2f2f2) — distinct from --app-surface-muted (#f8fafc). */
+  --faq-surface: #f9fafb;
+  --faq-item-stroke: #f2f2f2;
+  --faq-inner-stroke: #{$detail-border};
+}
+
+app-product-detail-faq .faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+app-product-detail-faq .faq-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--faq-item-stroke);
+  border-radius: 20px;
+  background: var(--faq-surface);
+}
+
+app-product-detail-faq .faq-item header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 12px;
 }
 
-.faq-item header strong {
-  color: $detail-navy;
-  font-size: 15px;
-}
-
-.faq-item header span {
-  color: $detail-muted;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.faq-item p {
-  margin: 12px 0 0;
-  padding: 12px 14px;
+app-product-detail-faq .faq-item__num {
+  display: grid;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid var(--faq-inner-stroke);
   border-radius: 12px;
-  background: #f9fafb;
+  background: var(--app-surface);
   color: var(--app-muted);
-  font-size: 13px;
-  line-height: 1.8;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+app-product-detail-faq .faq-item header strong {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--app-text);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+app-product-detail-faq .faq-item p {
+  margin: 0;
+  padding: 20px 16px;
+  border: 1px solid var(--faq-inner-stroke);
+  border-radius: 16px;
+  background: var(--app-surface);
+  color: var(--app-muted);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0.01em;
 }
 
 .detail-subhead {
@@ -536,21 +857,33 @@ app-product-detail app-page-tabs .p-tab {
   font-weight: 700;
 }
 
+.logo-tray {
+  padding: 12px;
+  border: 1px solid $detail-border;
+  border-radius: $detail-radius;
+  background: var(--app-surface-muted);
+}
+
 .logo-grid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: stretch;
   gap: 12px;
 }
 
 .logo-card {
   position: relative;
   display: grid;
-  min-height: 112px;
   place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding-block: 28px 20px;
+  padding-inline: 12px;
   border: 1px solid $detail-border;
   border-radius: $detail-radius;
   background: var(--app-surface);
-  font-size: 40px;
+  color: var(--app-muted);
+  font-size: 28px;
 }
 
 .logo-card img {
@@ -559,28 +892,39 @@ app-product-detail app-page-tabs .p-tab {
   object-fit: contain;
 }
 
-.logo-card:nth-child(6n + 1) {
-  color: #087ea4;
+.logo-card__actions {
+  position: absolute;
+  top: 8px;
+  inset-inline-start: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
-.logo-card:nth-child(6n + 2) {
-  color: #02569b;
+.logo-card__tool {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--app-surface);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--app-border) 70%, transparent);
+  font-size: 12px;
+  cursor: pointer;
 }
 
-.logo-card:nth-child(6n + 3) {
-  color: #ff2d20;
+.logo-card__tool--edit {
+  color: var(--app-accent);
 }
 
-.logo-card:nth-child(6n + 4) {
-  color: #dd0031;
+.logo-card__tool--delete {
+  color: var(--app-danger);
 }
 
-.logo-card:nth-child(6n + 5) {
-  color: #c9a227;
-}
-
-.logo-card:nth-child(6n + 6) {
-  color: #3b82f6;
+.logo-card__tool:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
 @media (max-width: 900px) {
@@ -608,12 +952,22 @@ app-project-detail {
   }
 
   .detail-edit {
+    border-color: var(--app-accent-tint-border);
     color: var(--app-accent);
+
+    &:hover {
+      background: var(--app-accent-tint);
+      text-decoration: none;
+    }
   }
 
   .detail-delete {
-    border-color: #e5001e33;
+    border-color: color-mix(in srgb, #e5001e 20%, transparent);
     color: #e5001e;
+
+    &:hover {
+      background: color-mix(in srgb, #e5001e 6%, #fff);
+    }
   }
 }
 
@@ -756,13 +1110,13 @@ app-project-detail .detail-status::before {
 // Figma: results as 3-column value cards.
 .detail-stats {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 12px;
   margin: 0;
   padding: 12px;
   list-style: none;
   border: 1px solid #edeeee;
-  border-radius: 14px;
+  border-radius: 16px;
   background: #f9fafb;
 }
 
