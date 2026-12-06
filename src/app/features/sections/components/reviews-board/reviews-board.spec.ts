@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { authSession } from '../../../../core/auth/auth-session.fixture';
 import { AuthService } from '../../../../core/auth/auth.service';
+import { LanguageService } from '../../../../core/services/language.service';
 import type { Review, ReviewContentDraft, ReviewMediaDraft } from '../../models/review.model';
 import { ReviewsService } from '../../services/reviews.service';
 import { ReviewsBoard } from './reviews-board';
@@ -268,5 +269,53 @@ describe('ReviewsBoard', () => {
     await settle(fixture);
     expect(page).toHaveBeenCalled();
     expect(root.querySelectorAll('app-review-card').length).toBe(1);
+  });
+
+  it('shows the true-empty message in Arabic and English when there are no reviews', async () => {
+    const { fixture, root } = await render({
+      page: vi.fn(() => of({ items: [], total: 0 })),
+    } as Partial<ReviewsService>);
+    const lang = TestBed.inject(LanguageService);
+
+    lang.set('en');
+    fixture.detectChanges();
+    expect(root.querySelector('app-state-view')?.textContent).toContain('No Reviews Yet');
+
+    lang.set('ar');
+    fixture.detectChanges();
+    expect(root.querySelector('app-state-view')?.textContent).toContain('لا توجد تقييمات بعد');
+  });
+
+  it('shows the filtered-empty message in Arabic and English when filters match nothing', async () => {
+    const { board, fixture, root } = await render({
+      page: vi.fn(() => of({ items: [], total: 0 })),
+      list: vi.fn(() => of([])),
+    } as Partial<ReviewsService>);
+    const lang = TestBed.inject(LanguageService);
+    const b = board as unknown as {
+      statusFilter: { set(v: 'published' | 'all'): void };
+      searchTerm: { set(v: string): void };
+    };
+
+    b.statusFilter.set('published');
+    await settle(fixture);
+
+    lang.set('en');
+    fixture.detectChanges();
+    expect(root.querySelector('app-state-view')?.textContent).toContain(
+      'No Reviews Match The Current Filters',
+    );
+
+    lang.set('ar');
+    fixture.detectChanges();
+    expect(root.querySelector('app-state-view')?.textContent).toContain(
+      'لا توجد تقييمات مطابقة للفلاتر الحالية',
+    );
+
+    b.searchTerm.set('zzz-no-match');
+    await settle(fixture);
+    expect(root.querySelector('app-state-view')?.textContent).toContain(
+      'لا توجد تقييمات مطابقة للفلاتر الحالية',
+    );
   });
 });

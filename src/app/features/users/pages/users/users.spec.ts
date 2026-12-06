@@ -3,9 +3,11 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { of, throwError } from 'rxjs';
+import { vi } from 'vitest';
 
 import { authSession } from '../../../../core/auth/auth-session.fixture';
 import { AuthService } from '../../../../core/auth/auth.service';
+import { ApiError } from '../../../../core/http/api-error';
 import { NetworkStatusService } from '../../../../core/services/network-status.service';
 import { flushDelay, flushUi } from '../../../../../testing/flush-ui';
 import type { User, UserStats } from '../../models/user.model';
@@ -104,5 +106,34 @@ describe('UsersPage', () => {
       list: () => throwError(() => new Error('boom')),
     });
     expect(fixture.componentInstance.state()).toBe('error');
+  });
+
+  it('toasts the backend validation message when create fails', async () => {
+    const message = 'قيمة حقل البريد الإلكتروني مُستخدمة من قبل.';
+    const fixture = await render({
+      create: () =>
+        throwError(
+          () =>
+            new ApiError(422, message, {
+              email: [message],
+            }),
+        ),
+    });
+    const page = fixture.componentInstance;
+    const toast = vi.spyOn(TestBed.inject(MessageService), 'add');
+    page.openCreate();
+    await flushUi(fixture);
+    page.form.setValue({
+      name: 'سارة',
+      email: 'noura@example.test',
+      phone: '',
+      roleId: 2,
+      status: 'active',
+    });
+    page.save();
+    await flushUi(fixture);
+    expect(toast).toHaveBeenCalledWith({ severity: 'error', summary: message });
+    expect(page.form.controls.email.hasError('server')).toBe(true);
+    expect(page.form.controls.email.getError('server')).toBe(message);
   });
 });

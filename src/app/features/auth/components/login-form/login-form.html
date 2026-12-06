@@ -18,7 +18,9 @@
         autocomplete="username"
         [placeholder]="lang.t('auth.emailPlaceholder')"
         [invalid]="form().controls.email.touched && form().controls.email.invalid"
-        [attr.aria-invalid]="form().controls.email.invalid"
+        [attr.aria-invalid]="
+          form().controls.email.touched && form().controls.email.invalid ? 'true' : null
+        "
         [attr.aria-describedby]="
           form().controls.email.touched && form().controls.email.invalid ? 'email-error' : null
         "
@@ -47,7 +49,12 @@
           credentialError() ||
           (form().controls.password.touched && form().controls.password.invalid)
         "
-        [attr.aria-invalid]="credentialError() || form().controls.password.invalid"
+        [attr.aria-invalid]="
+          credentialError() ||
+          (form().controls.password.touched && form().controls.password.invalid)
+            ? 'true'
+            : null
+        "
         [attr.aria-describedby]="
           credentialError() ||
           (form().controls.password.touched && form().controls.password.invalid)

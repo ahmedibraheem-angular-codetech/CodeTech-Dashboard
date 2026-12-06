@@ -118,3 +118,32 @@ describe('LoginForm Arabic input direction', () => {
     expect(getComputedStyle(icon!).left).toBe('auto');
   });
 });
+
+describe('LoginForm aria-invalid gating', () => {
+  function render() {
+    localStorage.clear();
+    TestBed.configureTestingModule({ imports: [LoginFormHost] });
+    const fixture = TestBed.createComponent(LoginFormHost);
+    fixture.detectChanges();
+    return {
+      fixture,
+      root: fixture.nativeElement as HTMLElement,
+      host: fixture.componentInstance,
+    };
+  }
+
+  it('does not mark pristine fields aria-invalid before interaction', () => {
+    const { root } = render();
+    expect(root.querySelector('#email')?.getAttribute('aria-invalid')).toBeNull();
+    expect(root.querySelector('#password')?.getAttribute('aria-invalid')).toBeNull();
+  });
+
+  it('marks fields aria-invalid after they are touched while invalid', () => {
+    const { fixture, root, host } = render();
+    host.form.controls.email.markAsTouched();
+    host.form.controls.password.markAsTouched();
+    fixture.detectChanges();
+    expect(root.querySelector('#email')?.getAttribute('aria-invalid')).toBe('true');
+    expect(root.querySelector('#password')?.getAttribute('aria-invalid')).toBe('true');
+  });
+});

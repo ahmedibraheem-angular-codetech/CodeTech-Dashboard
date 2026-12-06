@@ -191,6 +191,18 @@ export class ReviewsBoard {
     this.lang.t('review.count').replace('{count}', String(this.total())),
   );
 
+  /** True when the user narrowed the list beyond the default unfiltered board. */
+  readonly filtersActive = computed(
+    () =>
+      this.statusFilter() !== 'all' ||
+      this.searchTerm().trim() !== '' ||
+      this.dateFilter() !== null,
+  );
+
+  readonly emptyMessage = computed(() =>
+    this.lang.t(this.filtersActive() ? 'review.emptyFiltered' : 'review.empty'),
+  );
+
   protected page(event: AppPaginatorState): void {
     const rows = event.rows ?? this.pageSize();
     if (rows !== this.pageSize()) {

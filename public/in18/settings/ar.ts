@@ -1,7 +1,7 @@
 import type { en } from './en';
 
 export const ar: { [K in keyof typeof en]: string } = {
-  'settings.title': 'الاعدادات',
+  'settings.title': 'الإعدادات',
   'settings.subtitle': 'تفضيلات المظهر وتخطيط اللوحة',
   'settings.general': 'عام',
   'settings.appearance': 'المظهر',

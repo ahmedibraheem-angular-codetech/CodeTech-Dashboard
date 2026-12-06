@@ -28,7 +28,7 @@
         autocomplete="username"
         [placeholder]="lang.t('auth.emailPlaceholder')"
         [invalid]="emailShowError()"
-        [attr.aria-invalid]="form().controls.email.invalid"
+        [attr.aria-invalid]="emailShowError() ? 'true' : null"
         [attr.aria-describedby]="emailShowError() ? 'forgot-email-error' : null"
       />
       <p-inputicon class="pi pi-envelope" />

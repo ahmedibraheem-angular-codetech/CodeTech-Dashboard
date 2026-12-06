@@ -19,7 +19,9 @@
         autocomplete="new-password"
         [placeholder]="lang.t('auth.newPasswordPlaceholder')"
         [invalid]="form().controls.password.touched && form().controls.password.invalid"
-        [attr.aria-invalid]="form().controls.password.invalid"
+        [attr.aria-invalid]="
+          form().controls.password.touched && form().controls.password.invalid ? 'true' : null
+        "
         [attr.aria-describedby]="
           form().controls.password.touched && form().controls.password.invalid
             ? 'reset-password-error'
@@ -65,7 +67,12 @@
           form().controls.confirmPassword.touched &&
           (form().controls.confirmPassword.invalid || form().hasError('mismatch'))
         "
-        [attr.aria-invalid]="form().controls.confirmPassword.invalid || form().hasError('mismatch')"
+        [attr.aria-invalid]="
+          form().controls.confirmPassword.touched &&
+          (form().controls.confirmPassword.invalid || form().hasError('mismatch'))
+            ? 'true'
+            : null
+        "
         [attr.aria-describedby]="
           form().controls.confirmPassword.touched &&
           (form().controls.confirmPassword.invalid || form().hasError('mismatch'))

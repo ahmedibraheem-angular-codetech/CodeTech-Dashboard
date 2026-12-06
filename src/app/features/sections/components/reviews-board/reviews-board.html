@@ -119,7 +119,7 @@
         (retry)="reload()"
       />
     } @else if (total() === 0) {
-      <app-state-view mode="empty" [message]="lang.t('review.empty')" />
+      <app-state-view mode="empty" [message]="emptyMessage()" />
     } @else {
       <div class="reviews-board__grid">
         @for (review of visible(); track review.id) {

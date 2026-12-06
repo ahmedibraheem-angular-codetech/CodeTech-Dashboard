@@ -20,7 +20,8 @@ export function applyServerFieldErrors(
     const name = fields[key];
     const control: AbstractControl | null = name ? form.get(name) : null;
     if (control) {
-      control.setErrors({ ...(control.errors ?? {}), server: true });
+      const message = error.fieldErrors[key]?.[0]?.trim();
+      control.setErrors({ ...(control.errors ?? {}), server: message || true });
       control.markAsTouched();
       applied = true;
     }

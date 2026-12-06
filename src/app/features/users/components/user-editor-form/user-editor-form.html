@@ -22,7 +22,9 @@
       />
     </p-iconfield>
     @if (form().controls.name.touched && form().controls.name.invalid) {
-      <app-field-error id="user-name-error">{{ t('users.required') }}</app-field-error>
+      <app-field-error id="user-name-error">{{
+        serverMessage('name') || t('users.required')
+      }}</app-field-error>
     }
   </label>
 
@@ -47,6 +49,8 @@
       </p-iconfield>
       @if (form().controls.email.touched && form().controls.email.hasError('required')) {
         <app-field-error id="user-email-error">{{ t('users.required') }}</app-field-error>
+      } @else if (form().controls.email.touched && serverMessage('email'); as emailServer) {
+        <app-field-error id="user-email-error">{{ emailServer }}</app-field-error>
       } @else if (form().controls.email.touched && form().controls.email.invalid) {
         <app-field-error id="user-email-error">{{ t('users.invalidEmail') }}</app-field-error>
       }
@@ -70,7 +74,9 @@
         />
       </p-iconfield>
       @if (form().controls.phone.touched && form().controls.phone.invalid) {
-        <app-field-error id="user-phone-error">{{ t('users.invalidPhone') }}</app-field-error>
+        <app-field-error id="user-phone-error">{{
+          serverMessage('phone') || t('users.invalidPhone')
+        }}</app-field-error>
       }
     </label>
   </div>
