@@ -4,6 +4,7 @@ import { ActivatedRoute, provideRouter, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { of, throwError } from 'rxjs';
 
+import { ApiError } from '../../../../core/http/api-error';
 import { MediaService } from '../../../../core/media/media.service';
 import { LanguageService } from '../../../../core/services/language.service';
 import { NetworkStatusService } from '../../../../core/services/network-status.service';
@@ -257,6 +258,27 @@ describe('ArticleEditor unsaved changes protection', () => {
 
       expect(editor.saving()).toBe(false);
       expect(editor.dirty()).toBe(true);
+    });
+
+    it('toasts a safe backend message on non-validation save failure without clearing dirty', async () => {
+      const message = 'Article slug is already taken.';
+      const { fixture, editor } = await render('edit', '9', {
+        update: () => throwError(() => new ApiError(409, message)),
+      });
+      const toast = vi.spyOn(TestBed.inject(MessageService), 'add');
+      editor.form.controls.titleAr.setValue('عنوان معدل');
+      editor.form.controls.titleAr.markAsDirty();
+      editor.form.updateValueAndValidity({ emitEvent: true });
+      editor.form.controls.categoryId.setValue(CATEGORY.id);
+      editor.form.controls.slug.setValue('valid-slug');
+
+      await editor['persist']('draft');
+      await flushUi(fixture);
+
+      expect(editor.saving()).toBe(false);
+      expect(editor.dirty()).toBe(true);
+      expect(toast).toHaveBeenCalledTimes(1);
+      expect(toast).toHaveBeenCalledWith({ severity: 'error', summary: message });
     });
   });
 

@@ -526,9 +526,8 @@ describe('ProjectDetailPage', () => {
     );
   });
 
-  // Delete icons stay local until a backend endpoint exists. Featuring is persisted.
-  describe('temporary local actions', () => {
-    const TAG = '[Projects details - TEMPORARY local action]';
+  // Item-level delete has no verified backend contract; featuring is persisted.
+  describe('detail actions without item-delete API', () => {
     const img = (url: string) => ({
       ar: { imageName: 'x.png', imageUrl: url, imageUuid: null },
       en: { imageName: '', imageUrl: '', imageUuid: null },
@@ -580,10 +579,8 @@ describe('ProjectDetailPage', () => {
       (root.querySelectorAll(selector)[index] as HTMLElement).click();
 
     let ask: ReturnType<typeof vi.spyOn>;
-    let info: ReturnType<typeof vi.spyOn>;
     beforeEach(() => {
       ask = vi.spyOn(ConfirmDialog.prototype, 'ask').mockResolvedValue(true);
-      info = vi.spyOn(console, 'info').mockImplementation(() => undefined);
     });
     afterEach(() => {
       vi.restoreAllMocks();
@@ -656,172 +653,42 @@ describe('ProjectDetailPage', () => {
       expect(fixture.nativeElement.querySelector('button.detail-feature')).toBeNull();
     });
 
-    it('does not remove anything when the confirmation is cancelled', async () => {
-      ask.mockResolvedValue(false);
+    it('hides item-level remove controls because no backend item-delete contract exists', async () => {
       const { get } = build();
       const fixture = await render('local', { get });
       const root: HTMLElement = fixture.nativeElement;
 
-      click(root, '.detail-tabs__remove');
-      await settle(fixture);
+      expect(root.querySelector('.detail-tabs__remove')).toBeNull();
+      expect(root.querySelector('.detail-tile__btn--danger')).toBeNull();
 
-      expect(ask).toHaveBeenCalledTimes(1);
-      expect(count(root, '.detail-tabs__item')).toBe(2);
-      expect(info).not.toHaveBeenCalled();
-    });
-
-    it('asks with the project confirmation dialog in danger mode', async () => {
-      const { get } = build();
-      const fixture = await render('local', { get });
-      click(fixture.nativeElement, '.detail-tabs__remove');
-      await settle(fixture);
-
-      expect(ask).toHaveBeenCalledWith(
-        expect.objectContaining({
-          title: 'حذف العنصر',
-          message: 'هل تريد حذف هذا العنصر؟',
-          danger: true,
-        }),
-      );
-    });
-
-    it('removes an about card after confirmation and logs it', async () => {
-      const { project, get } = build();
-      const fixture = await render('local', { get });
-      const root: HTMLElement = fixture.nativeElement;
-
-      click(root, '.detail-tabs__remove');
-      await settle(fixture);
-
-      expect(count(root, '.detail-tabs__item')).toBe(1);
-      expect(root.textContent).toContain('بطاقة ب');
-      expect(root.textContent).not.toContain('بطاقة أ');
-      expect(info).toHaveBeenCalledWith(TAG, {
-        action: 'delete',
-        itemType: 'aboutCard',
-        itemId: project.aboutCards[0].id,
-        projectId: project.id,
-        persisted: false,
-      });
-    });
-
-    it.each([
-      ['التحديات', 'challenge', 'challenges', 'تحدي ب'],
-      ['خصائص المشروع', 'feature', 'features', 'ميزة ب'],
-    ] as const)('removes a %s item after confirmation', async (tab, kind, key, kept) => {
-      const { project, get } = build();
-      const fixture = await render('local', { get });
-      const root: HTMLElement = fixture.nativeElement;
-      openTab(fixture, tab);
-
-      click(root, '.detail-tabs__remove');
-      await settle(fixture);
-
-      expect(count(root, '.detail-tabs__item')).toBe(1);
-      expect(root.textContent).toContain(kept);
-      expect(info).toHaveBeenCalledWith(
-        TAG,
-        expect.objectContaining({
-          itemType: kind,
-          itemId: project[key][0].id,
-          projectId: project.id,
-        }),
-      );
-    });
-
-    it('removes a tool tile after confirmation', async () => {
-      const { project, get } = build();
-      const fixture = await render('local', { get });
-      const root: HTMLElement = fixture.nativeElement;
       openTab(fixture, 'التحديات');
-      expect(count(root, '.project-detail__tool')).toBe(2);
+      expect(root.querySelector('.detail-tabs__remove')).toBeNull();
+      expect(root.querySelector('.project-detail__tool .detail-tile__btn--danger')).toBeNull();
 
-      click(root, '.project-detail__tool .detail-tile__btn--danger');
-      await settle(fixture);
-
-      expect(count(root, '.project-detail__tool')).toBe(1);
-      expect(root.textContent).toContain('أداة 2');
-      expect(root.textContent).not.toContain('أداة 1');
-      expect(info).toHaveBeenCalledWith(
-        TAG,
-        expect.objectContaining({ itemType: 'tool', itemId: project.tools[0].id }),
-      );
-    });
-
-    it('removes a gallery image after confirmation, with the image wording', async () => {
-      const { project, get } = build();
-      const fixture = await render('local', { get });
-      const root: HTMLElement = fixture.nativeElement;
       openTab(fixture, 'الحلول ومعرض');
-      expect(count(root, '.project-detail__gallery--row .detail-tile')).toBe(2);
+      expect(root.querySelector('.project-detail__gallery--row .detail-tile__btn--danger')).toBeNull();
 
-      click(root, '.project-detail__gallery--row .detail-tile__btn--danger');
-      await settle(fixture);
-
-      expect(ask).toHaveBeenCalledWith(
-        expect.objectContaining({ message: 'هل تريد حذف هذه الصورة؟' }),
-      );
-      expect(count(root, '.project-detail__gallery--row .detail-tile')).toBe(1);
-      expect(info).toHaveBeenCalledWith(
-        TAG,
-        expect.objectContaining({ itemType: 'galleryImage', itemId: project.gallery[0].id }),
-      );
+      openTab(fixture, 'الهوية الرقمية');
+      expect(root.querySelector('.detail-tabs__remove')).toBeNull();
+      expect(root.querySelector('.project-detail__identity .detail-tile__btn--danger')).toBeNull();
+      expect(count(root, '.detail-tabs__item')).toBe(2);
     });
 
-    it('shows identity in one panel and removes a button or an image locally', async () => {
+    it('refuses residual item-removal events without mutating the project', async () => {
       const { project, get } = build();
       const fixture = await render('local', { get });
-      const root: HTMLElement = fixture.nativeElement;
-      openTab(fixture, 'الهوية الرقمية');
+      const toast = vi.spyOn(TestBed.inject(MessageService), 'add');
+      const page = fixture.componentInstance;
 
-      expect(count(root, '.detail-panel')).toBe(1);
-      expect(count(root, '.detail-tabs__item')).toBe(2);
-      expect(root.textContent).toContain('وصف أ');
-      expect(count(root, '.project-detail__identity .detail-tile')).toBe(2);
-
-      click(root, '.project-detail__identity .detail-tile__btn--danger');
+      page['confirmRemoval']({ kind: 'aboutCard', id: project.aboutCards[0].id });
       await settle(fixture);
-      expect(count(root, '.project-detail__identity .detail-tile')).toBe(1);
-      expect(info).toHaveBeenLastCalledWith(TAG, {
-        action: 'delete',
-        itemType: 'identityImage',
-        itemId: project.identityButtons[0].images[0].id,
-        parentId: project.identityButtons[0].id,
-        projectId: project.id,
-        persisted: false,
+
+      expect(toast).toHaveBeenCalledWith({
+        severity: 'warn',
+        summary: TestBed.inject(LanguageService).t('project.itemDeleteUnavailable'),
       });
-
-      click(root, '.detail-tabs__remove');
-      await settle(fixture);
-      expect(count(root, '.detail-tabs__item')).toBe(1);
-      expect(root.textContent).toContain('هوية ب');
-      expect(root.textContent).not.toContain('وصف أ');
-      expect(info).toHaveBeenLastCalledWith(
-        TAG,
-        expect.objectContaining({
-          itemType: 'identityButton',
-          itemId: project.identityButtons[0].id,
-        }),
-      );
-    });
-
-    it('drops the local changes when another project is loaded', async () => {
-      const { get, setFeatured } = build();
-      const fixture = await render('local', { get, setFeatured });
-      const root: HTMLElement = fixture.nativeElement;
-      (root.querySelector('button.detail-feature') as HTMLButtonElement).click();
-      click(root, '.detail-tabs__remove');
-      await settle(fixture);
-      expect(count(root, '.detail-tabs__item')).toBe(1);
-
-      fixture.componentRef.setInput('id', 'local-2');
-      fixture.detectChanges();
-      await settle(fixture);
-
-      expect(count(root, '.detail-tabs__item')).toBe(2);
-      expect(
-        (root.querySelector('button.detail-feature') as HTMLElement).getAttribute('aria-pressed'),
-      ).toBe('false');
+      expect(count(fixture.nativeElement, '.detail-tabs__item')).toBe(2);
+      expect(ask).not.toHaveBeenCalled();
     });
 
     it('uses a white surface for the features tab only', async () => {

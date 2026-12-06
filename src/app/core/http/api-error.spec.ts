@@ -2,8 +2,10 @@ import { HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 
 import {
   ApiError,
+  apiFailureMessage,
   isApiError,
   isOfflineFailure,
+  isSafeServerMessage,
   loadFailureStatus,
   statusOf,
   toApiError,
@@ -82,6 +84,35 @@ describe('ApiError.kind matrix', () => {
     expect(error.retryAfterSeconds).toBeNull();
     expect(error.fieldErrors).toEqual({ email: ['required'] });
     expect(error.kind).toBe('validation');
+  });
+});
+
+describe('apiFailureMessage', () => {
+  const fallback = 'Something Went Wrong';
+
+  it('prefers a safe backend message', () => {
+    expect(apiFailureMessage(new ApiError(422, 'Title already exists.'), fallback)).toBe(
+      'Title already exists.',
+    );
+  });
+
+  it('falls back when the backend message is missing or unsafe', () => {
+    expect(apiFailureMessage(new ApiError(500, null), fallback)).toBe(fallback);
+    expect(apiFailureMessage(new ApiError(500, 'SQLSTATE[23000]'), fallback)).toBe(fallback);
+    expect(apiFailureMessage(new ApiError(500, '<html>oops</html>'), fallback)).toBe(fallback);
+    expect(apiFailureMessage(new Error('boom'), fallback)).toBe(fallback);
+  });
+
+  it('uses the first safe field error when message is blank', () => {
+    expect(
+      apiFailureMessage(new ApiError(422, '   ', { title: ['Title is required.'] }), fallback),
+    ).toBe('Title is required.');
+  });
+
+  it('rejects oversized or technical safe-message candidates', () => {
+    expect(isSafeServerMessage('ok')).toBe(true);
+    expect(isSafeServerMessage('Network error')).toBe(false);
+    expect(isSafeServerMessage(`x`.repeat(301))).toBe(false);
   });
 });
 

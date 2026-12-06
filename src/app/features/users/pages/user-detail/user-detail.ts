@@ -16,6 +16,7 @@ import { Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 
 import { AuthService } from '../../../../core/auth/auth.service';
+import { roleLabel as localizedRoleName } from '../../../../core/auth/role-label';
 import { loadFailureStatus } from '../../../../core/http/api-error';
 import { applyServerFieldErrors } from '../../../../core/http/server-field-errors';
 import { NetworkStatusService } from '../../../../core/services/network-status.service';
@@ -94,9 +95,13 @@ export class UserDetailPage {
     status: this.fb.control<UserStatus | null>('active', Validators.required),
   });
 
-  readonly editorRoles = computed(() =>
-    this.roles().map((role) => ({ label: role.name, value: role.id })),
-  );
+  readonly editorRoles = computed(() => {
+    this.lang.language();
+    return this.roles().map((role) => ({
+      label: localizedRoleName(this.lang, role.name),
+      value: role.id,
+    }));
+  });
 
   readonly statusChoices = computed(() => {
     this.lang.language();
@@ -130,7 +135,8 @@ export class UserDetailPage {
 
   readonly roleLabel = computed(() => {
     this.lang.language();
-    return this.user()?.role?.name || this.lang.t('users.noRole');
+    const name = this.user()?.role?.name;
+    return name ? localizedRoleName(this.lang, name) : this.lang.t('users.noRole');
   });
 
   readonly statusLabel = computed(() => {

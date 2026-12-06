@@ -12,7 +12,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MessageService } from 'primeng/api';
 
-import { isApiError, loadFailureStatus } from '../../../../core/http/api-error';
+import { apiFailureMessage, loadFailureStatus } from '../../../../core/http/api-error';
 import type { AppLanguage } from '../../../../core/i18n/language';
 import { LanguageService } from '../../../../core/services/language.service';
 import { NetworkStatusService } from '../../../../core/services/network-status.service';
@@ -57,6 +57,8 @@ export class ProductsPageManage {
   readonly lang = inject(LanguageService);
   private readonly network = inject(NetworkStatusService);
   private loadSeq = 0;
+  private featuresToggleSeq = 0;
+  private sectorsToggleSeq = 0;
   readonly status = signal<'loading' | 'ready' | 'error' | 'offline'>('loading');
   readonly content = signal<ProductsPageContent | null>(null);
   readonly editorOpen = signal(false);
@@ -145,9 +147,7 @@ export class ProductsPageManage {
             summary: this.lang.t('product.page.featureDeleted'),
           });
         },
-        error: () => {
-          this.messages.add({ severity: 'error', summary: this.lang.t('common.error') });
-        },
+        error: (error: unknown) => this.notifySaveFailure(error),
       });
   }
 
@@ -178,42 +178,60 @@ export class ProductsPageManage {
             summary: this.lang.t('product.page.sectorDeleted'),
           });
         },
-        error: () => {
-          this.messages.add({ severity: 'error', summary: this.lang.t('common.error') });
-        },
+        error: (error: unknown) => this.notifySaveFailure(error),
       });
   }
 
   protected toggleFeatures(enabled: boolean): void {
+    const seq = ++this.featuresToggleSeq;
+    this.content.update((current) =>
+      current ? { ...current, featuresEnabled: enabled } : current,
+    );
     this.api
       .toggleFeatures(enabled)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (page) => this.content.set(page),
-        error: () => {
+        next: (page) => {
+          if (seq !== this.featuresToggleSeq) {
+            return;
+          }
+          this.content.set(page);
+        },
+        error: (error: unknown) => {
+          if (seq !== this.featuresToggleSeq) {
+            return;
+          }
           this.content.update((current) =>
             current ? { ...current, featuresEnabled: !enabled } : current,
           );
+          this.notifySaveFailure(error);
         },
       });
-    this.content.update((current) =>
-      current ? { ...current, featuresEnabled: enabled } : current,
-    );
   }
 
   protected toggleSectors(enabled: boolean): void {
+    const seq = ++this.sectorsToggleSeq;
+    this.content.update((current) => (current ? { ...current, sectorsEnabled: enabled } : current));
     this.api
       .toggleSectors(enabled)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (page) => this.content.set(page),
-        error: () => {
+        next: (page) => {
+          if (seq !== this.sectorsToggleSeq) {
+            return;
+          }
+          this.content.set(page);
+        },
+        error: (error: unknown) => {
+          if (seq !== this.sectorsToggleSeq) {
+            return;
+          }
           this.content.update((current) =>
             current ? { ...current, sectorsEnabled: !enabled } : current,
           );
+          this.notifySaveFailure(error);
         },
       });
-    this.content.update((current) => (current ? { ...current, sectorsEnabled: enabled } : current));
   }
 
   private saveFeature(): void {
@@ -293,10 +311,7 @@ export class ProductsPageManage {
   private notifySaveFailure(error: unknown): void {
     this.messages.add({
       severity: 'error',
-      summary:
-        isApiError(error) && error.serverMessage
-          ? error.serverMessage
-          : this.lang.t('common.error'),
+      summary: apiFailureMessage(error, this.lang.t('common.error')),
     });
   }
 

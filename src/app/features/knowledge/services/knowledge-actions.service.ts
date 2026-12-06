@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { MessageService } from 'primeng/api';
 import { type Observable, firstValueFrom } from 'rxjs';
 
+import { apiFailureMessage } from '../../../core/http/api-error';
 import { LanguageService } from '../../../core/services/language.service';
 import type { ConfirmDialog } from '../../../shared/components/confirm-dialog/confirm-dialog';
 import type { Article, ArticleStatus } from '../models/knowledge.model';
@@ -86,8 +87,11 @@ export class KnowledgeActions {
   private async run<T>(request: Observable<T>): Promise<{ value: T } | null> {
     try {
       return { value: await firstValueFrom(request) };
-    } catch {
-      this.messages.add({ severity: 'error', summary: this.lang.t('common.error') });
+    } catch (error: unknown) {
+      this.messages.add({
+        severity: 'error',
+        summary: apiFailureMessage(error, this.lang.t('common.error')),
+      });
       return null;
     }
   }

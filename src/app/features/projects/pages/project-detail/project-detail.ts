@@ -13,7 +13,7 @@ import { Router, RouterLink } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { catchError, map, of, switchMap } from 'rxjs';
 
-import { loadFailureStatus } from '../../../../core/http/api-error';
+import { apiFailureMessage, loadFailureStatus } from '../../../../core/http/api-error';
 import { BreadcrumbService } from '../../../../core/services/breadcrumb.service';
 import { LanguageService } from '../../../../core/services/language.service';
 import { NetworkStatusService } from '../../../../core/services/network-status.service';
@@ -191,30 +191,25 @@ export class ProjectDetailPage {
             summary: this.lang.t(saved.featured ? 'project.featured' : 'project.unfeatured'),
           });
         },
-        error: () => {
+        error: (error: unknown) => {
           this.featuring.set(false);
-          this.messages.add({ severity: 'error', summary: this.lang.t('common.error') });
+          this.messages.add({
+            severity: 'error',
+            summary: apiFailureMessage(error, this.lang.t('common.error')),
+          });
         },
       });
   }
 
-  /** TEMPORARY: confirms, then hides the item locally. Nothing is sent to the backend. */
-  protected async confirmRemoval(removal: ProjectDetailRemoval): Promise<void> {
-    const project = this.item();
-    if (!project) {
-      return;
-    }
-    const image = removal.kind === 'galleryImage' || removal.kind === 'identityImage';
-    const accepted = await this.confirm().ask({
-      title: this.lang.t(image ? 'project.galleryDeleteTitle' : 'project.removeItem'),
-      message: this.lang.t(image ? 'project.removeImageMessage' : 'project.removeItemMessage'),
-      confirmLabel: this.lang.t('about.delete'),
-      cancelLabel: this.lang.t('common.cancel'),
-      danger: true,
+  /**
+   * Item-level delete has no verified backend contract — hide the affordance and refuse
+   * any residual remove events so local-only deletions cannot look permanent.
+   */
+  protected confirmRemoval(_removal: ProjectDetailRemoval): void {
+    this.messages.add({
+      severity: 'warn',
+      summary: this.lang.t('project.itemDeleteUnavailable'),
     });
-    if (accepted) {
-      this.localEdits.remove(project.id, removal);
-    }
   }
 
   protected async removeProject(): Promise<void> {
@@ -240,8 +235,11 @@ export class ProjectDetailPage {
           this.messages.add({ severity: 'success', summary: this.lang.t('project.deleted') });
           void this.router.navigate(['/projects']);
         },
-        error: () => {
-          this.messages.add({ severity: 'error', summary: this.lang.t('common.error') });
+        error: (error: unknown) => {
+          this.messages.add({
+            severity: 'error',
+            summary: apiFailureMessage(error, this.lang.t('common.error')),
+          });
         },
       });
   }

@@ -19,7 +19,7 @@ import { EMPTY, catchError, debounceTime, forkJoin, of, switchMap } from 'rxjs';
 
 import type { AppLanguage } from '../../../../core/i18n/language';
 import { AuthService } from '../../../../core/auth/auth.service';
-import { loadFailureStatus } from '../../../../core/http/api-error';
+import { apiFailureMessage, loadFailureStatus } from '../../../../core/http/api-error';
 import { NetworkStatusService } from '../../../../core/services/network-status.service';
 import { LanguageService } from '../../../../core/services/language.service';
 import { AppButton } from '../../../../shared/components/app-button/app-button';
@@ -278,7 +278,7 @@ export class KnowledgeBoard {
               .replace('{count}', `${this.articles().length}`),
           });
         },
-        error: () => this.fail(),
+        error: (error: unknown) => this.fail(error),
       });
   }
 
@@ -364,7 +364,7 @@ export class KnowledgeBoard {
           summary: this.lang.t(current ? 'knowledge.categoryUpdated' : 'knowledge.categoryCreated'),
         });
       },
-      error: () => this.fail(),
+      error: (error: unknown) => this.fail(error),
     });
   }
 
@@ -413,7 +413,7 @@ export class KnowledgeBoard {
             });
             return;
           }
-          this.fail();
+          this.fail(error);
         },
       });
   }
@@ -444,9 +444,12 @@ export class KnowledgeBoard {
       });
   }
 
-  private fail(): void {
+  private fail(error?: unknown): void {
     this.saving.set(false);
-    this.messages.add({ severity: 'error', summary: this.lang.t('common.error') });
+    this.messages.add({
+      severity: 'error',
+      summary: apiFailureMessage(error, this.lang.t('common.error')),
+    });
   }
 }
 

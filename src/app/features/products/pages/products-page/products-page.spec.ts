@@ -548,25 +548,30 @@ describe('ProductsPageManage', () => {
     });
   });
 
-  describe('section toggles (unchanged behaviour)', () => {
-    it('rolls the features switch back when the request fails', async () => {
+  describe('section toggles', () => {
+    it('rolls the features switch back and toasts the backend message when the request fails', async () => {
       const fixture = await render();
       const component = page(fixture);
+      const toast = vi.spyOn(TestBed.inject(MessageService), 'add');
       const request = new Subject<ProductsPageContent>();
       vi.spyOn(TestBed.inject(ProductsPageService), 'toggleFeatures').mockReturnValue(request);
       const before = component.content()!.featuresEnabled;
+      const message = 'Features section is locked.';
 
       component.toggleFeatures(!before);
       expect(component.content()!.featuresEnabled).toBe(!before);
-      request.error(new Error('boom'));
+      request.error(new ApiError(422, message));
       await settle(fixture);
 
       expect(component.content()!.featuresEnabled).toBe(before);
+      expect(toast).toHaveBeenCalledTimes(1);
+      expect(toast).toHaveBeenCalledWith({ severity: 'error', summary: message });
     });
 
-    it('rolls the sectors switch back when the request fails', async () => {
+    it('rolls the sectors switch back and toasts the localized fallback when the request fails', async () => {
       const fixture = await render();
       const component = page(fixture);
+      const toast = vi.spyOn(TestBed.inject(MessageService), 'add');
       const request = new Subject<ProductsPageContent>();
       vi.spyOn(TestBed.inject(ProductsPageService), 'toggleSectors').mockReturnValue(request);
       const before = component.content()!.sectorsEnabled;
@@ -577,6 +582,37 @@ describe('ProductsPageManage', () => {
       await settle(fixture);
 
       expect(component.content()!.sectorsEnabled).toBe(before);
+      expect(toast).toHaveBeenCalledTimes(1);
+      expect(toast).toHaveBeenCalledWith({
+        severity: 'error',
+        summary: TestBed.inject(LanguageService).t('common.error'),
+      });
+    });
+
+    it('ignores a stale features toggle failure after a newer toggle', async () => {
+      const fixture = await render();
+      const component = page(fixture);
+      const toast = vi.spyOn(TestBed.inject(MessageService), 'add');
+      const first = new Subject<ProductsPageContent>();
+      const second = new Subject<ProductsPageContent>();
+      const spy = vi.spyOn(TestBed.inject(ProductsPageService), 'toggleFeatures');
+      spy.mockReturnValueOnce(first).mockReturnValueOnce(second);
+      const before = component.content()!.featuresEnabled;
+
+      component.toggleFeatures(!before);
+      component.toggleFeatures(before);
+      expect(component.content()!.featuresEnabled).toBe(before);
+
+      first.error(new ApiError(500, 'Stale failure'));
+      await settle(fixture);
+      expect(component.content()!.featuresEnabled).toBe(before);
+      expect(toast).not.toHaveBeenCalled();
+
+      second.next({ ...component.content()!, featuresEnabled: before });
+      second.complete();
+      await settle(fixture);
+      expect(component.content()!.featuresEnabled).toBe(before);
+      expect(toast).not.toHaveBeenCalled();
     });
 
     it('keeps the new switch values when the requests work', async () => {

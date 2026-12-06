@@ -15,7 +15,7 @@ import { forkJoin } from 'rxjs';
 
 import type { AppLanguage } from '../../../../core/i18n/language';
 import { AuthService } from '../../../../core/auth/auth.service';
-import { loadFailureStatus } from '../../../../core/http/api-error';
+import { apiFailureMessage, loadFailureStatus } from '../../../../core/http/api-error';
 import { NetworkStatusService } from '../../../../core/services/network-status.service';
 import { LanguageService } from '../../../../core/services/language.service';
 import { AppButton } from '../../../../shared/components/app-button/app-button';
@@ -302,7 +302,7 @@ export class FaqBoard {
           summary: this.lang.t(current ? 'faq.updated' : 'faq.created'),
         });
       },
-      error: () => this.fail(),
+      error: (error: unknown) => this.fail(error),
     });
   }
 
@@ -319,7 +319,7 @@ export class FaqBoard {
           this.saving.set(false);
           this.items.update((list) => list.map((row) => (row.id === next.id ? next : row)));
         },
-        error: () => this.fail(),
+        error: (error: unknown) => this.fail(error),
       });
   }
 
@@ -336,7 +336,7 @@ export class FaqBoard {
           this.saving.set(false);
           this.categories.update((list) => list.map((row) => (row.id === next.id ? next : row)));
         },
-        error: () => this.fail(),
+        error: (error: unknown) => this.fail(error),
       });
   }
 
@@ -359,7 +359,7 @@ export class FaqBoard {
           this.items.update((list) => list.filter((row) => row.id !== item.id));
           this.messages.add({ severity: 'success', summary: this.lang.t('faq.deleted') });
         },
-        error: () => this.fail(),
+        error: (error: unknown) => this.fail(error),
       });
   }
 
@@ -383,7 +383,7 @@ export class FaqBoard {
           this.items.update((list) => list.filter((row) => row.categoryId !== category.id));
           this.messages.add({ severity: 'success', summary: this.lang.t('faq.categoryDeleted') });
         },
-        error: () => this.fail(),
+        error: (error: unknown) => this.fail(error),
       });
   }
 
@@ -427,7 +427,7 @@ export class FaqBoard {
           summary: this.lang.t(current ? 'faq.categoryUpdated' : 'faq.categoryCreated'),
         });
       },
-      error: () => this.fail(),
+      error: (error: unknown) => this.fail(error),
     });
   }
 
@@ -453,8 +453,11 @@ export class FaqBoard {
     return this.categories()[0]?.id ?? '';
   }
 
-  private fail(): void {
+  private fail(error?: unknown): void {
     this.saving.set(false);
-    this.messages.add({ severity: 'error', summary: this.lang.t('common.error') });
+    this.messages.add({
+      severity: 'error',
+      summary: apiFailureMessage(error, this.lang.t('common.error')),
+    });
   }
 }

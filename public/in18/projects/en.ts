@@ -187,6 +187,8 @@ export const en = {
   'project.unfeatured': 'Featured Mark Removed',
   'project.removeItemMessage': 'Do You Want To Delete This Item?',
   'project.removeImageMessage': 'Do You Want To Delete This Image?',
+  'project.itemDeleteUnavailable':
+    'Removing Individual Project Items Is Not Available Yet. Use Edit To Change Project Content.',
   'project.page.subtitle': 'Manage The Projects Page Displayed On The Site.',
   'project.page.numbers': 'CodeTech Numbers',
   'project.page.editStat': 'Edit CodeTech Numbers',

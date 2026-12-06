@@ -19,7 +19,7 @@ import { catchError, finalize, map, of, switchMap } from 'rxjs';
 import type { AppLanguage } from '../../../../core/i18n/translations';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
-import { loadFailureStatus } from '../../../../core/http/api-error';
+import { apiFailureMessage, loadFailureStatus } from '../../../../core/http/api-error';
 import { LanguageService } from '../../../../core/services/language.service';
 import { NetworkStatusService } from '../../../../core/services/network-status.service';
 import {
@@ -314,8 +314,11 @@ export class ServiceEditor {
           this.messages.add({ severity: 'success', summary: this.ui('service.deleted') });
           this.leaveForList();
         },
-        error: () => {
-          this.messages.add({ severity: 'error', summary: this.ui('common.error') });
+        error: (error: unknown) => {
+          this.messages.add({
+            severity: 'error',
+            summary: apiFailureMessage(error, this.ui('common.error')),
+          });
         },
       });
   }
@@ -580,8 +583,11 @@ export class ServiceEditor {
             this.leaveForList();
           }
         },
-        error: () => {
-          this.messages.add({ severity: 'error', summary: this.lang.t('common.error') });
+        error: (error: unknown) => {
+          this.messages.add({
+            severity: 'error',
+            summary: apiFailureMessage(error, this.lang.t('common.error')),
+          });
         },
       });
   }

@@ -75,6 +75,37 @@ export function loadFailureStatus(error: unknown, online = true): LoadFailureSta
   return isOfflineFailure(error, online) ? 'offline' : 'error';
 }
 
+/** Rejects empty, oversized, HTML, and technical diagnostics that must not reach toasts. */
+const UNSAFE_SERVER_MESSAGE =
+  /stack\s*trace|exception|sqlstate|syntax error|select\s+.+\s+from|insert\s+into|update\s+.+\s+set|delete\s+from|\/var\/|\/usr\/|at\s+[\w$.]+\(|bearer\s|password|BEGIN CERTIFICATE|<\s*\/?\s*html|<\s*\/?\s*script|request failed with status|^network error$/i;
+
+export function isSafeServerMessage(message: string | null | undefined): boolean {
+  const trimmed = message?.trim() ?? '';
+  if (!trimmed || trimmed.length > 300) {
+    return false;
+  }
+  return !UNSAFE_SERVER_MESSAGE.test(trimmed);
+}
+
+/**
+ * Prefer a user-safe backend `message` (then first field error), else `fallback`.
+ * Never returns ApiError's English technical `Error.message` fallback.
+ */
+export function apiFailureMessage(error: unknown, fallback: string): string {
+  if (!isApiError(error)) {
+    return fallback;
+  }
+  if (isSafeServerMessage(error.serverMessage)) {
+    return error.serverMessage!.trim();
+  }
+  for (const messages of Object.values(error.fieldErrors)) {
+    if (isSafeServerMessage(messages[0])) {
+      return messages[0]!.trim();
+    }
+  }
+  return fallback;
+}
+
 function fallbackMessage(status: number): string {
   return status === 0 ? 'Network error' : `Request failed with status ${status}`;
 }

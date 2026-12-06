@@ -187,6 +187,8 @@ export const ar: { [K in keyof typeof en]: string } = {
   'project.unfeatured': 'تم إلغاء تمييز المشروع',
   'project.removeItemMessage': 'هل تريد حذف هذا العنصر؟',
   'project.removeImageMessage': 'هل تريد حذف هذه الصورة؟',
+  'project.itemDeleteUnavailable':
+    'حذف عناصر المشروع الفردية غير متاح حالياً. استخدم التعديل لتغيير محتوى المشروع.',
   'project.page.subtitle': 'إدارة صفحة المشاريع المعروضة بالموقع',
   'project.page.numbers': 'أرقام كود التقنية',
   'project.page.editStat': 'تعديل أرقام كود التقنية',

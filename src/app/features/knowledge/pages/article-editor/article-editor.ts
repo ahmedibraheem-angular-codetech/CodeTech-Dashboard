@@ -27,7 +27,7 @@ import { firstValueFrom, merge } from 'rxjs';
 
 import type { AppLanguage } from '../../../../core/i18n/language';
 import { MediaService } from '../../../../core/media/media.service';
-import { isApiError, loadFailureStatus } from '../../../../core/http/api-error';
+import { apiFailureMessage, loadFailureStatus } from '../../../../core/http/api-error';
 import { LanguageService } from '../../../../core/services/language.service';
 import { NetworkStatusService } from '../../../../core/services/network-status.service';
 import { AppButton } from '../../../../shared/components/app-button/app-button';
@@ -575,9 +575,10 @@ export class ArticleEditor {
       },
       error: (error: unknown) => {
         this.saving.set(false);
-        const reason =
-          isApiError(error) && error.kind === 'validation' ? error.serverMessage : null;
-        this.messages.add({ severity: 'error', summary: reason || this.lang.t('common.error') });
+        this.messages.add({
+          severity: 'error',
+          summary: apiFailureMessage(error, this.lang.t('common.error')),
+        });
       },
     });
   }

@@ -8,6 +8,7 @@ import { vi } from 'vitest';
 import { authSession } from '../../../../core/auth/auth-session.fixture';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { ApiError } from '../../../../core/http/api-error';
+import { LanguageService } from '../../../../core/services/language.service';
 import { NetworkStatusService } from '../../../../core/services/network-status.service';
 import { flushDelay, flushUi } from '../../../../../testing/flush-ui';
 import type { User, UserStats } from '../../models/user.model';
@@ -106,6 +107,29 @@ describe('UsersPage', () => {
       list: () => throwError(() => new Error('boom')),
     });
     expect(fixture.componentInstance.state()).toBe('error');
+  });
+
+  it('localizes known Arabic API role names in the table and filters by UI language', async () => {
+    const arabicRoleUser: User = {
+      ...USER,
+      role: { id: 1, name: 'المدير العام', isProtected: true },
+    };
+    const fixture = await render({
+      list: () => of({ items: [arabicRoleUser], total: 1 }),
+      roles: () => of([{ id: 1, name: 'المدير العام', isProtected: true }]),
+    });
+    const page = fixture.componentInstance;
+    const lang = TestBed.inject(LanguageService);
+
+    lang.set('en');
+    await flushUi(fixture);
+    expect(page.tableRows()[0]?.role.label).toBe('Super Admin');
+    expect(page.roleOptions().some((option) => option.label === 'Super Admin')).toBe(true);
+
+    lang.set('ar');
+    await flushUi(fixture);
+    expect(page.tableRows()[0]?.role.label).toBe('أدمن عام');
+    expect(page.roleOptions().some((option) => option.label === 'أدمن عام')).toBe(true);
   });
 
   it('toasts the backend validation message when create fails', async () => {

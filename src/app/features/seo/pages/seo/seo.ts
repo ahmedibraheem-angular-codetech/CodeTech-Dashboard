@@ -11,7 +11,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MessageService } from 'primeng/api';
 
 import { AuthService } from '../../../../core/auth/auth.service';
-import { loadFailureStatus } from '../../../../core/http/api-error';
+import { apiFailureMessage, loadFailureStatus } from '../../../../core/http/api-error';
 import { NetworkStatusService } from '../../../../core/services/network-status.service';
 import { LanguageService } from '../../../../core/services/language.service';
 import { AppButton } from '../../../../shared/components/app-button/app-button';
@@ -100,7 +100,10 @@ export class SeoPage {
         error: (error: unknown) => {
           this.loadState.set(loadFailureStatus(error, this.network.online()));
           if (this.loadState() === 'error') {
-            this.messages.add({ severity: 'error', summary: this.lang.t('common.error') });
+            this.messages.add({
+              severity: 'error',
+              summary: apiFailureMessage(error, this.lang.t('common.error')),
+            });
           }
         },
       });
@@ -119,9 +122,12 @@ export class SeoPage {
           this.saving.set(false);
           this.messages.add({ severity: 'success', summary: this.lang.t('seo.save') });
         },
-        error: () => {
+        error: (error: unknown) => {
           this.saving.set(false);
-          this.messages.add({ severity: 'error', summary: this.lang.t('common.error') });
+          this.messages.add({
+            severity: 'error',
+            summary: apiFailureMessage(error, this.lang.t('common.error')),
+          });
         },
       });
   }

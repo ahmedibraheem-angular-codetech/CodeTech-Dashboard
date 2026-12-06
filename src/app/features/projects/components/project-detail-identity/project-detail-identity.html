@@ -13,21 +13,12 @@
             <span class="detail-tabs__item" [class.is-active]="current() === index">
               <button
                 type="button"
-                class="detail-tabs__tab has-remove"
+                class="detail-tabs__tab"
                 [class.is-active]="current() === index"
                 [attr.aria-pressed]="current() === index"
                 (click)="identityIndex.set(index)"
               >
                 {{ buttonLabel(index) }}
-              </button>
-              <button
-                type="button"
-                class="detail-tabs__remove"
-                [attr.aria-label]="lang.t('project.removeItem')"
-                [title]="lang.t('project.removeItem')"
-                (click)="removed.emit({ kind: 'identityButton', id: button.id })"
-              >
-                <i class="pi pi-trash" aria-hidden="true"></i>
               </button>
             </span>
           }
@@ -59,21 +50,6 @@
                   <span class="detail-tile">
                     <img [src]="url" [alt]="text(button.title)" />
                     <span class="detail-tile__actions">
-                      <button
-                        type="button"
-                        class="detail-tile__btn detail-tile__btn--danger"
-                        [attr.aria-label]="lang.t('project.galleryDeleteTitle')"
-                        [title]="lang.t('project.galleryDeleteTitle')"
-                        (click)="
-                          removed.emit({
-                            kind: 'identityImage',
-                            id: image.id,
-                            parentId: button.id,
-                          })
-                        "
-                      >
-                        <i class="pi pi-trash" aria-hidden="true"></i>
-                      </button>
                       <button
                         type="button"
                         class="detail-tile__btn"
