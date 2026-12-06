@@ -341,9 +341,12 @@ export class ArticleEditor {
         return;
       }
       const html = readQuillHtml(quill);
-      this.form.controls[field].setValue(html === '<p><br></p>' ? '' : html, {
+      const control = this.form.controls[field];
+      control.setValue(html === '<p><br></p>' ? '' : html, {
         emitModelToViewChange: false,
       });
+      // PrimeNG's CVA also marks dirty; keep this path self-sufficient for leave protection.
+      control.markAsDirty();
     });
     wireQuillToolbarHandlers(quill, {
       uploadImage: (file) =>

@@ -8,11 +8,48 @@ import { MediaService } from '../../../../core/media/media.service';
 import { LanguageService } from '../../../../core/services/language.service';
 import { NetworkStatusService } from '../../../../core/services/network-status.service';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
+import type { AppQuill } from '../../../../shared/editor/quill';
 import { flushUi } from '../../../../../testing/flush-ui';
 import { blankArticle, type Article, type ArticleCategory } from '../../models/knowledge.model';
 import { KnowledgeActions } from '../../services/knowledge-actions.service';
 import { KnowledgeService } from '../../services/knowledge.service';
 import { ArticleEditor } from './article-editor';
+
+type FakeQuill = AppQuill & {
+  emitTextChange: (source: string, nextHtml?: string) => void;
+};
+
+function fakeQuill(html = '<p></p>'): FakeQuill {
+  let handler: ((delta: unknown, old: unknown, source: string) => void) | undefined;
+  let currentHtml = html;
+  const rootEl = document.createElement('div');
+  rootEl.innerHTML = html;
+  const container = document.createElement('div');
+  return {
+    root: rootEl,
+    getSelection: () => ({ index: 0, length: 0 }),
+    getLength: () => 1,
+    getSemanticHTML: () => currentHtml,
+    clipboard: { dangerouslyPasteHTML: vi.fn() },
+    setSelection: vi.fn(),
+    history: { undo: vi.fn(), redo: vi.fn() },
+    getModule: () => ({
+      container,
+      attach: vi.fn(),
+      addHandler: vi.fn(),
+    }),
+    on: (_event, next) => {
+      handler = next;
+    },
+    emitTextChange(source, nextHtml) {
+      if (nextHtml !== undefined) {
+        currentHtml = nextHtml;
+        rootEl.innerHTML = nextHtml;
+      }
+      handler?.(null, null, source);
+    },
+  };
+}
 
 const CATEGORY: ArticleCategory = {
   id: 'cat-1',
@@ -115,6 +152,57 @@ describe('ArticleEditor unsaved changes protection', () => {
       const { editor } = await render('edit', '9');
       expect(editor.status()).toBe('ready');
       expect(editor.dirty()).toBe(false);
+    });
+
+    it('stays clean for an untouched edit form after Quill init', async () => {
+      const { editor } = await render('edit', '9');
+      expect(editor.dirty()).toBe(false);
+
+      const quill = fakeQuill(String(editor.form.controls.contentAr.value || '<p></p>'));
+      editor['onEditorInit']({ editor: quill }, 'contentAr');
+      quill.emitTextChange('api');
+
+      expect(editor.form.dirty).toBe(false);
+      expect(editor.dirty()).toBe(false);
+    });
+
+    it('becomes true after a Quill user edit', async () => {
+      const { fixture, editor } = await render('create');
+      const quill = fakeQuill();
+      editor['onEditorInit']({ editor: quill }, 'contentAr');
+      expect(editor.dirty()).toBe(false);
+
+      quill.emitTextChange('user', '<p>نص جديد من المحرر</p>');
+      editor.form.updateValueAndValidity({ emitEvent: true });
+      await flushUi(fixture);
+
+      expect(editor.form.controls.contentAr.value).toBe('<p>نص جديد من المحرر</p>');
+      expect(editor.form.controls.contentAr.dirty).toBe(true);
+      expect(editor.dirty()).toBe(true);
+    });
+
+    it('becomes true after a category-only change', async () => {
+      const { editor } = await render('edit', '9');
+      expect(editor.dirty()).toBe(false);
+
+      editor.form.controls.categoryId.setValue('cat-other');
+      editor.form.controls.categoryId.markAsDirty();
+      editor.form.updateValueAndValidity({ emitEvent: true });
+
+      expect(editor.dirty()).toBe(true);
+    });
+
+    it('becomes true after an image-only change', async () => {
+      const { fixture, editor } = await render('edit', '9');
+      expect(editor.dirty()).toBe(false);
+
+      editor.slots.take(
+        'cover',
+        new File([new Uint8Array([1, 2, 3])], 'cover.png', { type: 'image/png' }),
+      );
+      await flushUi(fixture);
+
+      expect(editor.dirty()).toBe(true);
     });
 
     it('becomes true after a real edit in create mode', async () => {
