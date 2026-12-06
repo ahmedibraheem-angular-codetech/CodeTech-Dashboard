@@ -12,7 +12,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MessageService } from 'primeng/api';
 
-import { loadFailureStatus } from '../../../../core/http/api-error';
+import { isApiError, loadFailureStatus } from '../../../../core/http/api-error';
 import type { AppLanguage } from '../../../../core/i18n/language';
 import { LanguageService } from '../../../../core/services/language.service';
 import { NetworkStatusService } from '../../../../core/services/network-status.service';
@@ -246,7 +246,10 @@ export class ProductsPageManage {
             summary: this.lang.t('product.page.featureSaved'),
           });
         },
-        error: () => this.saving.set(false),
+        error: (error: unknown) => {
+          this.saving.set(false);
+          this.notifySaveFailure(error);
+        },
       });
   }
 
@@ -280,8 +283,21 @@ export class ProductsPageManage {
             summary: this.lang.t('product.page.sectorSaved'),
           });
         },
-        error: () => this.saving.set(false),
+        error: (error: unknown) => {
+          this.saving.set(false);
+          this.notifySaveFailure(error);
+        },
       });
+  }
+
+  private notifySaveFailure(error: unknown): void {
+    this.messages.add({
+      severity: 'error',
+      summary:
+        isApiError(error) && error.serverMessage
+          ? error.serverMessage
+          : this.lang.t('common.error'),
+    });
   }
 
   protected retry(): void {

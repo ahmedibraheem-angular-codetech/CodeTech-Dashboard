@@ -23,7 +23,7 @@ import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
 import { Textarea } from 'primeng/textarea';
 import type { EditorInitEvent } from 'primeng/types/editor';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, merge } from 'rxjs';
 
 import type { AppLanguage } from '../../../../core/i18n/language';
 import { MediaService } from '../../../../core/media/media.service';
@@ -103,6 +103,9 @@ type FormKey = Exclude<
   ],
   templateUrl: './article-editor.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(window:beforeunload)': 'warnBeforeUnload($event)',
+  },
 })
 export class ArticleEditor {
   private readonly api = inject(KnowledgeService);
@@ -137,6 +140,10 @@ export class ArticleEditor {
   readonly keywordDraft = signal('');
 
   private readonly keywordRevision = signal(0);
+  /** Tracks form.dirty for OnPush computed dirty checks. */
+  private readonly formDirty = signal(false);
+  /** Set once the editor is leaving on purpose (saved or deleted), so the guard stays silent. */
+  private leaving = false;
 
   readonly form = this.fb.nonNullable.group({
     titleAr: '',
@@ -207,15 +214,28 @@ export class ArticleEditor {
     return splitKeywords(String(this.form.get(this.key('seoKeywords'))?.value ?? ''));
   });
 
+  /** True when the form or image slots differ from the last loaded/saved baseline. */
+  readonly dirty = computed(() => {
+    if (this.status() !== 'ready') {
+      return false;
+    }
+    this.formDirty();
+    this.slots.state();
+    return this.form.dirty || this.hasSlotEdits();
+  });
+
   constructor() {
     this.registerQuillFont().then(
       () => this.quillReady.set(true),
       () => this.quillReady.set(true),
     );
 
-    this.form.valueChanges
+    merge(this.form.valueChanges, this.form.statusChanges)
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.justSaved.set(false));
+      .subscribe(() => {
+        this.justSaved.set(false);
+        this.formDirty.set(this.form.dirty);
+      });
 
     this.api
       .listCategories()
@@ -228,6 +248,25 @@ export class ArticleEditor {
         untracked(() => this.load(id));
       }
     });
+  }
+
+  async canLeave(): Promise<boolean> {
+    if (this.leaving || !this.dirty()) {
+      return true;
+    }
+    return this.confirm().ask({
+      title: this.lang.t('knowledge.leaveTitle'),
+      message: this.lang.t('knowledge.leaveMessage'),
+      confirmLabel: this.lang.t('knowledge.leaveConfirm'),
+      cancelLabel: this.lang.t('common.cancel'),
+      danger: true,
+    });
+  }
+
+  warnBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.dirty() && !this.leaving) {
+      event.preventDefault();
+    }
   }
 
   protected key(base: string): FormKey {
@@ -327,7 +366,7 @@ export class ArticleEditor {
   }
 
   protected cancel(): void {
-    void this.router.navigate(['/knowledge']);
+    this.navigateToList();
   }
 
   protected publish(): void {
@@ -370,7 +409,17 @@ export class ArticleEditor {
       window.scrollTo({ top: 0 });
       return;
     }
-    void this.router.navigate(target);
+    this.leaving = true;
+    void this.router.navigate(target).then(
+      (navigated) => {
+        if (!navigated) {
+          this.leaving = false;
+        }
+      },
+      () => {
+        this.leaving = false;
+      },
+    );
   }
 
   protected undo(): void {
@@ -394,7 +443,7 @@ export class ArticleEditor {
   protected async remove(): Promise<void> {
     const current = this.article();
     if (current && (await this.actions.remove(current, this.confirm()))) {
-      void this.router.navigate(['/knowledge']);
+      this.leaveForList();
     }
   }
 
@@ -455,6 +504,7 @@ export class ArticleEditor {
     this.article.set(article);
     this.flagged.set(new Set());
     this.form.reset(articleFormValueFromArticle(article));
+    this.formDirty.set(false);
     this.slots.reset(articleSlotMedia(article), article.createdAt);
     this.keywordDraft.set('');
     this.keywordRevision.update((n) => n + 1);
@@ -506,11 +556,10 @@ export class ArticleEditor {
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (saved) => {
         this.saving.set(false);
+        this.apply(saved);
         if (this.mode === 'edit') {
           this.messages.add({ severity: 'success', summary: this.lang.t('knowledge.saved') });
-          void this.router.navigate(['/knowledge'], {
-            state: { highlightedArticleId: saved.id },
-          });
+          this.leaveForList({ highlightedArticleId: saved.id });
           return;
         }
         this.messages.add({
@@ -519,7 +568,7 @@ export class ArticleEditor {
             status === 'published' ? 'knowledge.created' : 'knowledge.draftSaved',
           ),
         });
-        void this.router.navigate(['/knowledge']);
+        this.leaveForList();
       },
       error: (error: unknown) => {
         this.saving.set(false);
@@ -543,5 +592,37 @@ export class ArticleEditor {
       return !hasVisibleHtml(`${value}`);
     }
     return `${value}`.trim() === '';
+  }
+
+  private hasSlotEdits(): boolean {
+    for (const draft of Object.values(this.slots.draft())) {
+      if (draft.ar.kind !== 'omit' || draft.en.kind !== 'omit') {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** Intentional leave after save/delete — leave guard stays silent unless navigation fails. */
+  private leaveForList(state?: { highlightedArticleId: string }): void {
+    this.leaving = true;
+    const navigation = state
+      ? this.router.navigate(['/knowledge'], { state })
+      : this.router.navigate(['/knowledge']);
+    void navigation.then(
+      (navigated) => {
+        if (!navigated) {
+          this.leaving = false;
+        }
+      },
+      () => {
+        this.leaving = false;
+      },
+    );
+  }
+
+  /** Cancel / back — guard asks when dirty. */
+  private navigateToList(): void {
+    void this.router.navigate(['/knowledge']);
   }
 }

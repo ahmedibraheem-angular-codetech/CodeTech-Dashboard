@@ -311,6 +311,9 @@ export const en = {
   'knowledge.draftMessage':
     'The Article Will Be Saved As A Draft And Stays Hidden From Visitors Until You Publish It.',
   'knowledge.draftConfirm': 'Save As Draft',
+  'knowledge.leaveTitle': 'Leave Without Saving?',
+  'knowledge.leaveMessage': 'You Have Unsaved Changes. If You Leave Now They Will Be Lost.',
+  'knowledge.leaveConfirm': 'Leave',
   'knowledge.unfeatureTitle': 'Remove The Featured Mark',
   'knowledge.unfeatureMessage':
     'The Article Will No Longer Appear In The Featured Articles On The Website.',

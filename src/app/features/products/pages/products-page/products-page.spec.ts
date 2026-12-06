@@ -6,6 +6,7 @@ import { Subject, throwError } from 'rxjs';
 import { authSession } from '../../../../core/auth/auth-session.fixture';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { API_LATENCY_MS } from '../../../../core/config/latency';
+import { ApiError } from '../../../../core/http/api-error';
 import { LanguageService } from '../../../../core/services/language.service';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { localeText } from '../../models/product.model';
@@ -91,6 +92,14 @@ describe('ProductsPageManage', () => {
     }
     return !component.draftSector().image.ar.imageUrl;
   }
+
+  async function settle(fixture: Awaited<ReturnType<typeof render>>) {
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
+
+  const failure = () => throwError(() => new Error('boom'));
 
   it('loads features and sectors panels', async () => {
     const fixture = await render();
@@ -186,6 +195,7 @@ describe('ProductsPageManage', () => {
   it('saves a new feature into content and closes the editor', async () => {
     const fixture = await render();
     const component = page(fixture);
+    const toast = vi.spyOn(TestBed.inject(MessageService), 'add');
     const before = component.content()!.features.length;
 
     component.openFeature();
@@ -200,15 +210,22 @@ describe('ProductsPageManage', () => {
     fixture.detectChanges();
 
     expect(component.editorOpen()).toBe(false);
+    expect(component.saving()).toBe(false);
     expect(component.content()!.features).toHaveLength(before + 1);
     expect(component.content()!.features.some((item) => item.title.ar === 'ميزة اختبار')).toBe(
       true,
     );
+    expect(toast).toHaveBeenCalledTimes(1);
+    expect(toast).toHaveBeenCalledWith({
+      severity: 'success',
+      summary: TestBed.inject(LanguageService).t('product.page.featureSaved'),
+    });
   });
 
   it('saves a new sector into content and closes the editor', async () => {
     const fixture = await render();
     const component = page(fixture);
+    const toast = vi.spyOn(TestBed.inject(MessageService), 'add');
     const before = component.content()!.sectors.length;
 
     component.openSector();
@@ -226,8 +243,118 @@ describe('ProductsPageManage', () => {
     fixture.detectChanges();
 
     expect(component.editorOpen()).toBe(false);
+    expect(component.saving()).toBe(false);
     expect(component.content()!.sectors).toHaveLength(before + 1);
     expect(component.content()!.sectors.some((item) => item.title.ar === 'قطاع اختبار')).toBe(true);
+    expect(toast).toHaveBeenCalledTimes(1);
+    expect(toast).toHaveBeenCalledWith({
+      severity: 'success',
+      summary: TestBed.inject(LanguageService).t('product.page.sectorSaved'),
+    });
+  });
+
+  describe('feature and sector save failures', () => {
+    it('keeps the feature editor open and toasts the backend message when save fails', async () => {
+      const fixture = await render();
+      const component = page(fixture);
+      const toast = vi.spyOn(TestBed.inject(MessageService), 'add');
+      const before = component.content()!.features.length;
+      const message = 'Feature title already exists.';
+      vi.spyOn(TestBed.inject(ProductsPageService), 'saveFeature').mockReturnValue(
+        throwError(() => new ApiError(422, message)),
+      );
+
+      component.openFeature();
+      component.draftFeature.update((current) => ({
+        ...current,
+        title: localeText('ميزة فاشلة', 'Failed feature'),
+      }));
+      component.saveEditor();
+      await settle(fixture);
+
+      expect(component.editorOpen()).toBe(true);
+      expect(component.saving()).toBe(false);
+      expect(component.content()!.features).toHaveLength(before);
+      expect(toast).toHaveBeenCalledTimes(1);
+      expect(toast).toHaveBeenCalledWith({ severity: 'error', summary: message });
+    });
+
+    it('toasts the localized fallback when feature save fails without a backend message', async () => {
+      const fixture = await render();
+      const component = page(fixture);
+      const toast = vi.spyOn(TestBed.inject(MessageService), 'add');
+      vi.spyOn(TestBed.inject(ProductsPageService), 'saveFeature').mockReturnValue(failure());
+
+      component.openFeature();
+      component.draftFeature.update((current) => ({
+        ...current,
+        title: localeText('ميزة فاشلة', 'Failed feature'),
+      }));
+      component.saveEditor();
+      await settle(fixture);
+
+      expect(component.editorOpen()).toBe(true);
+      expect(component.saving()).toBe(false);
+      expect(toast).toHaveBeenCalledTimes(1);
+      expect(toast).toHaveBeenCalledWith({
+        severity: 'error',
+        summary: TestBed.inject(LanguageService).t('common.error'),
+      });
+    });
+
+    it('keeps the sector editor open and toasts the backend message when save fails', async () => {
+      const fixture = await render();
+      const component = page(fixture);
+      const toast = vi.spyOn(TestBed.inject(MessageService), 'add');
+      const before = component.content()!.sectors.length;
+      const message = 'Sector image is required.';
+      vi.spyOn(TestBed.inject(ProductsPageService), 'saveSector').mockReturnValue(
+        throwError(() => new ApiError(422, message)),
+      );
+
+      component.openSector();
+      component.draftSector.update((current) => ({
+        ...current,
+        image: {
+          ...current.image,
+          ar: { ...current.image.ar, imageUrl: '/images/product-cover-wood.jpg' },
+        },
+      }));
+      component.saveEditor();
+      await settle(fixture);
+
+      expect(component.editorOpen()).toBe(true);
+      expect(component.saving()).toBe(false);
+      expect(component.content()!.sectors).toHaveLength(before);
+      expect(toast).toHaveBeenCalledTimes(1);
+      expect(toast).toHaveBeenCalledWith({ severity: 'error', summary: message });
+    });
+
+    it('toasts the localized fallback when sector save fails without a backend message', async () => {
+      const fixture = await render();
+      const component = page(fixture);
+      const toast = vi.spyOn(TestBed.inject(MessageService), 'add');
+      vi.spyOn(TestBed.inject(ProductsPageService), 'saveSector').mockReturnValue(failure());
+
+      component.openSector();
+      component.draftSector.update((current) => ({
+        ...current,
+        image: {
+          ...current.image,
+          ar: { ...current.image.ar, imageUrl: '/images/product-cover-wood.jpg' },
+        },
+      }));
+      component.saveEditor();
+      await settle(fixture);
+
+      expect(component.editorOpen()).toBe(true);
+      expect(component.saving()).toBe(false);
+      expect(toast).toHaveBeenCalledTimes(1);
+      expect(toast).toHaveBeenCalledWith({
+        severity: 'error',
+        summary: TestBed.inject(LanguageService).t('common.error'),
+      });
+    });
   });
 
   it('does not save a feature when the current locale title is blank', async () => {
@@ -288,14 +415,6 @@ describe('ProductsPageManage', () => {
     expect(component.content()!.sectors).toHaveLength(before - 1);
     expect(component.content()!.sectors.some((item) => item.id === target.id)).toBe(false);
   });
-
-  async function settle(fixture: Awaited<ReturnType<typeof render>>) {
-    await new Promise((resolve) => setTimeout(resolve, 20));
-    await fixture.whenStable();
-    fixture.detectChanges();
-  }
-
-  const failure = () => throwError(() => new Error('boom'));
 
   describe('load failures', () => {
     it('shows an error state with a retry instead of a permanent spinner', async () => {

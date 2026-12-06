@@ -328,9 +328,9 @@ describe('ProjectEditor', () => {
     editor.setIdentityButtonText(0, 'body', inputEvent('وصف الزر'));
     editor.useLocale('en');
     fixture.detectChanges();
-    // Labels follow the Arabic interface even while English content is edited.
-    expect(root.textContent).toContain('الزر الأول');
-    expect(root.textContent).not.toContain('Button 1');
+    // Form chrome (including identity button labels) follows the editor locale tab.
+    expect(root.textContent).toContain('Button 1');
+    expect(root.textContent).not.toContain('الزر الأول');
     editor.setIdentityButtonText(0, 'title', inputEvent('Button title'));
     editor.setIdentityButtonText(0, 'body', inputEvent('Button body'));
 
@@ -338,7 +338,7 @@ describe('ProjectEditor', () => {
       localeText('عنوان الزر', 'Button title'),
     );
     expect(editor.draft().identityButtons[0]?.body).toEqual(localeText('وصف الزر', 'Button body'));
-    expect(editor.identityButtonLabel(0)).toBe('الزر الأول');
+    expect(editor.identityButtonLabel(0)).toBe('Button 1');
   });
 
   it('renders identity buttons with the shared card, four uploads, and add action', async () => {

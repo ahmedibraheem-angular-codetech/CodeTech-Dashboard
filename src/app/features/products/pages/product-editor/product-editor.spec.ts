@@ -110,7 +110,9 @@ describe('ProductEditor', () => {
 
     expect(document.documentElement.dir).toBe('rtl');
     expect(root.querySelector('.editor-card')?.getAttribute('dir')).toBe('ltr');
-    expect(root.textContent).toContain('Add A New Product');
+    // Page chrome follows the app language (Arabic); form copy follows the editor locale tab.
+    expect(root.textContent).toContain('إضافة منتج جديد');
+    expect(root.textContent).not.toContain('Add A New Product');
     expect(root.textContent).toContain('Product Title');
     expect(root.textContent).toContain('Product Features');
     expect(root.textContent).toContain('Add A Feature');
@@ -1466,8 +1468,8 @@ describe('ProductEditor', () => {
         expect(editor.draft()).not.toEqual(loaded);
         expect(editor.dirty()).toBe(true);
 
-        // The editor is on the English tab here, so the shell labels are English too.
-        button(root, 'Undo').click();
+        // Shell actions stay in the app language even when the form locale tab is English.
+        undoButton(root).click();
         await settle(fixture);
 
         expect(editor.draft()).toEqual(loaded);
