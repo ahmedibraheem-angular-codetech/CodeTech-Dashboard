@@ -19,6 +19,7 @@ import { MediaService } from '../../../core/media/media.service';
 import { blobUrls } from '../../../shared/components/product-upload/object-urls';
 import type {
   ProjectDetailDto,
+  ProjectFeatureWriteDto,
   ProjectListDto,
   ProjectListQuery,
   ProjectStatusWriteDto,
@@ -103,6 +104,13 @@ export class ProjectsService {
     const body: ProjectStatusWriteDto = { status: published ? 'published' : 'draft' };
     return this.http
       .patch<ApiEnvelope<ProjectDetailDto>>(apiUrl(this.base, `${PATH}/${id}/status`), body)
+      .pipe(map((envelope) => mapProjectDetail(this.requireDetail(envelope))));
+  }
+
+  setFeatured(id: string, featured: boolean): Observable<Project> {
+    const body: ProjectFeatureWriteDto = { is_featured: featured };
+    return this.http
+      .patch<ApiEnvelope<ProjectDetailDto>>(apiUrl(this.base, `${PATH}/${id}/feature`), body)
       .pipe(map((envelope) => mapProjectDetail(this.requireDetail(envelope))));
   }
 

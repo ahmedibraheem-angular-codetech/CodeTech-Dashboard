@@ -5,12 +5,12 @@ import type { Project } from '../models/project.model';
 /**
  * TEMPORARY, FRONTEND-ONLY. Nothing in this file talks to the API.
  *
- * The Figma details page shows a "feature project" button and delete icons on items and images.
- * The backend has no documented endpoint for either yet, so the page applies them to local state
- * only: they are lost on reload and are never sent to `ProjectsService`.
+ * The details page shows delete icons on items and images. Those actions have no backend
+ * endpoint yet, so the page only hides them locally: the change is lost on reload and is never
+ * sent to `ProjectsService`. Featuring is not handled here; it uses `ProjectsService.setFeatured`.
  *
- * To integrate later: replace `toggleFeatured` and `remove` with calls to the real endpoints
- * (and drop `apply`, which only exists to hide removed items from the loaded project).
+ * To integrate later: replace `remove` with the real endpoint (and drop `apply`, which only
+ * exists to hide removed items from the loaded project).
  */
 export type ProjectDetailRemovalKind =
   | 'aboutCard'
@@ -31,18 +31,7 @@ export interface ProjectDetailRemoval {
 const TAG = '[Projects details - TEMPORARY local action]';
 
 export class ProjectDetailLocalEdits {
-  readonly featured = signal(false);
   readonly removed = signal<readonly ProjectDetailRemoval[]>([]);
-
-  toggleFeatured(projectId: string): void {
-    const next = !this.featured();
-    this.featured.set(next);
-    console.info(TAG, {
-      action: next ? 'feature' : 'unfeature',
-      projectId,
-      persisted: false,
-    });
-  }
 
   remove(projectId: string, removal: ProjectDetailRemoval): void {
     this.removed.update((current) => [...current, removal]);
@@ -58,7 +47,6 @@ export class ProjectDetailLocalEdits {
 
   /** Drops every local change, e.g. when another project is loaded or the page is retried. */
   reset(): void {
-    this.featured.set(false);
     this.removed.set([]);
   }
 

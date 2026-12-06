@@ -159,6 +159,7 @@ function mapCore(
   | 'id'
   | 'code'
   | 'published'
+  | 'featured'
   | 'name'
   | 'summary'
   | 'cover'
@@ -174,6 +175,7 @@ function mapCore(
     id: String(dto.id),
     code: dto.code || String(dto.id).padStart(5, '0'),
     published: dto.status === 'published',
+    featured: !!dto.is_featured,
     name: locale(dto.title),
     summary: locale(dto.description),
     cover: localizedMedia(dto.cover),
@@ -230,6 +232,7 @@ export function mapProjectDetail(dto: ProjectDetailDto): Project {
     id: String(dto.id),
     code: dto.code || String(dto.id).padStart(5, '0'),
     published: dto.status === 'published',
+    featured: !!dto.is_featured,
     name: locale(dto.title),
     summary: locale(dto.description),
     cover: localizedMedia(dto.cover),

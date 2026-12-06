@@ -56,7 +56,7 @@ describe('ProjectDetailPage', () => {
 
   async function render(
     id: string,
-    api?: Pick<ProjectsService, 'get'>,
+    api?: Pick<ProjectsService, 'get'> & Partial<Pick<ProjectsService, 'setFeatured'>>,
     permissions: readonly string[] = PROJECT_GRANTS,
   ) {
     TestBed.configureTestingModule({
@@ -526,8 +526,7 @@ describe('ProjectDetailPage', () => {
     );
   });
 
-  // The Featured button and the delete icons are TEMPORARY, frontend-only interactions (no backend
-  // endpoint exists yet). These tests prove the UI behaviour and that nothing reaches ProjectsService.
+  // Delete icons stay local until a backend endpoint exists. Featuring is persisted.
   describe('temporary local actions', () => {
     const TAG = '[Projects details - TEMPORARY local action]';
     const img = (url: string) => ({
@@ -571,7 +570,10 @@ describe('ProjectDetailPage', () => {
         ],
       };
       const get = vi.fn<ProjectsService['get']>().mockImplementation(() => of(project));
-      return { project, get };
+      const setFeatured = vi
+        .fn<ProjectsService['setFeatured']>()
+        .mockImplementation((_id, featured) => of({ ...project, featured }));
+      return { project, get, setFeatured };
     };
     const count = (root: HTMLElement, selector: string) => root.querySelectorAll(selector).length;
     const click = (root: HTMLElement, selector: string, index = 0) =>
@@ -587,9 +589,9 @@ describe('ProjectDetailPage', () => {
       vi.restoreAllMocks();
     });
 
-    it('toggles the Featured button locally and logs it, without calling the API', async () => {
-      const { project, get } = build();
-      const fixture = await render('local', { get });
+    it('confirms featuring and unfeaturing, then persists both through the feature endpoint', async () => {
+      const { project, get, setFeatured } = build();
+      const fixture = await render('local', { get, setFeatured });
       const root: HTMLElement = fixture.nativeElement;
       const button = () => root.querySelector('button.detail-feature') as HTMLButtonElement;
 
@@ -606,24 +608,46 @@ describe('ProjectDetailPage', () => {
           featured: true,
         }),
       );
+      expect(setFeatured).toHaveBeenCalledWith(project.id, true);
       expect(button().textContent).toContain('مشروع مميز');
       expect(button().getAttribute('aria-pressed')).toBe('true');
       expect(button().querySelector('.pi-star-fill')).not.toBeNull();
-      expect(info).toHaveBeenLastCalledWith(TAG, {
-        action: 'feature',
-        projectId: project.id,
-        persisted: false,
-      });
 
       button().click();
-      fixture.detectChanges();
+      await settle(fixture);
+      expect(ask).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          title: 'إلغاء تميز المشروع',
+          message: 'لن يظهر هذا المشروع ضمن قسم المشاريع المميزة في الموقع بعد الآن.',
+          confirmLabel: 'إلغاء التميز',
+        }),
+      );
+      expect(setFeatured).toHaveBeenCalledWith(project.id, false);
       expect(button().textContent).toContain('تمييز المشروع');
-      expect(info).toHaveBeenLastCalledWith(TAG, {
-        action: 'unfeature',
-        projectId: project.id,
-        persisted: false,
-      });
+      expect(button().getAttribute('aria-pressed')).toBe('false');
       expect(get).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not unfeature when the confirmation is cancelled', async () => {
+      const { project, get, setFeatured } = build();
+      project.featured = true;
+      const fixture = await render('local', { get, setFeatured });
+      const root: HTMLElement = fixture.nativeElement;
+      const button = root.querySelector('button.detail-feature') as HTMLButtonElement;
+
+      expect(button.textContent).toContain('مشروع مميز');
+      ask.mockResolvedValue(false);
+      button.click();
+      await settle(fixture);
+
+      expect(ask).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: 'إلغاء تميز المشروع',
+          confirmLabel: 'إلغاء التميز',
+        }),
+      );
+      expect(setFeatured).not.toHaveBeenCalled();
+      expect(button.getAttribute('aria-pressed')).toBe('true');
     });
 
     it('hides the Featured button without the update permission', async () => {
@@ -782,8 +806,8 @@ describe('ProjectDetailPage', () => {
     });
 
     it('drops the local changes when another project is loaded', async () => {
-      const { get } = build();
-      const fixture = await render('local', { get });
+      const { get, setFeatured } = build();
+      const fixture = await render('local', { get, setFeatured });
       const root: HTMLElement = fixture.nativeElement;
       (root.querySelector('button.detail-feature') as HTMLButtonElement).click();
       click(root, '.detail-tabs__remove');

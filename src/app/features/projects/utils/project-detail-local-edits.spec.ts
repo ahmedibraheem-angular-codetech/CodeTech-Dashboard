@@ -35,18 +35,6 @@ describe('ProjectDetailLocalEdits', () => {
     expect(new ProjectDetailLocalEdits().apply(project)).toBe(project);
   });
 
-  it('toggles featured and logs each change as not persisted', () => {
-    const edits = new ProjectDetailLocalEdits();
-    edits.toggleFeatured('p1');
-    expect(edits.featured()).toBe(true);
-    edits.toggleFeatured('p1');
-    expect(edits.featured()).toBe(false);
-    expect(info.mock.calls.map((call: unknown[]) => call[1])).toEqual([
-      { action: 'feature', projectId: 'p1', persisted: false },
-      { action: 'unfeature', projectId: 'p1', persisted: false },
-    ]);
-  });
-
   it('hides each removed kind without mutating the loaded project', () => {
     const project = build();
     const original = structuredClone(project);
@@ -99,13 +87,11 @@ describe('ProjectDetailLocalEdits', () => {
     });
   });
 
-  it('reset drops featured and every removal', () => {
+  it('reset drops every removal', () => {
     const project = build();
     const edits = new ProjectDetailLocalEdits();
-    edits.toggleFeatured('p1');
     edits.remove('p1', { kind: 'tool', id: project.tools[0].id });
     edits.reset();
-    expect(edits.featured()).toBe(false);
     expect(edits.apply(project)).toBe(project);
   });
 });

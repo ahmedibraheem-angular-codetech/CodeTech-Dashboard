@@ -62,11 +62,11 @@ export class ProjectDetailPage {
   readonly id = input.required<string>();
   readonly item = signal<Project | null>(null);
   /**
-   * TEMPORARY: "feature project" and item/image deletion have no backend endpoint yet, so they
-   * only change this page's local state (see `ProjectDetailLocalEdits`). Replace with the real
-   * integration when the endpoints exist.
+   * Item and image deletion have no backend endpoint yet, so they only change this page's local
+   * state (see `ProjectDetailLocalEdits`). Featuring is persisted through `ProjectsService.setFeatured`.
    */
   protected readonly localEdits = new ProjectDetailLocalEdits();
+  protected readonly featuring = signal(false);
   /** The loaded project with the locally removed items hidden. */
   protected readonly shownItem = computed(() => {
     const project = this.item();
@@ -150,25 +150,52 @@ export class ProjectDetailPage {
     }
   }
 
-  /** TEMPORARY local toggle until a feature endpoint exists. Confirm before featuring. */
+  /** Confirms, then persists featuring or unfeaturing through PATCH /projects/{id}/feature. */
   protected async toggleFeatured(): Promise<void> {
     const project = this.item();
-    if (!project) {
+    if (!project || this.featuring()) {
       return;
     }
-    if (!this.localEdits.featured()) {
-      const accepted = await this.confirm().ask({
-        title: this.lang.t('project.featureConfirmTitle'),
-        message: this.lang.t('project.featureConfirmMessage'),
-        confirmLabel: this.lang.t('project.featureConfirm'),
-        cancelLabel: this.lang.t('common.cancel'),
-        featured: true,
-      });
-      if (!accepted) {
-        return;
-      }
+    const next = !project.featured;
+    const accepted = await this.confirm().ask(
+      next
+        ? {
+            title: this.lang.t('project.featureConfirmTitle'),
+            message: this.lang.t('project.featureConfirmMessage'),
+            confirmLabel: this.lang.t('project.featureConfirm'),
+            cancelLabel: this.lang.t('common.cancel'),
+            featured: true,
+          }
+        : {
+            title: this.lang.t('project.unfeatureTitle'),
+            message: this.lang.t('project.unfeatureMessage'),
+            confirmLabel: this.lang.t('project.unfeatureConfirm'),
+            cancelLabel: this.lang.t('common.cancel'),
+          },
+    );
+    if (!accepted) {
+      return;
     }
-    this.localEdits.toggleFeatured(project.id);
+    this.featuring.set(true);
+    this.api
+      .setFeatured(project.id, next)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (saved) => {
+          this.featuring.set(false);
+          this.item.update((current) =>
+            current ? { ...current, featured: saved.featured } : current,
+          );
+          this.messages.add({
+            severity: 'success',
+            summary: this.lang.t(saved.featured ? 'project.featured' : 'project.unfeatured'),
+          });
+        },
+        error: () => {
+          this.featuring.set(false);
+          this.messages.add({ severity: 'error', summary: this.lang.t('common.error') });
+        },
+      });
   }
 
   /** TEMPORARY: confirms, then hides the item locally. Nothing is sent to the backend. */

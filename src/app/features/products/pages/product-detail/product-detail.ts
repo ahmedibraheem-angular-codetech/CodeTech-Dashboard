@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  computed,
   effect,
   inject,
   input,
@@ -64,7 +65,7 @@ export class ProductDetailPage {
   private loadSeq = 0;
   readonly lang = inject(LanguageService);
   readonly id = input.required<string>();
-  readonly locale = signal<AppLanguage>(this.lang.language());
+  readonly locale = computed(() => this.lang.language());
   readonly item = signal<Product | null>(null);
   readonly status = signal<'loading' | 'ready' | 'missing' | 'error' | 'offline'>('loading');
   readonly tab = signal('info');

@@ -446,6 +446,22 @@ describe('ProjectsService (HTTP)', () => {
     });
   });
 
+  it('sets featured through PATCH /feature', async () => {
+    const featured = firstValueFrom(service.setFeatured('7', true));
+    const on = await expectRequest(`${LIST}/7/feature`);
+    expect(on.request.method).toBe('PATCH');
+    expect(on.request.body).toEqual({ is_featured: true });
+    on.flush({ data: projectDetailDto(7, { is_featured: true }) });
+    expect((await featured).featured).toBe(true);
+
+    const cleared = firstValueFrom(service.setFeatured('7', false));
+    const off = await expectRequest(`${LIST}/7/feature`);
+    expect(off.request.method).toBe('PATCH');
+    expect(off.request.body).toEqual({ is_featured: false });
+    off.flush({ data: projectDetailDto(7, { is_featured: false }) });
+    expect((await cleared).featured).toBe(false);
+  });
+
   it('publishes through the status endpoint', async () => {
     const result = firstValueFrom(service.setPublished('7', false));
     const req = await expectRequest(`${LIST}/7/status`);

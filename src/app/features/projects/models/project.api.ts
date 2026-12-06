@@ -197,6 +197,10 @@ export interface ProjectStatusWriteDto {
   status: string;
 }
 
+export interface ProjectFeatureWriteDto {
+  is_featured: boolean;
+}
+
 export interface ProjectListQuery {
   search?: string;
   status?: string;

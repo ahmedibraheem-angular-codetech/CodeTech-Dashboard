@@ -14,22 +14,22 @@
       <span pageHeaderBadge class="detail-status" [class.is-draft]="!project.published">
         {{ project.published ? lang.t('project.live') : lang.t('project.draft') }}
       </span>
-      <!-- TEMPORARY: local state only until a feature endpoint exists (see ProjectDetailLocalEdits). -->
       <button
         *appHasPermission="'projects.update'"
         type="button"
         class="detail-feature"
-        [class.is-featured]="localEdits.featured()"
-        [attr.aria-pressed]="localEdits.featured()"
+        [class.is-featured]="project.featured"
+        [attr.aria-pressed]="project.featured"
+        [disabled]="featuring()"
         (click)="toggleFeatured()"
       >
         <i
           class="pi"
-          [class.pi-star]="!localEdits.featured()"
-          [class.pi-star-fill]="localEdits.featured()"
+          [class.pi-star]="!project.featured"
+          [class.pi-star-fill]="project.featured"
           aria-hidden="true"
         ></i>
-        {{ lang.t(localEdits.featured() ? 'project.featuredState' : 'project.featureAction') }}
+        {{ lang.t(project.featured ? 'project.featuredState' : 'project.featureAction') }}
       </button>
       <a
         *appHasPermission="'projects.update'"

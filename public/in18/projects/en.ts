@@ -179,6 +179,12 @@ export const en = {
   'project.featureConfirmMessage':
     'This project will appear in the featured projects section on the website, so visitors can reach it more easily.',
   'project.featureConfirm': 'Feature Project',
+  'project.unfeatureTitle': 'Remove Feature',
+  'project.unfeatureMessage':
+    'This project will no longer appear in the featured projects section on the website.',
+  'project.unfeatureConfirm': 'Remove Feature',
+  'project.featured': 'Project Featured',
+  'project.unfeatured': 'Featured Mark Removed',
   'project.removeItemMessage': 'Do You Want To Delete This Item?',
   'project.removeImageMessage': 'Do You Want To Delete This Image?',
   'project.page.subtitle': 'Manage The Projects Page Displayed On The Site.',

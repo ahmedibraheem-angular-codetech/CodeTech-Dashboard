@@ -80,6 +80,7 @@ export interface Project {
   id: string;
   code: string;
   published: boolean;
+  featured: boolean;
   name: LocaleText;
   summary: LocaleText;
   cover: LocalizedMedia;
@@ -153,6 +154,7 @@ export function blankProject(): Project {
     id: '',
     code: '',
     published: true,
+    featured: false,
     name: localeText(),
     summary: localeText(),
     cover: emptyLocalizedMedia(),

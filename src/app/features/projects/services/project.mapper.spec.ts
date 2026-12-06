@@ -29,6 +29,7 @@ describe('project.mapper', () => {
       }),
     );
     expect(item.published).toBe(false);
+    expect(item.featured).toBe(false);
     expect(item.id).toBe('7');
     expect(item.code).toBe('PRJ-00007');
     expect(item.cover.ar.imageUuid).toBe('cover-7');
@@ -61,6 +62,7 @@ describe('project.mapper', () => {
       }),
     );
 
+    expect(detail.featured).toBe(false);
     expect(detail.aboutCards[0]?.title).toEqual({ ar: 'موضوع', en: 'Subject' });
     expect(detail.results[0]?.body).toEqual({ ar: '10+', en: '10+' });
     expect(detail.solutionsImage.title).toEqual({ ar: 'صورة الحلول', en: 'Solutions image' });
@@ -69,6 +71,12 @@ describe('project.mapper', () => {
     expect(detail.identityButtons[0]?.images[0]?.image.ar.imageUuid).toBe('id-1');
     expect(detail.seo.keywords).toEqual({ ar: 'أ, ب', en: 'a, b' });
     expect(detail.seo.slug).toEqual({ ar: 'project-7', en: 'project-7' });
+  });
+
+  it('maps is_featured from list and detail payloads', () => {
+    expect(mapProjectListItem(projectListDto(7, { is_featured: true })).featured).toBe(true);
+    expect(mapProjectDetail(projectDetailDto(7, { is_featured: true })).featured).toBe(true);
+    expect(mapProjectDetail(projectDetailDto(8, { is_featured: false })).featured).toBe(false);
   });
 
   it('writes about cards with subject=title and results value from body', () => {

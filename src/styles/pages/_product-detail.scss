@@ -895,10 +895,11 @@ app-product-detail-faq .faq-item p {
 .logo-card__actions {
   position: absolute;
   top: 8px;
-  inset-inline-start: 8px;
+  left: 8px;
   display: flex;
   align-items: center;
   gap: 6px;
+  direction: ltr;
 }
 
 .logo-card__tool {

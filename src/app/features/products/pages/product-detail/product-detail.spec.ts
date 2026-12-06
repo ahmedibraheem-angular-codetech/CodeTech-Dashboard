@@ -5,6 +5,7 @@ import { Subject, of, throwError } from 'rxjs';
 
 import { authSession } from '../../../../core/auth/auth-session.fixture';
 import { AuthService } from '../../../../core/auth/auth.service';
+import { LanguageService } from '../../../../core/services/language.service';
 import { API_LATENCY_MS } from '../../../../core/config/latency';
 import type { ProductDetailRemovable } from './product-detail.types';
 import type { Product } from '../../models/product.model';
@@ -100,6 +101,19 @@ describe('ProductDetailPage', () => {
     expect(component.item()!.stats.length).toBeGreaterThan(1);
     expect(component.item()!.units.length).toBeGreaterThan(1);
     expect(component.item()!.identity.length).toBeGreaterThan(1);
+  });
+
+  it('follows the active language without a reload', async () => {
+    const fixture = await render();
+    const root: HTMLElement = fixture.nativeElement;
+
+    expect(root.querySelector('h1')?.textContent).toContain('نظام إدارة خدمات تقنية المعلومات');
+
+    TestBed.inject(LanguageService).set('en');
+    fixture.detectChanges();
+
+    expect(root.querySelector('h1')?.textContent).toContain('IT services management system');
+    expect(page(fixture).locale()).toBe('en');
   });
 
   it('switches the visible tab panels', async () => {

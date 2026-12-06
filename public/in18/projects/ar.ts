@@ -180,6 +180,11 @@ export const ar: { [K in keyof typeof en]: string } = {
   'project.featureConfirmMessage':
     'سيتم تميز هذا المشروع ليظهر ضمن قسم المشاريع المميزة في الموقع. مما يساعد الزوار على الوصول إليه بسهولة.',
   'project.featureConfirm': 'تميز المشروع',
+  'project.unfeatureTitle': 'إلغاء تميز المشروع',
+  'project.unfeatureMessage': 'لن يظهر هذا المشروع ضمن قسم المشاريع المميزة في الموقع بعد الآن.',
+  'project.unfeatureConfirm': 'إلغاء التميز',
+  'project.featured': 'تم تمييز المشروع',
+  'project.unfeatured': 'تم إلغاء تمييز المشروع',
   'project.removeItemMessage': 'هل تريد حذف هذا العنصر؟',
   'project.removeImageMessage': 'هل تريد حذف هذه الصورة؟',
   'project.page.subtitle': 'إدارة صفحة المشاريع المعروضة بالموقع',

@@ -30,6 +30,7 @@ describe('project.model', () => {
     expect(project.id).toBe('');
     expect(project.code).toBe('');
     expect(project.published).toBe(true);
+    expect(project.featured).toBe(false);
     expect(project.name).toEqual(localeText());
     expect(project.cover.ar.imageUuid).toBeNull();
     expect(project.thumb.ar.imageUuid).toBeNull();

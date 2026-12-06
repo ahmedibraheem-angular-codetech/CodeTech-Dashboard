@@ -436,6 +436,20 @@ export class ProjectsMemoryService {
     return of(structuredClone(saved ?? ({ id, published } as Project)));
   }
 
+  setFeatured(id: string, featured: boolean): Observable<Project> {
+    let saved: Project | null = null;
+    this.state.update((items) =>
+      items.map((item) => {
+        if (item.id !== id) {
+          return item;
+        }
+        saved = { ...item, featured };
+        return saved;
+      }),
+    );
+    return of(structuredClone(saved ?? ({ id, featured } as Project)));
+  }
+
   remove(id: string): Observable<void> {
     const previous = this.state().find((item) => item.id === id) ?? null;
     this.objectUrls.sync(previous, null);
