@@ -39,6 +39,11 @@ export function installServiceEditorTestHooks(): void {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
     TestBed.inject(LanguageService).set('ar');
+    try {
+      sessionStorage.clear();
+    } catch {
+      // Ignore storage failures in private mode.
+    }
   });
 }
 

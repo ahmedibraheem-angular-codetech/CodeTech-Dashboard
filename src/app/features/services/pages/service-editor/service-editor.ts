@@ -81,6 +81,14 @@ import {
 } from '../../utils/service-editor-navigation';
 import { evaluateServicePersist } from '../../utils/service-editor-persist';
 import {
+  clearServiceEditorDraft,
+  readServiceEditorDraft,
+  sameServiceSnapshot,
+  writeServiceEditorDraft,
+  type ServiceEditorDraftMode,
+  type ServiceEditorDraftScope,
+} from '../../utils/service-editor-draft-store';
+import {
   FaqStep,
   FeaturesStep,
   ProjectsStep,
@@ -145,6 +153,8 @@ export class ServiceEditor {
   private readonly pristine = signal<Service | null>(null);
   /** Set once the editor is leaving on purpose (saved or deleted), so the guard stays silent. */
   private leaving = false;
+  /** Ensures the recovery prompt runs at most once per editor instance. */
+  private recoveryHandled = false;
   readonly dirty = computed(
     () => this.status() === 'ready' && this.pristine() !== null && this.draft() !== this.pristine(),
   );
@@ -192,6 +202,21 @@ export class ServiceEditor {
           return;
         }
         this.applyLoadState(createModeEditorState());
+        void this.offerDraftRecovery(this.draft());
+      });
+    });
+
+    effect(() => {
+      const dirty = this.dirty();
+      const draft = this.draft();
+      const pristine = this.pristine();
+      const step = this.step();
+      const locale = this.locale();
+      untracked(() => {
+        if (!dirty || !pristine) {
+          return;
+        }
+        this.persistLocalDraft(draft, pristine, step, locale);
       });
     });
 
@@ -202,9 +227,12 @@ export class ServiceEditor {
             return of(null);
           }
           this.status.set('loading');
+          this.recoveryHandled = false;
           return this.api.get(request.id).pipe(
-            map((service) => ({ failed: false as const, service, error: null as unknown })),
-            catchError((error: unknown) => of({ failed: true as const, service: null, error })),
+            map((service) => ({ failed: false as const, id: request.id, service, error: null as unknown })),
+            catchError((error: unknown) =>
+              of({ failed: true as const, id: request.id, service: null, error }),
+            ),
           );
         }),
         takeUntilDestroyed(),
@@ -218,10 +246,12 @@ export class ServiceEditor {
           return;
         }
         if (!result.service) {
+          this.clearPersistedDraftFor('edit', result.id);
           this.status.set('missing');
           return;
         }
         this.applyLoadState(editLoadSuccessState(result.service));
+        void this.offerDraftRecovery(result.service);
       });
 
     this.loadProjects();
@@ -280,6 +310,7 @@ export class ServiceEditor {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
+          this.clearPersistedDraft();
           this.messages.add({ severity: 'success', summary: this.ui('service.deleted') });
           this.leaveForList();
         },
@@ -294,13 +325,17 @@ export class ServiceEditor {
     if (this.leaving || !this.dirty()) {
       return true;
     }
-    return this.confirm().ask({
+    const accepted = await this.confirm().ask({
       title: this.ui('service.leaveTitle'),
       message: this.ui('service.leaveMessage'),
       confirmLabel: this.ui('service.leaveConfirm'),
       cancelLabel: this.ui('common.cancel'),
       danger: true,
     });
+    if (accepted) {
+      this.clearPersistedDraft();
+    }
+    return accepted;
   }
 
   warnBeforeUnload(event: BeforeUnloadEvent): void {
@@ -536,6 +571,7 @@ export class ServiceEditor {
       .subscribe({
         next: (saved) => {
           this.objectUrls.sync(current, saved);
+          this.clearPersistedDraft();
           this.draft.set(saved);
           this.markSaved(saved);
           this.nameError.set(false);
@@ -606,6 +642,92 @@ export class ServiceEditor {
     this.passed.set(state.passed);
     this.nameError.set(state.nameError);
     this.status.set(state.status);
+  }
+
+  private draftScope(mode = this.editorMode(), recordId = this.id()): ServiceEditorDraftScope | null {
+    const userKey = this.auth.session()?.email?.trim() ?? '';
+    if (!userKey) {
+      return null;
+    }
+    return {
+      userKey,
+      mode,
+      recordId: mode === 'create' ? 'new' : recordId,
+    };
+  }
+
+  private editorMode(): ServiceEditorDraftMode {
+    return this.mode() === 'edit' ? 'edit' : 'create';
+  }
+
+  private persistLocalDraft(
+    draft: Service,
+    base: Service,
+    step: number,
+    locale: AppLanguage,
+  ): void {
+    const scope = this.draftScope();
+    if (!scope) {
+      return;
+    }
+    writeServiceEditorDraft(scope, { base, draft, step, locale });
+  }
+
+  private clearPersistedDraft(): void {
+    const scope = this.draftScope();
+    if (scope) {
+      clearServiceEditorDraft(scope);
+    }
+  }
+
+  private clearPersistedDraftFor(mode: ServiceEditorDraftMode, recordId: string): void {
+    const scope = this.draftScope(mode, recordId);
+    if (scope) {
+      clearServiceEditorDraft(scope);
+    }
+  }
+
+  /**
+   * After load, offer to restore a session-scoped unsaved draft for this user/record.
+   * Stale drafts (base no longer matches the latest server/blank snapshot) are discarded.
+   */
+  private async offerDraftRecovery(current: Service): Promise<void> {
+    if (this.recoveryHandled || this.status() !== 'ready') {
+      return;
+    }
+    const scope = this.draftScope();
+    if (!scope) {
+      return;
+    }
+    const stored = readServiceEditorDraft(scope);
+    if (!stored) {
+      return;
+    }
+    if (!sameServiceSnapshot(stored.base, current)) {
+      clearServiceEditorDraft(scope);
+      return;
+    }
+    if (sameServiceSnapshot(stored.draft, current)) {
+      clearServiceEditorDraft(scope);
+      return;
+    }
+    this.recoveryHandled = true;
+    await Promise.resolve();
+    const accepted = await this.confirm().ask({
+      title: this.ui('service.draftRecoveryTitle'),
+      message: this.ui('service.draftRecoveryMessage'),
+      confirmLabel: this.ui('service.draftRecoveryRestore'),
+      cancelLabel: this.ui('service.draftRecoveryDiscard'),
+      neutral: true,
+    });
+    if (!accepted) {
+      clearServiceEditorDraft(scope);
+      return;
+    }
+    this.draft.set(structuredClone(stored.draft));
+    this.step.set(stored.step);
+    this.locale.set(stored.locale);
+    this.nameError.set(false);
   }
 
   private read(event: Event): string | undefined {
