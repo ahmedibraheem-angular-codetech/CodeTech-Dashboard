@@ -16,6 +16,7 @@ import { AppTitleStrategy } from '../../core/services/title.strategy';
 import { ServiceDetailPage } from './pages/service-detail/service-detail';
 import { ServiceEditor } from './pages/service-editor/service-editor';
 import { ServicesPage } from './pages/services-list/services-list';
+import { serviceEditorLeaveGuard } from './utils/service-editor-leave.guard';
 
 const SERVICE_GRANTS = [
   'services.view',
@@ -86,6 +87,16 @@ describe('Services routes', () => {
       ':id',
     ]);
     expect(servicesRoute?.data?.['breadcrumb']).toBe('nav.services');
+  });
+
+  it('protects create and edit with the shared leave guard', () => {
+    expect(findRoute(servicesRoute?.children ?? [], 'new')?.canDeactivate).toEqual([
+      serviceEditorLeaveGuard,
+    ]);
+    expect(findRoute(servicesRoute?.children ?? [], ':id/edit')?.canDeactivate).toEqual([
+      serviceEditorLeaveGuard,
+    ]);
+    expect(findRoute(servicesRoute?.children ?? [], ':id')?.canDeactivate).toBeUndefined();
   });
 
   it('resolves /services to the dedicated Services list page', async () => {

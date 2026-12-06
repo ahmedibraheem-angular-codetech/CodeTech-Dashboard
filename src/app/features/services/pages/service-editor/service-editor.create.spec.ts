@@ -114,7 +114,7 @@ describe('ServiceEditor', () => {
         }
       }
       expect(editor.lastStep()).toBe(true);
-      expect(root.textContent).toContain('Finish');
+      expect(root.textContent).toContain(editor.shellLabels().finish);
 
       editor.select(0);
       fixture.detectChanges();

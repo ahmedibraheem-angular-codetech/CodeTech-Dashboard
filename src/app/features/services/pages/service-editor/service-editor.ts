@@ -109,6 +109,9 @@ export type { ServicePointList, ServiceImageFile };
   styleUrl: './service-editor.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(window:beforeunload)': 'warnBeforeUnload($event)',
+  },
 })
 export class ServiceEditor {
   private readonly api = inject(ServicesService);
@@ -138,6 +141,13 @@ export class ServiceEditor {
   readonly projects = signal<Project[]>([]);
   readonly projectsStatus = signal<ServiceProjectsStatus>('loading');
   private readonly reload = signal(0);
+  /** The draft object that matches the last loaded or saved service; any edit replaces the draft. */
+  private readonly pristine = signal<Service | null>(null);
+  /** Set once the editor is leaving on purpose (saved or deleted), so the guard stays silent. */
+  private leaving = false;
+  readonly dirty = computed(
+    () => this.status() === 'ready' && this.pristine() !== null && this.draft() !== this.pristine(),
+  );
 
   readonly mode = toSignal(
     this.route.data.pipe(map((data) => (data['mode'] === 'edit' ? 'edit' : 'create'))),
@@ -268,10 +278,35 @@ export class ServiceEditor {
     this.api
       .remove(id)
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
-        this.messages.add({ severity: 'success', summary: this.ui('service.deleted') });
-        void this.router.navigate(['/services']);
+      .subscribe({
+        next: () => {
+          this.messages.add({ severity: 'success', summary: this.ui('service.deleted') });
+          this.leaveForList();
+        },
+        error: () => {
+          this.messages.add({ severity: 'error', summary: this.ui('common.error') });
+        },
       });
+  }
+
+  /** Route guard hook: asks before unsaved changes are dropped. */
+  async canLeave(): Promise<boolean> {
+    if (this.leaving || !this.dirty()) {
+      return true;
+    }
+    return this.confirm().ask({
+      title: this.ui('service.leaveTitle'),
+      message: this.ui('service.leaveMessage'),
+      confirmLabel: this.ui('service.leaveConfirm'),
+      cancelLabel: this.ui('common.cancel'),
+      danger: true,
+    });
+  }
+
+  warnBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.dirty() && !this.leaving) {
+      event.preventDefault();
+    }
   }
 
   retry(): void {
@@ -502,10 +537,11 @@ export class ServiceEditor {
         next: (saved) => {
           this.objectUrls.sync(current, saved);
           this.draft.set(saved);
+          this.markSaved(saved);
           this.nameError.set(false);
           this.messages.add({ severity: 'success', summary: this.lang.t(message) });
           if (leave) {
-            void this.router.navigate(['/services']);
+            this.leaveForList();
           }
         },
         error: () => {
@@ -543,8 +579,29 @@ export class ServiceEditor {
     }
   }
 
+  /** Leaves after a save or delete; the leave guard stays silent unless the navigation fails. */
+  private leaveForList(): void {
+    this.leaving = true;
+    void this.router.navigate(['/services']).then(
+      (navigated) => {
+        if (!navigated) {
+          this.leaving = false;
+        }
+      },
+      (error: unknown) => {
+        this.leaving = false;
+        throw error;
+      },
+    );
+  }
+
+  private markSaved(service: Service): void {
+    this.pristine.set(service);
+  }
+
   private applyLoadState(state: ServiceEditorLoadState): void {
     this.draft.set(state.draft);
+    this.markSaved(state.draft);
     this.step.set(state.step);
     this.passed.set(state.passed);
     this.nameError.set(state.nameError);
