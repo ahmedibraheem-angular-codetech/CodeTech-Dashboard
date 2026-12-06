@@ -116,8 +116,9 @@
               [titleLabel]="lang.t('project.aboutTitle')"
               [bodyLabel]="lang.t('project.aboutBody')"
               [imageLabel]="lang.t('project.aboutBg')"
-              [removable]="false"
-              [removeLabel]="lang.t('project.removeItem')"
+              [removable]="true"
+              [removeDisabled]="true"
+              [removeLabel]="lang.t('project.itemDeleteUnavailable')"
               (removed)="removed.emit({ kind: 'aboutCard', id: $event.id })"
             />
           </article>
@@ -141,8 +142,9 @@
               [titleLabel]="lang.t('project.challengeTitle')"
               [bodyLabel]="lang.t('project.challengeBody')"
               [imageLabel]="lang.t('project.challengeImage')"
-              [removable]="false"
-              [removeLabel]="lang.t('project.removeItem')"
+              [removable]="true"
+              [removeDisabled]="true"
+              [removeLabel]="lang.t('project.itemDeleteUnavailable')"
               (removed)="removed.emit({ kind: 'challenge', id: $event.id })"
             />
           </article>
@@ -163,6 +165,16 @@
                       <figcaption>{{ text(tool.title) }}</figcaption>
                     }
                     <span class="detail-tile__actions">
+                      <button
+                        type="button"
+                        class="detail-tile__btn detail-tile__btn--danger"
+                        [attr.aria-label]="lang.t('project.itemDeleteUnavailable')"
+                        [title]="lang.t('project.itemDeleteUnavailable')"
+                        disabled
+                        aria-disabled="true"
+                      >
+                        <i class="pi pi-trash" aria-hidden="true"></i>
+                      </button>
                       <button
                         type="button"
                         class="detail-tile__btn"
@@ -225,8 +237,9 @@
             [titleLabel]="lang.t('project.featureTitle')"
             [bodyLabel]="lang.t('project.featureBody')"
             [whiteSurface]="true"
-            [removable]="false"
-            [removeLabel]="lang.t('project.removeItem')"
+            [removable]="true"
+            [removeDisabled]="true"
+            [removeLabel]="lang.t('project.itemDeleteUnavailable')"
             (removed)="removed.emit({ kind: 'feature', id: $event.id })"
           />
         </article>

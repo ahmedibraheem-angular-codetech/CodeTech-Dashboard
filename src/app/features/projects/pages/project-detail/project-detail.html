@@ -9,7 +9,7 @@
     />
   } @else if (status() === 'missing' || !item()) {
     <app-state-view mode="empty" [message]="lang.t('project.notFound')" />
-  } @else if (shownItem(); as project) {
+  } @else if (item(); as project) {
     <app-page-header [title]="title(project)" [subtitle]="summary(project)">
       <span pageHeaderBadge class="detail-status" [class.is-draft]="!project.published">
         {{ project.published ? lang.t('project.live') : lang.t('project.draft') }}

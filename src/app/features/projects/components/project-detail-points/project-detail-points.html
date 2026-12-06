@@ -38,6 +38,8 @@
               class="detail-tabs__remove"
               [attr.aria-label]="removeLabel()"
               [title]="removeLabel()"
+              [disabled]="removeDisabled()"
+              [attr.aria-disabled]="removeDisabled() ? true : null"
               (click)="remove(item)"
             >
               <i class="pi pi-trash" aria-hidden="true"></i>

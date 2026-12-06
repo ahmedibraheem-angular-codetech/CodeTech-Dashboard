@@ -35,6 +35,11 @@ export class ProjectDetailPoints {
   /** Shows a delete icon on every tab (Figma). The page decides what deleting does. */
   readonly removable = input(false);
   readonly removeLabel = input('');
+  /**
+   * When true with `removable`, the delete control stays visible but is disabled
+   * (no emit). Used while item-delete has no backend contract.
+   */
+  readonly removeDisabled = input(false);
   /** White tab body and fields (Figma features tab) instead of the default light grey. */
   readonly whiteSurface = input(false);
   readonly removed = output<ProjectPoint>();
@@ -65,6 +70,9 @@ export class ProjectDetailPoints {
   }
 
   protected remove(item: ProjectPoint): void {
+    if (this.removeDisabled()) {
+      return;
+    }
     this.removed.emit(item);
   }
 

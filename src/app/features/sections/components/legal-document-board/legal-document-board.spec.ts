@@ -4,7 +4,9 @@ import { type Observable, Subject, of, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { API_LATENCY_MS } from '../../../../core/config/latency';
+import { ApiError } from '../../../../core/http/api-error';
 import { MediaService } from '../../../../core/media/media.service';
+import { LanguageService } from '../../../../core/services/language.service';
 import {
   QUILL_FONT_REGISTRAR,
   resetQuillFontRegistrationForTests,
@@ -391,9 +393,10 @@ describe('LegalDocumentBoard', () => {
       expect(board(fixture).saving()).toBe(false);
     });
 
-    it('restores saving state and shows a toast when save fails', async () => {
+    it('restores saving state and toasts the backend message when save fails', async () => {
+      const message = 'Document content is invalid.';
       const fixture = await render('terms', {
-        save: () => throwError(() => new Error('save-failed')),
+        save: () => throwError(() => new ApiError(422, message)),
       });
       const toast = vi.spyOn(TestBed.inject(MessageService), 'add');
       enterEditWithoutQuill(fixture);
@@ -402,7 +405,23 @@ describe('LegalDocumentBoard', () => {
 
       expect(board(fixture).saving()).toBe(false);
       expect(board(fixture).mode()).toBe('edit');
-      expect(toast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'error' }));
+      expect(toast).toHaveBeenCalledWith({ severity: 'error', summary: message });
+    });
+
+    it('toasts the localized fallback when save fails without a backend message', async () => {
+      const fixture = await render('terms', {
+        save: () => throwError(() => new ApiError(500, null)),
+      });
+      const toast = vi.spyOn(TestBed.inject(MessageService), 'add');
+      enterEditWithoutQuill(fixture);
+      board(fixture).save();
+      await settle(fixture);
+
+      expect(board(fixture).saving()).toBe(false);
+      expect(toast).toHaveBeenCalledWith({
+        severity: 'error',
+        summary: TestBed.inject(LanguageService).t('common.error'),
+      });
     });
 
     it('opens an empty draft when the document has no content', async () => {

@@ -2,10 +2,14 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { MessageService } from 'primeng/api';
+import { throwError } from 'rxjs';
 
 import { environment } from '../../../../../environments/environment';
 import { authSession } from '../../../../core/auth/auth-session.fixture';
 import { AuthService } from '../../../../core/auth/auth.service';
+import { ApiError } from '../../../../core/http/api-error';
+import { LanguageService } from '../../../../core/services/language.service';
+import { RolesService } from '../../services/roles.service';
 import { PermissionsPage } from './permissions';
 
 const base = environment.apiUrl;
@@ -160,6 +164,29 @@ describe('PermissionsPage', () => {
     expect(document.querySelectorAll('.permissions-module-card').length).toBe(2);
     expect(document.body.textContent).toContain('اسم الدور');
     expect(document.body.textContent).toContain('المنتجات');
+  });
+
+  it('toasts a safe backend message or localized fallback when role save fails', () => {
+    const { fixture } = render();
+    const toast = vi.spyOn(TestBed.inject(MessageService), 'add');
+    const message = 'Role permissions could not be saved.';
+    const update = vi
+      .spyOn(TestBed.inject(RolesService), 'update')
+      .mockReturnValueOnce(throwError(() => new ApiError(422, message)))
+      .mockReturnValueOnce(throwError(() => new ApiError(500, null)));
+
+    fixture.componentInstance.save();
+    fixture.detectChanges();
+    expect(toast).toHaveBeenCalledWith({ severity: 'error', summary: message });
+
+    toast.mockClear();
+    fixture.componentInstance.save();
+    fixture.detectChanges();
+    expect(toast).toHaveBeenCalledWith({
+      severity: 'error',
+      summary: TestBed.inject(LanguageService).t('common.error'),
+    });
+    expect(update).toHaveBeenCalledTimes(2);
   });
 
   it('shows an error state when the catalog request fails', () => {

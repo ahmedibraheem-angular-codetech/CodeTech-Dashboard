@@ -526,7 +526,7 @@ describe('ProjectDetailPage', () => {
     );
   });
 
-  // Item-level delete has no verified backend contract; featuring is persisted.
+  // Item-level delete has no verified backend contract; controls stay visible but disabled.
   describe('detail actions without item-delete API', () => {
     const img = (url: string) => ({
       ar: { imageName: 'x.png', imageUrl: url, imageUuid: null },
@@ -653,42 +653,67 @@ describe('ProjectDetailPage', () => {
       expect(fixture.nativeElement.querySelector('button.detail-feature')).toBeNull();
     });
 
-    it('hides item-level remove controls because no backend item-delete contract exists', async () => {
+    it('shows item-level remove controls as disabled with the unavailable tooltip', async () => {
       const { get } = build();
       const fixture = await render('local', { get });
       const root: HTMLElement = fixture.nativeElement;
+      const unavailable = TestBed.inject(LanguageService).t('project.itemDeleteUnavailable');
+      const expectDisabledRemove = (button: HTMLButtonElement | null) => {
+        expect(button).not.toBeNull();
+        expect(button!.disabled).toBe(true);
+        expect(button!.getAttribute('aria-disabled')).toBe('true');
+        expect(button!.getAttribute('title')).toBe(unavailable);
+        expect(button!.getAttribute('aria-label')).toBe(unavailable);
+      };
 
-      expect(root.querySelector('.detail-tabs__remove')).toBeNull();
-      expect(root.querySelector('.detail-tile__btn--danger')).toBeNull();
+      expectDisabledRemove(root.querySelector('.detail-tabs__remove'));
 
       openTab(fixture, 'التحديات');
-      expect(root.querySelector('.detail-tabs__remove')).toBeNull();
-      expect(root.querySelector('.project-detail__tool .detail-tile__btn--danger')).toBeNull();
+      expectDisabledRemove(root.querySelector('.detail-tabs__remove'));
+      expectDisabledRemove(
+        root.querySelector('.project-detail__tool .detail-tile__btn--danger'),
+      );
 
       openTab(fixture, 'الحلول ومعرض');
-      expect(root.querySelector('.project-detail__gallery--row .detail-tile__btn--danger')).toBeNull();
+      expectDisabledRemove(
+        root.querySelector('.project-detail__gallery--row .detail-tile__btn--danger'),
+      );
 
       openTab(fixture, 'الهوية الرقمية');
-      expect(root.querySelector('.detail-tabs__remove')).toBeNull();
-      expect(root.querySelector('.project-detail__identity .detail-tile__btn--danger')).toBeNull();
+      expectDisabledRemove(root.querySelector('.detail-tabs__remove'));
+      expectDisabledRemove(
+        root.querySelector('.project-detail__identity .detail-tile__btn--danger'),
+      );
       expect(count(root, '.detail-tabs__item')).toBe(2);
     });
 
-    it('refuses residual item-removal events without mutating the project', async () => {
+    it('ignores clicks on disabled item-remove controls and residual remove events', async () => {
       const { project, get } = build();
       const fixture = await render('local', { get });
+      const root: HTMLElement = fixture.nativeElement;
       const toast = vi.spyOn(TestBed.inject(MessageService), 'add');
       const page = fixture.componentInstance;
+      const before = count(root, '.detail-tabs__item');
+
+      const remove = root.querySelector('.detail-tabs__remove') as HTMLButtonElement;
+      expect(remove.disabled).toBe(true);
+      remove.click();
+      await settle(fixture);
+
+      openTab(fixture, 'الحلول ومعرض');
+      const galleryRemove = root.querySelector(
+        '.project-detail__gallery--row .detail-tile__btn--danger',
+      ) as HTMLButtonElement;
+      galleryRemove.click();
+      await settle(fixture);
 
       page['confirmRemoval']({ kind: 'aboutCard', id: project.aboutCards[0].id });
       await settle(fixture);
 
-      expect(toast).toHaveBeenCalledWith({
-        severity: 'warn',
-        summary: TestBed.inject(LanguageService).t('project.itemDeleteUnavailable'),
-      });
-      expect(count(fixture.nativeElement, '.detail-tabs__item')).toBe(2);
+      expect(toast).not.toHaveBeenCalled();
       expect(ask).not.toHaveBeenCalled();
+      openTab(fixture, 'عن المشروع');
+      expect(count(root, '.detail-tabs__item')).toBe(before);
     });
 
     it('uses a white surface for the features tab only', async () => {

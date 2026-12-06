@@ -116,6 +116,37 @@ describe('apiFailureMessage', () => {
   });
 });
 
+describe('isSafeServerMessage', () => {
+  it('accepts normal Arabic and English validation prose', () => {
+    expect(isSafeServerMessage('العنوان مستخدم مسبقاً')).toBe(true);
+    expect(isSafeServerMessage('Title is required.')).toBe(true);
+    expect(isSafeServerMessage('Please select a title from the list')).toBe(true);
+    expect(isSafeServerMessage('يرجى اختيار عنوان من القائمة')).toBe(true);
+  });
+
+  it('rejects SQL-like text without flagging ordinary select/from prose', () => {
+    expect(isSafeServerMessage('select * from users')).toBe(false);
+    expect(isSafeServerMessage('SELECT id, name FROM accounts WHERE id = 1')).toBe(false);
+    expect(isSafeServerMessage('insert into users values (1)')).toBe(false);
+    expect(isSafeServerMessage('update users set name = x')).toBe(false);
+    expect(isSafeServerMessage('delete from users')).toBe(false);
+  });
+
+  it('rejects HTML, stack traces, SQLSTATE, bearer tokens, empty, and oversized text', () => {
+    expect(isSafeServerMessage('<html><body>Error</body></html>')).toBe(false);
+    expect(
+      isSafeServerMessage(
+        'Error: boom\n    at Object.<anonymous> (/app/src/index.js:10:5)\nStack Trace:',
+      ),
+    ).toBe(false);
+    expect(isSafeServerMessage('SQLSTATE[23000]: Integrity constraint violation')).toBe(false);
+    expect(isSafeServerMessage('Authorization: Bearer abc.def.ghi')).toBe(false);
+    expect(isSafeServerMessage('')).toBe(false);
+    expect(isSafeServerMessage('   ')).toBe(false);
+    expect(isSafeServerMessage('x'.repeat(301))).toBe(false);
+  });
+});
+
 describe('isOfflineFailure / loadFailureStatus', () => {
   it('treats browser offline and status-0 ApiError as offline', () => {
     expect(isOfflineFailure(new Error('x'), false)).toBe(true);

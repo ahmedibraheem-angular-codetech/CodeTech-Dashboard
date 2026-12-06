@@ -13,12 +13,22 @@
             <span class="detail-tabs__item" [class.is-active]="current() === index">
               <button
                 type="button"
-                class="detail-tabs__tab"
+                class="detail-tabs__tab has-remove"
                 [class.is-active]="current() === index"
                 [attr.aria-pressed]="current() === index"
                 (click)="identityIndex.set(index)"
               >
                 {{ buttonLabel(index) }}
+              </button>
+              <button
+                type="button"
+                class="detail-tabs__remove"
+                [attr.aria-label]="lang.t('project.itemDeleteUnavailable')"
+                [title]="lang.t('project.itemDeleteUnavailable')"
+                disabled
+                aria-disabled="true"
+              >
+                <i class="pi pi-trash" aria-hidden="true"></i>
               </button>
             </span>
           }
@@ -50,6 +60,16 @@
                   <span class="detail-tile">
                     <img [src]="url" [alt]="text(button.title)" />
                     <span class="detail-tile__actions">
+                      <button
+                        type="button"
+                        class="detail-tile__btn detail-tile__btn--danger"
+                        [attr.aria-label]="lang.t('project.itemDeleteUnavailable')"
+                        [title]="lang.t('project.itemDeleteUnavailable')"
+                        disabled
+                        aria-disabled="true"
+                      >
+                        <i class="pi pi-trash" aria-hidden="true"></i>
+                      </button>
                       <button
                         type="button"
                         class="detail-tile__btn"

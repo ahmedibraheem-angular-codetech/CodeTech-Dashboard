@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { authSession } from '../../../../core/auth/auth-session.fixture';
 import { AuthService } from '../../../../core/auth/auth.service';
+import { ApiError } from '../../../../core/http/api-error';
 import { LanguageService } from '../../../../core/services/language.service';
 import type { Review, ReviewContentDraft, ReviewMediaDraft } from '../../models/review.model';
 import { ReviewsService } from '../../services/reviews.service';
@@ -238,6 +239,40 @@ describe('ReviewsBoard', () => {
     board.setPublished(sample, false);
     await settle(fixture);
     expect(board.visible().find((row) => row.id === '7')?.published).toBe(true);
+  });
+
+  it('toasts a safe backend message or localized fallback when create fails', async () => {
+    const message = 'Review quote is required.';
+    const create = vi.fn(() => throwError(() => new ApiError(422, message)));
+    const { board, fixture } = await render({ create } as Partial<ReviewsService>);
+    const toast = vi.spyOn(TestBed.inject(MessageService), 'add');
+
+    board.addReview();
+    await settle(fixture);
+    board.form.setValue({
+      nameAr: 'سارة',
+      nameEn: 'Sara',
+      roleAr: 'مصممة',
+      roleEn: 'Designer',
+      quoteAr: 'ممتاز',
+      quoteEn: 'Excellent',
+      rating: 4,
+      published: true,
+    });
+    board.save();
+    await settle(fixture);
+
+    expect(toast).toHaveBeenCalledWith({ severity: 'error', summary: message });
+
+    toast.mockClear();
+    create.mockReturnValueOnce(throwError(() => new ApiError(500, null)));
+    board.save();
+    await settle(fixture);
+
+    expect(toast).toHaveBeenCalledWith({
+      severity: 'error',
+      summary: TestBed.inject(LanguageService).t('common.error'),
+    });
   });
 
   it('exports CSV through the service', async () => {

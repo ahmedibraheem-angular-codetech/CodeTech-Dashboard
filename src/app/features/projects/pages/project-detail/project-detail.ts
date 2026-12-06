@@ -28,10 +28,7 @@ import { ProjectDetailIdentity } from '../../components/project-detail-identity/
 import { PROJECT_STEPS } from '../../constants/project-steps';
 import { readLocale, type Project } from '../../models/project.model';
 import { ProjectsService } from '../../services/projects.service';
-import {
-  ProjectDetailLocalEdits,
-  type ProjectDetailRemoval,
-} from '../../utils/project-detail-local-edits';
+import type { ProjectDetailRemoval } from '../../utils/project-detail-local-edits';
 
 @Component({
   selector: 'app-project-detail',
@@ -61,17 +58,7 @@ export class ProjectDetailPage {
   readonly lang = inject(LanguageService);
   readonly id = input.required<string>();
   readonly item = signal<Project | null>(null);
-  /**
-   * Item and image deletion have no backend endpoint yet, so they only change this page's local
-   * state (see `ProjectDetailLocalEdits`). Featuring is persisted through `ProjectsService.setFeatured`.
-   */
-  protected readonly localEdits = new ProjectDetailLocalEdits();
   protected readonly featuring = signal(false);
-  /** The loaded project with the locally removed items hidden. */
-  protected readonly shownItem = computed(() => {
-    const project = this.item();
-    return project ? this.localEdits.apply(project) : null;
-  });
   readonly status = signal<'loading' | 'ready' | 'missing' | 'error' | 'offline'>('loading');
   readonly tab = signal<string>(PROJECT_STEPS[0].id);
   // The SEO step exists only in the editor; the read-only details page does not show it.
@@ -96,7 +83,6 @@ export class ProjectDetailPage {
         switchMap(({ id }) => {
           this.status.set('loading');
           this.item.set(null);
-          this.localEdits.reset();
           this.tab.set(PROJECT_STEPS[0].id);
           return this.api.get(id).pipe(
             map((project) => ({ ok: true as const, id, project })),
@@ -202,14 +188,11 @@ export class ProjectDetailPage {
   }
 
   /**
-   * Item-level delete has no verified backend contract — hide the affordance and refuse
-   * any residual remove events so local-only deletions cannot look permanent.
+   * Item-level delete has no verified backend contract. Remove controls stay visible but
+   * disabled; residual `removed` events are ignored (no toast, no local mutation, no API).
    */
   protected confirmRemoval(_removal: ProjectDetailRemoval): void {
-    this.messages.add({
-      severity: 'warn',
-      summary: this.lang.t('project.itemDeleteUnavailable'),
-    });
+    /* intentionally no-op */
   }
 
   protected async removeProject(): Promise<void> {

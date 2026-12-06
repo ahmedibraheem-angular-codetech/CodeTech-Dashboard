@@ -2,11 +2,15 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { MessageService } from 'primeng/api';
+import { throwError } from 'rxjs';
 
 import { environment } from '../../../../../environments/environment';
 import { authSession } from '../../../../core/auth/auth-session.fixture';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { apiUrl } from '../../../../core/config/api';
+import { ApiError } from '../../../../core/http/api-error';
+import { LanguageService } from '../../../../core/services/language.service';
+import { SeoService } from '../../services/seo.service';
 import { SeoPage } from './seo';
 
 const SEO = apiUrl(environment.apiUrl, 'admin/seo');
@@ -137,6 +141,30 @@ describe('SeoPage', () => {
 
     expect(root.querySelector<HTMLTextAreaElement>('#seo-description')?.value).toBe('');
     expect(root.querySelector('.seo-count span')?.textContent).toBe('0/160');
+    http.verify();
+  });
+
+  it('toasts a safe backend message or localized fallback when save fails', () => {
+    const { fixture, http } = render();
+    const toast = vi.spyOn(TestBed.inject(MessageService), 'add');
+    const message = 'SEO slug is already taken.';
+    const save = vi
+      .spyOn(TestBed.inject(SeoService), 'save')
+      .mockReturnValueOnce(throwError(() => new ApiError(422, message)))
+      .mockReturnValueOnce(throwError(() => new ApiError(500, null)));
+
+    fixture.componentInstance.save();
+    fixture.detectChanges();
+    expect(toast).toHaveBeenCalledWith({ severity: 'error', summary: message });
+
+    toast.mockClear();
+    fixture.componentInstance.save();
+    fixture.detectChanges();
+    expect(toast).toHaveBeenCalledWith({
+      severity: 'error',
+      summary: TestBed.inject(LanguageService).t('common.error'),
+    });
+    expect(save).toHaveBeenCalledTimes(2);
     http.verify();
   });
 

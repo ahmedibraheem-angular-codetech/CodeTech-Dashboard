@@ -311,6 +311,12 @@
   transform: translateY(-50%);
 }
 
+.detail-tabs__remove:disabled,
+.detail-tabs__remove[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .detail-tabs__remove:focus-visible {
   outline: 2px solid var(--app-danger);
   outline-offset: 2px;
@@ -1160,6 +1166,12 @@
 .detail-tile__btn--danger {
   background: #fdecee;
   color: #e5001e;
+}
+
+.detail-tile__btn--danger:disabled,
+.detail-tile__btn--danger[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 // Tools: white tiles, six per row.
