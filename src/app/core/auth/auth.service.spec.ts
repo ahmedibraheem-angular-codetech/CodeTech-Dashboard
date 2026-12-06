@@ -14,7 +14,7 @@ import { AuthService } from './auth.service';
 const BASE = environment.apiUrl;
 const LOGIN = apiUrl(BASE, 'admin/auth/login');
 const LOGOUT = apiUrl(BASE, 'admin/auth/logout');
-const FORGOT = apiUrl(BASE, 'admin/auth/forgot-password');
+const SEND_CODE = apiUrl(BASE, 'admin/auth/send-code');
 const VERIFY_CODE = apiUrl(BASE, 'admin/auth/verify-code');
 const RESET_PASSWORD = apiUrl(BASE, 'admin/auth/reset-password');
 const RESET_TOKEN = 'a'.repeat(64);
@@ -98,7 +98,7 @@ describe('AuthService', () => {
       remember,
     });
     request.flush(body);
-    const forgot = http.expectOne(FORGOT);
+    const forgot = http.expectOne(SEND_CODE);
     expect(forgot.request.method).toBe('POST');
     expect(forgot.request.body).toEqual({ email: body.data.user.email });
     forgot.flush({ message: 'ok' });
@@ -115,9 +115,9 @@ describe('AuthService', () => {
     await result;
   }
 
-  it('posts the trimmed email to forgot-password', async () => {
-    const result = firstValueFrom(service.requestPasswordReset('  anas.elsadany20@gmail.com  '));
-    const request = http.expectOne(FORGOT);
+  it('posts the trimmed email to send-code', async () => {
+    const result = firstValueFrom(service.sendCode('  anas.elsadany20@gmail.com  '));
+    const request = http.expectOne(SEND_CODE);
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({ email: 'anas.elsadany20@gmail.com' });
     request.flush({ message: 'ok' });
@@ -125,12 +125,12 @@ describe('AuthService', () => {
     expect(service.isAuthenticated()).toBe(false);
   });
 
-  it('surfaces a forgot-password validation error', async () => {
-    const failure = firstValueFrom(service.requestPasswordReset('missing@example.com')).catch(
+  it('surfaces a send-code validation error', async () => {
+    const failure = firstValueFrom(service.sendCode('missing@example.com')).catch(
       (error: unknown) => error,
     );
     http
-      .expectOne(FORGOT)
+      .expectOne(SEND_CODE)
       .flush(
         { message: 'البريد غير مسجل', errors: { email: ['invalid'] } },
         { status: 422, statusText: 'Unprocessable Entity' },
@@ -235,10 +235,10 @@ describe('AuthService', () => {
     expect(service.hasPendingLogin()).toBe(false);
   });
 
-  it('requests an OTP with forgot-password after a successful login', async () => {
+  it('requests an OTP with send-code after a successful login', async () => {
     const result = firstValueFrom(service.login('admin@codetech-sa.com', 'Password@123', false));
     http.expectOne(LOGIN).flush(LOGIN_BODY);
-    const forgot = http.expectOne(FORGOT);
+    const forgot = http.expectOne(SEND_CODE);
     expect(forgot.request.body).toEqual({ email: 'admin@codetech-sa.com' });
     forgot.flush({ message: 'ok' });
     await result;
@@ -246,22 +246,22 @@ describe('AuthService', () => {
     expect(service.isAuthenticated()).toBe(false);
   });
 
-  it('clears pending auth when forgot-password fails after login', async () => {
+  it('clears pending auth when send-code fails after login', async () => {
     const failure = firstValueFrom(
       service.login('admin@codetech-sa.com', 'Password@123', false),
     ).catch((error: unknown) => error);
     http.expectOne(LOGIN).flush(LOGIN_BODY);
     http
-      .expectOne(FORGOT)
+      .expectOne(SEND_CODE)
       .flush({ message: 'تعذر إرسال الرمز' }, { status: 500, statusText: 'Server Error' });
     expect(isApiError(await failure)).toBe(true);
     expect(service.hasPendingLogin()).toBe(false);
   });
 
-  it('resends the login OTP through forgot-password', async () => {
+  it('resends the login OTP through send-code', async () => {
     await login(false);
     const result = firstValueFrom(service.resend());
-    const request = http.expectOne(FORGOT);
+    const request = http.expectOne(SEND_CODE);
     expect(request.request.body).toEqual({ email: 'admin@codetech-sa.com' });
     request.flush({ message: 'ok' });
     await result;

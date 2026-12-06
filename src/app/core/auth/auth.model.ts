@@ -25,7 +25,7 @@ export interface LoginRequest {
   remember: boolean;
 }
 
-export interface ForgotPasswordRequest {
+export interface SendCodeRequest {
   email: string;
 }
 

@@ -12,7 +12,7 @@ import { environment } from '../../../../../environments/environment';
 import { Verify } from './verify';
 
 const LOGIN = apiUrl(environment.apiUrl, 'admin/auth/login');
-const FORGOT = apiUrl(environment.apiUrl, 'admin/auth/forgot-password');
+const SEND_CODE = apiUrl(environment.apiUrl, 'admin/auth/send-code');
 const VERIFY_CODE = apiUrl(environment.apiUrl, 'admin/auth/verify-code');
 const PROFILE = apiUrl(environment.apiUrl, 'admin/profile');
 
@@ -75,7 +75,7 @@ describe('Verify', () => {
     if (options.pendingLogin) {
       const pending = firstValueFrom(auth.login('admin@codetech-sa.com', 'Password@123', false));
       http.expectOne(LOGIN).flush(LOGIN_BODY);
-      http.expectOne(FORGOT).flush({ message: 'ok' });
+      http.expectOne(SEND_CODE).flush({ message: 'ok' });
       await pending;
     }
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
@@ -172,7 +172,7 @@ describe('Verify', () => {
     rendered.http.verify();
   });
 
-  it('resends the login OTP through forgot-password when the countdown ends', async () => {
+  it('resends the login OTP through send-code when the countdown ends', async () => {
     const rendered = await render();
     rendered.fixture.componentInstance['clearTimer']();
     rendered.fixture.componentInstance.remaining.set(0);
@@ -180,7 +180,7 @@ describe('Verify', () => {
 
     const resend = rendered.root.querySelector<HTMLButtonElement>('.otp-footer button');
     resend?.click();
-    const request = rendered.http.expectOne(FORGOT);
+    const request = rendered.http.expectOne(SEND_CODE);
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({ email: 'admin@codetech-sa.com' });
     request.flush({ message: 'ok' });

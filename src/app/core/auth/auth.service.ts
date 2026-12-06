@@ -18,13 +18,13 @@ import type { ApiEnvelope, FileObject } from '../http/api.model';
 import { AuthError } from './auth.error';
 import type {
   AuthSession,
-  ForgotPasswordRequest,
   LoginPayload,
   LoginRequest,
   PendingAuth,
   PermissionName,
   ProfileUserDto,
   ResetPasswordRequest,
+  SendCodeRequest,
   StoredAuthSession,
   VerifyCodeRequest,
 } from './auth.model';
@@ -34,7 +34,7 @@ const PENDING_KEY = 'codetech.pending';
 
 const LOGIN_PATH = 'admin/auth/login';
 const LOGOUT_PATH = 'admin/auth/logout';
-const FORGOT_PASSWORD_PATH = 'admin/auth/forgot-password';
+const SEND_CODE_PATH = 'admin/auth/send-code';
 const VERIFY_CODE_PATH = 'admin/auth/verify-code';
 const RESET_PASSWORD_PATH = 'admin/auth/reset-password';
 const PROFILE_PATH = 'admin/profile';
@@ -92,7 +92,7 @@ export class AuthService {
       }),
       tap((payload) => this.storePending(this.toPending(payload, remember))),
       switchMap((payload) =>
-        this.requestPasswordReset(payload.user.email).pipe(
+        this.sendCode(payload.user.email).pipe(
           catchError((error: unknown) => {
             this.clearPending();
             return throwError(() => error);
@@ -130,12 +130,12 @@ export class AuthService {
     if (!pending) {
       return throwError(() => new AuthError('missing-pending'));
     }
-    return this.requestPasswordReset(pending.email);
+    return this.sendCode(pending.email);
   }
 
-  requestPasswordReset(email: string): Observable<void> {
-    const body: ForgotPasswordRequest = { email: email.trim() };
-    return this.http.post(apiUrl(this.base, FORGOT_PASSWORD_PATH), body).pipe(
+  sendCode(email: string): Observable<void> {
+    const body: SendCodeRequest = { email: email.trim() };
+    return this.http.post(apiUrl(this.base, SEND_CODE_PATH), body).pipe(
       map(() => undefined),
       catchError((error: unknown) => throwError(() => this.normalize(error))),
     );

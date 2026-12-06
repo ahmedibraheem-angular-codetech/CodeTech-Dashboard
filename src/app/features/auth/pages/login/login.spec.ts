@@ -11,7 +11,7 @@ import { environment } from '../../../../../environments/environment';
 import { Login } from './login';
 
 const LOGIN = apiUrl(environment.apiUrl, 'admin/auth/login');
-const FORGOT = apiUrl(environment.apiUrl, 'admin/auth/forgot-password');
+const SEND_CODE = apiUrl(environment.apiUrl, 'admin/auth/send-code');
 const VERIFY_CODE = apiUrl(environment.apiUrl, 'admin/auth/verify-code');
 const RESET_PASSWORD = apiUrl(environment.apiUrl, 'admin/auth/reset-password');
 const RESET_TOKEN = 'a'.repeat(64);
@@ -78,7 +78,7 @@ describe('Login', () => {
     rendered.root.querySelector('form')?.dispatchEvent(new Event('submit'));
     if (flush === 'ok') {
       rendered.http.expectOne(LOGIN).flush(LOGIN_BODY);
-      const forgot = rendered.http.expectOne(FORGOT);
+      const forgot = rendered.http.expectOne(SEND_CODE);
       expect(forgot.request.method).toBe('POST');
       expect(forgot.request.body).toEqual({ email: 'admin@example.test' });
       forgot.flush({ message: 'ok' });
@@ -139,7 +139,7 @@ describe('Login', () => {
     rendered.http.verify();
   });
 
-  it('sends the forgot-password email and opens the verification step', async () => {
+  it('sends a verification code email and opens the verification step', async () => {
     const rendered = await render();
     const forgot = [...rendered.root.querySelectorAll('button')].find((button) =>
       button.textContent?.includes('نسيت'),
@@ -150,7 +150,7 @@ describe('Login', () => {
 
     fill(rendered.root, '#forgot-email', 'user@example.test');
     rendered.root.querySelector('form')?.dispatchEvent(new Event('submit'));
-    const request = rendered.http.expectOne(FORGOT);
+    const request = rendered.http.expectOne(SEND_CODE);
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({ email: 'user@example.test' });
     request.flush({ message: 'ok' });
@@ -171,7 +171,7 @@ describe('Login', () => {
     rendered.fixture.detectChanges();
     fill(rendered.root, '#forgot-email', 'admin@example.test');
     rendered.root.querySelector('form')?.dispatchEvent(new Event('submit'));
-    rendered.http.expectOne(FORGOT).flush({ message: 'ok' });
+    rendered.http.expectOne(SEND_CODE).flush({ message: 'ok' });
     await new Promise((resolve) => setTimeout(resolve, 10));
     await rendered.fixture.whenStable();
     rendered.fixture.detectChanges();
@@ -200,7 +200,7 @@ describe('Login', () => {
     rendered.fixture.detectChanges();
     fill(rendered.root, '#forgot-email', 'admin@example.test');
     rendered.root.querySelector('form')?.dispatchEvent(new Event('submit'));
-    rendered.http.expectOne(FORGOT).flush({ message: 'ok' });
+    rendered.http.expectOne(SEND_CODE).flush({ message: 'ok' });
     await new Promise((resolve) => setTimeout(resolve, 10));
     await rendered.fixture.whenStable();
     rendered.fixture.detectChanges();
@@ -247,7 +247,7 @@ describe('Login', () => {
     rendered.fixture.detectChanges();
     fill(rendered.root, '#forgot-email', 'admin@example.test');
     rendered.root.querySelector('form')?.dispatchEvent(new Event('submit'));
-    rendered.http.expectOne(FORGOT).flush({ message: 'ok' });
+    rendered.http.expectOne(SEND_CODE).flush({ message: 'ok' });
     await new Promise((resolve) => setTimeout(resolve, 10));
     await rendered.fixture.whenStable();
     rendered.fixture.detectChanges();
@@ -292,7 +292,7 @@ describe('Login', () => {
     rendered.fixture.detectChanges();
     fill(rendered.root, '#forgot-email', 'admin@example.test');
     rendered.root.querySelector('form')?.dispatchEvent(new Event('submit'));
-    rendered.http.expectOne(FORGOT).flush({ message: 'ok' });
+    rendered.http.expectOne(SEND_CODE).flush({ message: 'ok' });
     await new Promise((resolve) => setTimeout(resolve, 10));
     await rendered.fixture.whenStable();
     rendered.fixture.detectChanges();
@@ -341,7 +341,7 @@ describe('Login', () => {
       remember: true,
     });
     request.flush(LOGIN_BODY);
-    const forgot = rendered.http.expectOne(FORGOT);
+    const forgot = rendered.http.expectOne(SEND_CODE);
     expect(forgot.request.body).toEqual({ email: 'admin@example.test' });
     forgot.flush({ message: 'ok' });
     await new Promise((resolve) => setTimeout(resolve, 10));

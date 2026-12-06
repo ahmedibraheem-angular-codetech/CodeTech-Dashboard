@@ -19,7 +19,7 @@ class LoginStub {}
 const BASE = environment.apiUrl;
 const LOGIN = apiUrl(BASE, 'admin/auth/login');
 const LOGOUT = apiUrl(BASE, 'admin/auth/logout');
-const FORGOT = apiUrl(BASE, 'admin/auth/forgot-password');
+const SEND_CODE = apiUrl(BASE, 'admin/auth/send-code');
 const VERIFY_CODE = apiUrl(BASE, 'admin/auth/verify-code');
 const PROFILE = apiUrl(BASE, 'admin/profile');
 const SOME_API = apiUrl(BASE, 'admin/products');
@@ -144,7 +144,7 @@ describe('AuthService.sessionExpired', () => {
 
     const login = firstValueFrom(auth.login('admin@codetech-sa.com', 'Password@123', false));
     http.expectOne(LOGIN).flush(LOGIN_BODY);
-    http.expectOne(FORGOT).flush({ message: 'ok' });
+    http.expectOne(SEND_CODE).flush({ message: 'ok' });
     await login;
     expect(auth.sessionExpired()).toBe(true);
 

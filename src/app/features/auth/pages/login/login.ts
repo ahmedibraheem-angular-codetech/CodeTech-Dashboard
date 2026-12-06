@@ -154,7 +154,7 @@ export class Login {
     this.resetToken = null;
     this.resetSubmitting.set(true);
     this.auth
-      .requestPasswordReset(this.resetForm.controls.email.value)
+      .sendCode(this.resetForm.controls.email.value)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
@@ -206,7 +206,7 @@ export class Login {
     this.otpForm.reset({ code: '' });
     this.otpInvalid.set(false);
     this.auth
-      .requestPasswordReset(this.resetForm.controls.email.value)
+      .sendCode(this.resetForm.controls.email.value)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => this.startOtpTimer(60),
