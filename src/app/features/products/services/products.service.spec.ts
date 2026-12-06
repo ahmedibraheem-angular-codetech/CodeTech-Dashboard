@@ -309,7 +309,6 @@ describe('ProductsService (HTTP)', () => {
       );
       expect(await first).toBeInstanceOf(HttpErrorResponse);
 
-      // Same draft again: it still holds the blob URL, exactly like the editor after an error.
       const retry = firstValueFrom(service.save(draft));
       const put = await expectRequest(`${LIST}/7`);
       http.expectNone(MEDIA);
@@ -345,7 +344,6 @@ describe('ProductsService (HTTP)', () => {
     });
 
     it('uploads a replaced file and never sends the ticket of a file the draft dropped', async () => {
-      // Same file name on purpose: a ticket must follow the blob, not the name.
       const original = draftWith({ ar: blob('blob:https://local/old', 'photo.png'), en: empty });
       await failedSaveWithUpload(original, 'uuid-old');
 
@@ -358,7 +356,6 @@ describe('ProductsService (HTTP)', () => {
       put.flush({ data: detailDto(7) });
       await retry;
 
-      // The old file is not in any draft anymore, so its ticket was dropped, not kept around.
       const back = firstValueFrom(service.save(original));
       const again = await expectRequest(MEDIA);
       again.flush({ data: fileDto({ uuid: 'uuid-old-2' }) });

@@ -42,7 +42,6 @@ export class ReviewsService {
     return this.fetchAll();
   }
 
-  /** One server-side page; the status filter is applied by the API. */
   page(query: ReviewListQuery = {}): Observable<ReviewPage> {
     let params = new HttpParams()
       .set('page', String(query.page ?? 1))

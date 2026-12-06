@@ -57,7 +57,6 @@ function mapBlockImages(value: HomeBlockDto['image']): Record<AppLanguage, Block
   if (!value || typeof value === 'string' || typeof value !== 'object') {
     return { ar: null, en: null };
   }
-  // A plain file counts as the Arabic picture only.
   if ('uuid' in value) {
     return { ar: mapFile(value), en: null };
   }

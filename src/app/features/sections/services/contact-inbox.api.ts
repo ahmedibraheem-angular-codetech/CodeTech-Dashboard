@@ -2,14 +2,11 @@ import type { Observable } from 'rxjs';
 
 import type { Inquiry, InquiryStats } from '../models/inquiry.model';
 
-/** Server-side list query shared by inquiries and project requests. */
 export interface ContactInboxQuery {
   page?: number;
   perPage?: number;
   search?: string;
-  /** Statuses to include; empty or missing means every status. */
   statuses?: readonly string[];
-  /** Inclusive day bounds, `YYYY-MM-DD`. */
   from?: string;
   to?: string;
 }

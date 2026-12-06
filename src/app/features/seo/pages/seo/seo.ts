@@ -70,7 +70,6 @@ export class SeoPage {
     this.seo.revision();
     return this.seo.dirty(this.active());
   });
-  /** Any SEO page with unsaved edits, not only the tab on screen. */
   private readonly anyDirty = computed(() => {
     this.seo.revision();
     return this.pages.some((page) => this.seo.dirty(page.id));
@@ -136,7 +135,6 @@ export class SeoPage {
     this.seo.revert(this.active());
   }
 
-  /** Route guard hook: asks before unsaved changes are dropped. */
   async canLeave(): Promise<boolean> {
     if (!this.anyDirty()) {
       return true;

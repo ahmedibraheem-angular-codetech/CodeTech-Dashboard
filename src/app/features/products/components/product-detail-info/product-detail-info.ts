@@ -56,7 +56,6 @@ export class ProductDetailInfo {
     return readMedia(image, this.locale());
   }
 
-  /** Resolve `icon:` library tickets and Prime icons the same way project detail does. */
   protected featureArt(url: string): { icon: string; image: string } {
     if (!url) {
       return { icon: '', image: '' };

@@ -2,10 +2,6 @@ import { HttpParams } from '@angular/common/http';
 
 import type { ContactInboxQuery } from './contact-inbox.api';
 
-/**
- * Turns a list query into API parameters. The admin API rejects unknown filter
- * keys with a 400, so only the supported ones are sent.
- */
 export function inboxParams(query: ContactInboxQuery = {}): HttpParams {
   let params = new HttpParams();
   if (query.page) {

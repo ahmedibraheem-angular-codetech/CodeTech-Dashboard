@@ -62,7 +62,6 @@ interface InquiryRow {
 
 const PRODUCT_SEPARATOR = '، ';
 
-/** Stable identity of one list request, so an identical repeat is never sent twice. */
 function listQueryKey(query: {
   page: number;
   perPage: number;
@@ -146,7 +145,6 @@ export class InquiriesBoard {
   readonly total = signal(0);
   private readonly reloadTick = signal(0);
 
-  /** Everything the API needs for one page of the list. */
   private readonly listQuery = computed(() => {
     this.reloadTick();
     const day = this.dateFilter();
@@ -184,7 +182,6 @@ export class InquiriesBoard {
     toObservable(this.listQuery)
       .pipe(
         debounceTime(200),
-        // The same page must never be requested twice for one change.
         distinctUntilChanged((left, right) => listQueryKey(left) === listQueryKey(right)),
         switchMap((query) =>
           this.api()
@@ -336,7 +333,6 @@ export class InquiriesBoard {
     this.dateFilter.set(value.slice(0, 10) || null);
   }
 
-  /** The active filters, without paging, so the export matches what the list shows. */
   private exportFilters() {
     const { search, statuses, from, to } = this.listQuery();
     return { search, statuses, from, to };

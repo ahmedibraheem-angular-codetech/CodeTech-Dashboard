@@ -61,7 +61,6 @@ const STATUS_TONE: Record<ArticleStatus, DataTableBadgeValue['tone']> = {
   unpublished: 'closed',
 };
 
-/** Shown in a stat card while its numbers are still loading. */
 const STAT_PLACEHOLDER = '—';
 
 interface ArticleStatDef {
@@ -142,9 +141,7 @@ export class ArticlesPanel {
   readonly showEdit = input(true);
   readonly showDelete = input(true);
   readonly highlightedId = input('');
-  /** Total rows on the server, for the paginator. */
   readonly totalRecords = input(0);
-  /** Stats request still in flight: show a placeholder instead of zeros. */
   readonly loading = input(false);
 
   readonly view = output<Article>();

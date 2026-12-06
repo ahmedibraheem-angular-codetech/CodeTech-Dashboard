@@ -14,12 +14,10 @@ interface NotificationRow {
   time: string;
 }
 
-/** Types the dashboard has an icon for; anything newer gets the generic bell. */
 const TYPE_ICONS: Readonly<Record<string, string>> = {
   'contact_request.received': 'pi-envelope',
 };
 
-/** The bell's dropdown: header, rows, and the loading / empty / error / load-more states. */
 @Component({
   selector: 'app-notifications-panel',
   imports: [AppButton],
@@ -31,7 +29,6 @@ export class NotificationsPanel {
   protected readonly lang = inject(LanguageService);
   private readonly router = inject(Router);
 
-  /** Emitted when a row is opened, so the host can close the dropdown. */
   readonly closed = output<void>();
 
   protected readonly skeletons = [0, 1, 2];
@@ -60,7 +57,6 @@ export class NotificationsPanel {
     this.service.load();
   }
 
-  /** Marks the row read, then opens the screen it points at when the app has that route. */
   protected open(item: NotificationItem): void {
     this.service.markRead(item.id);
     const route = resolveNotificationRoute(item.target, this.router.config);

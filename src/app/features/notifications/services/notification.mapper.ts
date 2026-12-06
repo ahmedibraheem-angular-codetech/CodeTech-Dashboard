@@ -33,7 +33,6 @@ function mapTarget(dto: NotificationTargetDto | null | undefined): NotificationT
   };
 }
 
-/** A row without an id or a heading cannot be shown or acted on, so it is dropped. */
 export function mapNotification(dto: NotificationDto | null | undefined): NotificationItem | null {
   const id = text(dto?.id);
   const title = text(dto?.title);

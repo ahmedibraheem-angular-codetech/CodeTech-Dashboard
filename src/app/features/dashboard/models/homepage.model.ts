@@ -23,7 +23,6 @@ export interface BlockImage extends UploadedImageMeta {
 
 export interface ContentBlock {
   texts: Record<AppLanguage, ContentBlockText>;
-  /** One picture per content language; English shows Arabic when it has none. */
   image: Record<AppLanguage, BlockImage | null>;
 }
 

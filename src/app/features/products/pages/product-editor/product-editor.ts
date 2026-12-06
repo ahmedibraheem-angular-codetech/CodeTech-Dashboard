@@ -142,7 +142,6 @@ import { isApiError, loadFailureStatus, type FieldErrors } from '../../../../cor
 import { ObjectUrls, blobUrls } from '../../../../shared/components/product-upload/object-urls';
 import { ProductsService } from '../../services/products.service';
 
-/** Name of each draft list in the API error paths (`offerings.0.title.ar`, `reasons.1.title.en`). */
 const POINT_LIST_API_KEY: Record<ProductPointList, string> = {
   features: 'features',
   challenges: 'challenges',
@@ -219,13 +218,9 @@ export class ProductEditor {
   );
   readonly serverErrors = signal<FieldErrors>({});
   private readonly reload = signal(0);
-  /** Deep copy of the last loaded or saved product. */
   private readonly baseline = signal<Product | null>(null);
-  /** The draft object that matches the baseline; any edit replaces the draft reference. */
   private readonly pristine = signal<Product | null>(null);
-  /** Set once the editor is leaving on purpose (saved or deleted), so the guard stays silent. */
   private leaving = false;
-  /** True while the undo confirmation is open, so a second call cannot reopen it. */
   private undoing = false;
   readonly dirty = computed(
     () => this.status() === 'ready' && this.pristine() !== null && this.draft() !== this.pristine(),
@@ -348,12 +343,10 @@ export class ProductEditor {
     return readLocale(value, this.locale());
   }
 
-  /** Labels and placeholders inside the form. The locale switch changes these only. */
   copy(key: string): string {
     return this.lang.lookup(key, this.locale()) ?? key;
   }
 
-  /** Title, tabs, and actions stay in the interface language. */
   ui(key: string): string {
     return this.lang.t(key);
   }
@@ -374,7 +367,6 @@ export class ProductEditor {
     return this.lang.lookup(`${prefix}.${index + 1}`, this.locale()) ?? `${index + 1}`;
   }
 
-  /** Restores the last loaded or saved product after the user confirms. */
   async undo(): Promise<void> {
     const baseline = this.baseline();
     if (this.undoing || this.mode() !== 'edit' || !baseline || this.saving() || !this.dirty()) {
@@ -394,7 +386,6 @@ export class ProductEditor {
       }
       const current = this.draft();
       const restored = structuredClone(baseline);
-      // Previews created after the baseline; any blob the baseline itself holds stays alive.
       const kept = blobUrls(restored);
       const stale = [...blobUrls(current)].filter((url) => !kept.has(url));
       this.draft.set(restored);
@@ -408,7 +399,6 @@ export class ProductEditor {
     }
   }
 
-  /** Route guard hook: asks before unsaved changes are dropped. */
   async canLeave(): Promise<boolean> {
     if (this.leaving || !this.dirty()) {
       return true;
@@ -460,7 +450,6 @@ export class ProductEditor {
   }
 
   saveDraft(): void {
-    // A new record leaves for the list once it exists, like the article editor.
     this.persist(false, 'product.draftSaved', this.mode() === 'create');
   }
 
@@ -1064,7 +1053,6 @@ export class ProductEditor {
     }
   }
 
-  /** Only integrations show a server error on their image, and it is not tied to a language. */
   private dropMediaImageErrors(list: ProductMediaList, index: number): void {
     if (list === 'integrations') {
       this.dropServerErrors(`integrations.${index}.image`);
@@ -1119,7 +1107,6 @@ export class ProductEditor {
     }
   }
 
-  /** Leaves after a save or delete; the leave guard stays silent unless the navigation fails. */
   private leaveForList(): void {
     this.leaving = true;
     void this.router.navigate(['/products']).then(

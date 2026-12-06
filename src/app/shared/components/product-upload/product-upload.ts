@@ -40,7 +40,6 @@ export class ProductUpload {
   readonly keyPrefix = input('product');
 
   readonly clearable = input(false);
-  /** Figma file row under the dropzone. The projects gallery keeps the in-frame preview. */
   readonly fileRow = input(true);
   readonly picked = output<{ name: string; url: string }>();
   readonly cleared = output<void>();

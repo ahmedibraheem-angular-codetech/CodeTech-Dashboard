@@ -23,10 +23,6 @@ export class ServiceProjectCard {
   readonly coverUrl = input('');
   readonly selected = input(false);
   readonly toggleLabel = input('');
-  /**
-   * Optional router link for the card body. When set, the cover, title and summary sit inside the
-   * link while the switch stays outside it, so switching never navigates.
-   */
   readonly link = input<string | readonly unknown[] | null>(null);
 
   readonly showToggle = input(true);

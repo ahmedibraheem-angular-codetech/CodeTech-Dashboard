@@ -13,13 +13,11 @@ app-service-detail {
   gap: 12px;
 }
 
-/* The overview tab splits the width unevenly: data panel wider than the image panel. */
 .service-detail .detail-overview {
   grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
   gap: 12px;
 }
 
-/* Tabs share the row evenly and never clip their labels; they only scroll when they cannot fit. */
 .service-detail app-page-tabs .p-tab {
   flex: 1 0 auto;
   min-width: 0;
@@ -82,7 +80,6 @@ app-service-detail {
   gap: 12px;
 }
 
-/* One column of tiles; the description tile takes the remaining height of the panel. */
 .service-detail__fields {
   display: grid;
   flex: 1;
@@ -91,7 +88,6 @@ app-service-detail {
   gap: 10px;
 }
 
-/* Rounded frame holding the dashed image and its caption tile. */
 .service-detail__image-frame {
   display: flex;
   flex: 1;
@@ -316,7 +312,6 @@ app-service-detail {
   gap: 16px;
 }
 
-// The card renders the link itself (`[link]`), keeping the switch outside the anchor.
 .service-detail__projects app-service-project-card,
 .service-detail__projects .service-project {
   height: 100%;
@@ -427,7 +422,6 @@ app-service-detail {
   }
 }
 
-// Figma: delete uses the same #e5001e red as the product/project detail delete.
 .service-detail__delete.p-button {
   --p-button-outlined-danger-color: #e5001e;
   --p-button-outlined-danger-hover-background: #e5001e14;

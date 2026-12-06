@@ -31,7 +31,6 @@ export class ThumbnailCard {
   private readonly seo = inject(SeoService);
   private readonly destroyRef = inject(DestroyRef);
   readonly lang = inject(LanguageService);
-  /** Starts on the interface language; each card can still switch its content language. */
   readonly locale = signal<SeoLocale>(this.lang.language());
 
   readonly errorKey = signal('');

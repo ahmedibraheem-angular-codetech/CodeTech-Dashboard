@@ -39,7 +39,6 @@ app-service-project-card {
   inset-inline-start: 12px;
 }
 
-// Linked card: the body is a link and the switch is its sibling, laid over the cover's corner.
 .service-project--linked {
   position: relative;
 }
@@ -55,7 +54,6 @@ app-service-project-card {
 
 .service-project--linked > .service-project__toggle {
   z-index: 1;
-  // border (1px) + padding (12px) + the usual 12px inset from the cover's corner.
   inset-block-start: calc(1px + 12px + 12px);
   inset-inline-start: calc(1px + 12px + 12px);
 }

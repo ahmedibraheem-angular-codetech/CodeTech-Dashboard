@@ -71,7 +71,6 @@ interface BoardHarness {
 async function settle(fixture: ComponentFixture<ReviewsBoard>): Promise<void> {
   fixture.detectChanges();
   await fixture.whenStable();
-  // The board debounces its list query, so let the timer elapse before asserting.
   await new Promise((resolve) => setTimeout(resolve, 200));
   fixture.detectChanges();
 }

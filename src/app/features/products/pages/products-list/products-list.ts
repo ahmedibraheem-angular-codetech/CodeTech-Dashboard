@@ -110,11 +110,6 @@ export class ProductsListPage {
     return readMedia(product.cover, this.lang.language()).imageUrl;
   }
 
-  /**
-   * One feature list per product, rebuilt only when the products or the language change.
-   * Building it inside the template call would hand the card a new array on every change
-   * detection run.
-   */
   private readonly cardFeatureLists = computed(
     () => new Map(this.source().map((product) => [product, this.buildCardFeatures(product)])),
   );

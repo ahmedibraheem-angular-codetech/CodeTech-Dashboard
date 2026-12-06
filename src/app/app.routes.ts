@@ -349,7 +349,6 @@ export const routes: Routes = [
             data: {
               permission: 'projects.view',
               breadcrumb: ':id',
-              // Figma: home > مشروع > إدارة مشروع > project name (same section crumbs as the editor).
               breadcrumbParent: 'project.crumbManage',
               breadcrumbGroup: 'project.crumbGroup',
               titleKey: 'nav.projectsItem',

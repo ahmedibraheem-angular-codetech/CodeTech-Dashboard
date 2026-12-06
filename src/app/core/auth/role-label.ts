@@ -1,6 +1,5 @@
 import type { LanguageService } from '../services/language.service';
 
-/** Maps known API display names / aliases onto stable frontend role keys. */
 const ROLE_KEY_BY_ALIAS: Readonly<Record<string, string>> = {
   'roles.superadmin': 'roles.superAdmin',
   'roles.editor': 'roles.editor',

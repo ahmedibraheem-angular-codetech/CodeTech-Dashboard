@@ -162,7 +162,6 @@ describe('ServiceDetailPage', () => {
       expect(edit?.textContent?.trim()).toBe('تعديل');
       expect(edit?.lastElementChild?.className).toContain('pi-file-edit');
       expect(remove?.textContent?.trim()).toBe('حذف');
-      // Inline-end icon: physically on the left in Arabic, as in the design.
       expect(remove?.querySelector('.p-button-icon-left')?.className).toContain('pi-trash');
     });
 
@@ -329,7 +328,6 @@ describe('ServiceDetailPage', () => {
 
       root.querySelector<HTMLButtonElement>('.service-detail__delete')?.click();
       await settle(harness);
-      // The header also has a "حذف" button, so only look at buttons outside the page.
       const confirm = [...document.body.querySelectorAll('button')].find(
         (button) => !root.contains(button) && button.textContent?.trim() === 'حذف',
       );

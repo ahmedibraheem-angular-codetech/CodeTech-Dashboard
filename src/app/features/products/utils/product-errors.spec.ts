@@ -48,7 +48,6 @@ describe('product server errors', () => {
   describe('wizard step for a server error path', () => {
     const stepIndex = (id: string) => PRODUCT_STEPS.findIndex((step) => step.id === id);
 
-    // Each row is (server path -> the step that actually renders that field).
     it.each([
       ['title.ar', 'info'],
       ['short_description.en', 'info'],

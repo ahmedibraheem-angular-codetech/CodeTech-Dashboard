@@ -10,7 +10,6 @@ export interface ProjectEditorNavInput {
   saving: boolean;
   step: number;
   draft: Project;
-  /** Highest step already completed with "next" (create mode only). */
   passed?: number;
 }
 

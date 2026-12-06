@@ -73,7 +73,6 @@
   background: #f1f5f9;
 }
 
-// Figma: the cover fills the whole rounded frame.
 .project-tile__media img {
   position: absolute;
   inset: 0;
@@ -160,7 +159,6 @@
   line-height: 20px;
 }
 
-// Equal-width chips (Figma); a wrapped chip keeps its column width instead of filling the row.
 .project-tile__tags {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
@@ -217,7 +215,6 @@
   }
 }
 
-// Figma: outlined add button on the projects board (scoped; shared .app-add-btn untouched).
 .project-grid__toolbar .app-add-btn {
   min-width: 160px;
   border-color: var(--app-accent-tint-border);

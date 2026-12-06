@@ -23,10 +23,6 @@ interface FieldDef {
   name: FieldName;
   labelKey: string;
   placeholderKey: string | null;
-  /**
-   * Every field is marked `new-password`: with `current-password` browsers
-   * autofill the stored password into the old-password box on open.
-   */
   autocomplete: 'current-password' | 'new-password';
 }
 

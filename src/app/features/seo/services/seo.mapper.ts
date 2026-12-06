@@ -128,7 +128,6 @@ function mapLocaleContent(
   };
 }
 
-/** Old single-file payloads count as the Arabic thumbnail only. */
 function mapThumbs(value: SeoPageDto['thumbnail']): {
   ar: { uuid: string; url: string; name: string } | null;
   en: { uuid: string; url: string; name: string } | null;

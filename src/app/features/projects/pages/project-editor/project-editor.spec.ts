@@ -328,7 +328,6 @@ describe('ProjectEditor', () => {
     editor.setIdentityButtonText(0, 'body', inputEvent('وصف الزر'));
     editor.useLocale('en');
     fixture.detectChanges();
-    // Form chrome (including identity button labels) follows the editor locale tab.
     expect(root.textContent).toContain('Button 1');
     expect(root.textContent).not.toContain('الزر الأول');
     editor.setIdentityButtonText(0, 'title', inputEvent('Button title'));

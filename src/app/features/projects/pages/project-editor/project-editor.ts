@@ -178,9 +178,7 @@ export class ProjectEditor {
   );
   readonly serverErrors = signal<FieldErrors>({});
   private readonly reload = signal(0);
-  /** Deep copy of the last loaded or saved project; undo restores from it. */
   private readonly baseline = signal<Project | null>(null);
-  /** The draft object that matches the baseline; any edit replaces the draft reference. */
   private readonly pristine = signal<Project | null>(null);
   private leaving = false;
   readonly dirty = computed(
@@ -233,8 +231,6 @@ export class ProjectEditor {
   readonly stepId = computed(() => PROJECT_STEPS[this.step()].id);
   readonly wizardSteps = computed(() =>
     this.steps.map((item) => {
-      // Figma edit mode uses shorter tab labels ("التحديات والأدوات", "الحلول ومعرض المشروع");
-      // add mode keeps the stepper labels.
       const editKeys: Record<string, string> = {
         'project.step.challenges': 'project.step.challengesEdit',
         'project.step.solutions': 'project.step.solutionsEdit',
@@ -310,12 +306,10 @@ export class ProjectEditor {
     return readLocale(value, this.locale());
   }
 
-  /** Labels and placeholders inside the form. The locale switch changes these only. */
   copy(key: string): string {
     return this.lang.lookup(key, this.locale()) ?? key;
   }
 
-  /** Title, tabs, and actions stay in the interface language. */
   ui(key: string): string {
     return this.lang.t(key);
   }
@@ -343,7 +337,6 @@ export class ProjectEditor {
     this.messages.add({ severity: 'info', summary: this.ui('project.undone') });
   }
 
-  /** Route guard hook: asks before unsaved changes are dropped. */
   async canLeave(): Promise<boolean> {
     if (this.leaving || !this.dirty()) {
       return true;
@@ -395,7 +388,6 @@ export class ProjectEditor {
   }
 
   saveDraft(): void {
-    // A new record leaves for the list once it exists, like the article editor.
     this.persist(false, 'project.draftSaved', this.mode() === 'create');
   }
 

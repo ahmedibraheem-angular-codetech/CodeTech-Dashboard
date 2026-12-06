@@ -5,7 +5,6 @@ export function canDownloadProjectImage(image: ProjectImage | null | undefined):
   return url.length > 0 && !url.startsWith('icon:');
 }
 
-/** Saves an image through the server download link, or the file itself when there is none. */
 export async function downloadProjectImage(image: ProjectImage): Promise<void> {
   if (!canDownloadProjectImage(image)) {
     throw new Error('Nothing to download');

@@ -63,7 +63,6 @@ function sharedMedia(file: FileObject | null | undefined): LocalizedMedia {
 
 type LocalizedFileInput = { ar?: FileObject | null; en?: FileObject | null };
 
-/** A plain file counts as the Arabic file; {ar, en} keeps each language apart. */
 function localizedMedia(value: FileObject | LocalizedFileInput | null | undefined): LocalizedMedia {
   if (!value || typeof value !== 'object') {
     return { ar: mapProjectMedia(null), en: mapProjectMedia(null) };
@@ -310,7 +309,6 @@ function sharedTicket(image: LocalizedMedia, clearEmpty: boolean): string | null
   return clearEmpty ? null : undefined;
 }
 
-/** Per-language write value: a language left without a file is cleared with null. */
 function localizedTicket(image: LocalizedMedia): ProjectLocalizedMediaWriteDto | undefined {
   const ar = ticket(image.ar, true);
   const en = ticket(image.en, true);
@@ -386,8 +384,6 @@ export function toProjectWrite(project: Project): ProjectWriteDto {
     .filter((item) => localeFilled(item.title) || localeFilled(item.body) || hasMedia(item.image))
     .map((item): ProjectOverviewCardWriteDto => {
       const title = { ar: item.title.ar.trim(), en: item.title.en.trim() };
-      // The subject the user typed wins (even when cleared, then the title stands in, as the API
-      // requires an Arabic subject); an untouched card keeps the subject loaded from the API.
       const subject = item.subjectInput ?? item.subject;
       const row: ProjectOverviewCardWriteDto = withOptionalId(item.id, {
         subject: {

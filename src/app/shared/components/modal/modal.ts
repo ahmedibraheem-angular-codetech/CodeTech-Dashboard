@@ -59,7 +59,6 @@ export class Modal {
   });
   readonly closeOnCancel = input(true);
 
-  /** Element that had focus when the dialog opened, so focus can go back to it. */
   private opener: HTMLElement | null = null;
   private wasVisible = false;
 
@@ -86,7 +85,6 @@ export class Modal {
 
   readonly save = output<void>();
 
-  // eslint-disable-next-line @angular-eslint/no-output-native -- public API used across the app
   readonly cancel = output<void>();
 
   protected onSave(): void {

@@ -57,10 +57,6 @@ export function removeKeepingMinOne<T>(items: readonly T[], index: number): T[] 
   return items.length > 1 ? items.filter((_, item) => item !== index) : [...items];
 }
 
-/**
- * A file loaded for both languages stays linked: changing or clearing one tab
- * also changes the other while both still hold the same saved file.
- */
 function linkedSlots(
   media: LocalizedMedia,
   language: AppLanguage,
@@ -96,7 +92,6 @@ export function clearLocalizedSlotImage<T extends { image: LocalizedMedia }>(
   }));
 }
 
-/** Items whose API field holds a single file: both language tabs show the same file. */
 export function setSharedSlotImage<T extends { image: LocalizedMedia }>(
   items: readonly T[],
   index: number,
@@ -151,7 +146,6 @@ export function draftSetAboutSubject(
     ...project,
     aboutCards: mapAtIndex(project.aboutCards, index, (item) => ({
       ...item,
-      // Edit mode starts from the subject loaded from the API so the other language is kept.
       subjectInput: writeLocaleText(
         item.subjectInput ?? item.subject ?? { ar: '', en: '' },
         language,
@@ -385,7 +379,6 @@ export function draftSetSeo(
   language: AppLanguage,
   value: string,
 ): Project {
-  // The API keeps one slug for both languages.
   const next =
     field === 'slug'
       ? { ar: value, en: value }

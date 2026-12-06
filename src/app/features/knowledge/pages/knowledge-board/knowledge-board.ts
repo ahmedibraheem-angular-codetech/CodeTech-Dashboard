@@ -121,7 +121,6 @@ export class KnowledgeBoard {
     published: this.fb.nonNullable.control(true),
   });
 
-  /** Counts come from the API (`articles_count`), not from the loaded page. */
   readonly categories = computed(() => this.rawCategories());
 
   readonly filteredCategories = computed(() => {

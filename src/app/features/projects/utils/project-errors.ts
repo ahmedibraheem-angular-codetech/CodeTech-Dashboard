@@ -130,7 +130,6 @@ function apiListName(list: PointErrorList): string {
   }
 }
 
-/** API field behind a point's "body" input: `value` for results, `description` for overview cards. */
 export function apiBodyField(list: PointErrorList): string {
   if (list === 'results') {
     return 'value';

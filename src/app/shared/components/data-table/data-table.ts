@@ -68,7 +68,6 @@ export class DataTable<T extends object = Record<string, unknown>> {
   readonly selectionMode = input<'single' | 'multiple' | null>(null);
 
   readonly rowClickable = input(false);
-  /** Row id, matched against `dataKey`, that stays in the hover color after an edit. */
   readonly highlightedId = input('');
 
   readonly query = model('');

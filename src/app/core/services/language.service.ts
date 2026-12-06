@@ -66,7 +66,6 @@ export class LanguageService {
     try {
       localStorage.setItem(STORAGE_KEY, value);
     } catch {
-      // Ignore private-mode storage failures.
     }
   }
 }

@@ -156,7 +156,6 @@ export class SeoService {
         const mapped = mapSeoPage(row);
         catalog[mapped.tabId] = mapped.draft;
       } catch {
-        // Ignore unknown page keys from older APIs.
       }
     }
     return catalog;

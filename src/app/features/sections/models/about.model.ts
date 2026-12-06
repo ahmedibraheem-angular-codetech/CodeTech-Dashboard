@@ -8,7 +8,6 @@ export interface AboutImage extends UploadedImageMeta {
   file?: File;
 }
 
-/** One picture per content language. */
 export type AboutImages = Record<AppLanguage, AboutImage | null>;
 
 export interface AboutPointGroup {

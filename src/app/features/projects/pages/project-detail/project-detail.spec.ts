@@ -414,7 +414,6 @@ describe('ProjectDetailPage', () => {
       'النتائج المحققة',
       'الهوية الرقمية',
     ]);
-    // SEO is an editor-only step; the read-only details page does not offer it.
     expect(root.textContent).not.toContain('SEO');
     expect(root.querySelector('a.detail-edit[href="/projects/wasly/edit"]')).not.toBeNull();
     expect(root.querySelector('button.detail-delete')).not.toBeNull();
@@ -526,7 +525,6 @@ describe('ProjectDetailPage', () => {
     );
   });
 
-  // Item-level delete has no verified backend contract; controls stay visible but disabled.
   describe('detail actions without item-delete API', () => {
     const img = (url: string) => ({
       ar: { imageName: 'x.png', imageUrl: url, imageUuid: null },

@@ -18,7 +18,6 @@ export class WizardStepper {
   readonly active = input.required<number>();
 
   readonly passed = input(-1);
-  /** Furthest step that may be picked ahead of the active one; by default only earlier steps. */
   readonly reachable = input(-1);
   readonly picked = output<number>();
 

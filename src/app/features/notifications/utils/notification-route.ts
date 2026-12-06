@@ -2,10 +2,6 @@ import type { Route, Routes } from '@angular/router';
 
 import type { NotificationTarget } from '../models/notification.model';
 
-/**
- * The dashboard path of each inbox the API names in `target.inbox`. Only used when the path the
- * API sends is not a route of this app (the server's route patterns are a setting, not code).
- */
 const INBOX_ROUTES: Readonly<Record<string, string>> = {
   inquiries: '/contact/inquiries',
   'project-requests': '/contact/start',
@@ -36,7 +32,6 @@ function matches(routes: Routes, segments: readonly string[]): boolean {
   });
 }
 
-/** True when `url` is an in-app path that one of the configured routes renders. */
 export function isKnownRoute(routes: Routes, url: string): boolean {
   if (!url.startsWith('/') || url.startsWith('//')) {
     return false;
@@ -49,11 +44,6 @@ export function isKnownRoute(routes: Routes, url: string): boolean {
   return matches(routes, segments);
 }
 
-/**
- * The path a notification opens: `target.route` when the app has that route, otherwise the
- * inbox's details route built from `target.inbox` and `target.id`. Null when neither exists, so
- * the row stays a plain row instead of landing on the not-found page.
- */
 export function resolveNotificationRoute(
   target: NotificationTarget | null,
   routes: Routes,

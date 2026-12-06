@@ -316,7 +316,6 @@ describe('ProjectsService (HTTP)', () => {
       );
       expect(await first).toBeInstanceOf(HttpErrorResponse);
 
-      // Same draft again: it still holds the blob URL, exactly like the editor after an error.
       const retry = firstValueFrom(service.save(draft));
       const put = await expectRequest(`${LIST}/7`);
       http.expectNone(MEDIA);
@@ -371,7 +370,6 @@ describe('ProjectsService (HTTP)', () => {
       put.flush({ data: projectDetailDto(7) });
       await retry;
 
-      // The old file is not in any draft anymore, so its ticket was dropped, not kept around.
       const back = firstValueFrom(service.save(original));
       const again = await expectRequest(MEDIA);
       expect(fileName(again)).toBe('old.png');

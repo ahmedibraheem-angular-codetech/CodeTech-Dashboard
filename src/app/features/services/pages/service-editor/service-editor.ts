@@ -149,11 +149,8 @@ export class ServiceEditor {
   readonly projects = signal<Project[]>([]);
   readonly projectsStatus = signal<ServiceProjectsStatus>('loading');
   private readonly reload = signal(0);
-  /** The draft object that matches the last loaded or saved service; any edit replaces the draft. */
   private readonly pristine = signal<Service | null>(null);
-  /** Set once the editor is leaving on purpose (saved or deleted), so the guard stays silent. */
   private leaving = false;
-  /** Ensures the recovery prompt runs at most once per editor instance. */
   private recoveryHandled = false;
   readonly dirty = computed(
     () => this.status() === 'ready' && this.pristine() !== null && this.draft() !== this.pristine(),
@@ -261,12 +258,10 @@ export class ServiceEditor {
     return readLocale(value, this.locale());
   }
 
-  /** Labels and placeholders inside the form. The locale switch changes these only. */
   copy(key: string): string {
     return this.lang.lookup(key, this.locale()) ?? key;
   }
 
-  /** Title, tabs, and actions stay in the interface language. */
   ui(key: string): string {
     return this.lang.t(key);
   }
@@ -323,7 +318,6 @@ export class ServiceEditor {
       });
   }
 
-  /** Route guard hook: asks before unsaved changes are dropped. */
   async canLeave(): Promise<boolean> {
     if (this.leaving || !this.dirty()) {
       return true;
@@ -398,7 +392,6 @@ export class ServiceEditor {
   }
 
   saveDraft(): void {
-    // A new record leaves for the list once it exists, like the article editor.
     this.persist(false, 'service.draftSaved', this.mode() === 'create');
   }
 
@@ -621,7 +614,6 @@ export class ServiceEditor {
     }
   }
 
-  /** Leaves after a save or delete; the leave guard stays silent unless the navigation fails. */
   private leaveForList(): void {
     this.leaving = true;
     void this.router.navigate(['/services']).then(
@@ -693,10 +685,6 @@ export class ServiceEditor {
     }
   }
 
-  /**
-   * After load, offer to restore a session-scoped unsaved draft for this user/record.
-   * Stale drafts (base no longer matches the latest server/blank snapshot) are discarded.
-   */
   private async offerDraftRecovery(current: Service): Promise<void> {
     if (this.recoveryHandled || this.status() !== 'ready') {
       return;

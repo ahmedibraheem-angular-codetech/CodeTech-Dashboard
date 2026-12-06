@@ -22,25 +22,16 @@ import { projectPointVisual } from '../../utils/project-detail-visual';
 export class ProjectDetailPoints {
   readonly items = input.required<readonly ProjectPoint[]>();
   readonly locale = input.required<AppLanguage>();
-  /** 'tabs' shows one item at a time (Figma); 'list' shows every row; 'stats' shows value cards. */
   readonly mode = input<'tabs' | 'list' | 'stats'>('list');
   readonly label = input('');
   readonly subjectLabel = input('');
   readonly titleLabel = input('');
   readonly bodyLabel = input('');
-  /** Item images are icons (challenges, features), not photos. */
   readonly iconMedia = input(false);
-  /** Caption above the item image (Figma), e.g. "Description background". */
   readonly imageLabel = input('');
-  /** Shows a delete icon on every tab (Figma). The page decides what deleting does. */
   readonly removable = input(false);
   readonly removeLabel = input('');
-  /**
-   * When true with `removable`, the delete control stays visible but is disabled
-   * (no emit). Used while item-delete has no backend contract.
-   */
   readonly removeDisabled = input(false);
-  /** White tab body and fields (Figma features tab) instead of the default light grey. */
   readonly whiteSurface = input(false);
   readonly removed = output<ProjectPoint>();
   protected readonly active = linkedSignal({ source: this.items, computation: () => 0 });
@@ -49,7 +40,6 @@ export class ProjectDetailPoints {
   private revealed = false;
 
   constructor() {
-    // The tab row scrolls sideways; keep the active tab visible whenever it changes.
     afterRenderEffect(() => {
       const index = this.current();
       if (this.mode() !== 'tabs') {

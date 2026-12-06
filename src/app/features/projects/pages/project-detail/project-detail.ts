@@ -61,7 +61,6 @@ export class ProjectDetailPage {
   protected readonly featuring = signal(false);
   readonly status = signal<'loading' | 'ready' | 'missing' | 'error' | 'offline'>('loading');
   readonly tab = signal<string>(PROJECT_STEPS[0].id);
-  // The SEO step exists only in the editor; the read-only details page does not show it.
   readonly tabs: readonly PageTab[] = PROJECT_STEPS.filter(({ id }) => id !== 'seo').map(
     ({ id, labelKey }) => ({
       id,
@@ -111,7 +110,6 @@ export class ProjectDetailPage {
     this.reload.update((value) => value + 1);
   }
 
-  /** Keeps exactly one breadcrumb label: the one for the project currently shown. */
   private relabel(url: string, label: string): void {
     if (this.labeledUrl && this.labeledUrl !== url) {
       this.breadcrumbs.clearLabel(this.labeledUrl);
@@ -136,7 +134,6 @@ export class ProjectDetailPage {
     }
   }
 
-  /** Confirms, then persists featuring or unfeaturing through PATCH /projects/{id}/feature. */
   protected async toggleFeatured(): Promise<void> {
     const project = this.item();
     if (!project || this.featuring()) {
@@ -187,12 +184,7 @@ export class ProjectDetailPage {
       });
   }
 
-  /**
-   * Item-level delete has no verified backend contract. Remove controls stay visible but
-   * disabled; residual `removed` events are ignored (no toast, no local mutation, no API).
-   */
   protected confirmRemoval(_removal: ProjectDetailRemoval): void {
-    /* intentionally no-op */
   }
 
   protected async removeProject(): Promise<void> {

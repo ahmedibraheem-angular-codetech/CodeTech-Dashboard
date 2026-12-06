@@ -26,7 +26,6 @@ export class ProjectDetailData {
   readonly project = input.required<Project>();
   readonly locale = input.required<AppLanguage>();
   readonly section = input.required<ProjectDetailSection>();
-  /** Asks the page to delete an item; what that does is decided there (temporary, local only). */
   readonly removed = output<ProjectDetailRemoval>();
 
   protected readonly aboutCards = computed(() => this.points('aboutCards'));
@@ -34,7 +33,6 @@ export class ProjectDetailData {
   protected readonly solutions = computed(() => this.points('solutions'));
   protected readonly features = computed(() => this.points('features'));
   protected readonly results = computed(() => this.points('results'));
-  /** Tools are image-only in the API, so only tools with a usable image are listed. */
   protected readonly tools = computed(() =>
     this.project().tools.filter((entry) => !!projectPointVisual(entry, this.locale()).image),
   );
@@ -69,7 +67,6 @@ export class ProjectDetailData {
     }),
   );
 
-  /** True when the active section has nothing to show, so the tab renders an empty state. */
   protected readonly empty = computed(() => {
     switch (this.section()) {
       case 'about':

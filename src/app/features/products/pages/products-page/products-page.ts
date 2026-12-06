@@ -135,7 +135,6 @@ export class ProductsPageManage {
       .removeFeature(feature.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        // The list only changes after the API accepted the delete, so a failure needs no rollback.
         next: () => {
           this.content.update((current) =>
             current
@@ -166,7 +165,6 @@ export class ProductsPageManage {
       .removeSector(sector.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        // The list only changes after the API accepted the delete, so a failure needs no rollback.
         next: () => {
           this.content.update((current) =>
             current

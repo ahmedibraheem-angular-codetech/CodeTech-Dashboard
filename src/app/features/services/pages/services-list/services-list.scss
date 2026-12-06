@@ -10,8 +10,6 @@ app-services-page {
 
 .services-board app-page-header .page-header .mt-3 {
   margin-top: 10px !important;
-  // Same subtitle as the Products/Projects boards (shared `.muted`: --app-muted, --app-font-sm) instead of
-  // the former 9.6px #9aa4b5 (D2: unreadable, ~2.5:1 contrast).
   line-height: 1.4;
 }
 
@@ -56,7 +54,6 @@ app-services-page {
   }
 }
 
-// Figma: the add button on the services board measures about 175x43 (scoped; shared .app-add-btn untouched).
 .services-board app-page-header .app-add-btn.p-button {
   min-width: 175px;
   height: 43px;

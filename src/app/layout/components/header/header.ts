@@ -33,12 +33,10 @@ export class Header {
   readonly lang = inject(LanguageService);
   readonly layout = inject(LayoutService);
   readonly alerts = inject(NotificationsService);
-  /** The language in use (Figma): the chip shows it, the click switches to the other one. */
   readonly currentLanguageName = computed(() => this.lang.t('header.languageName'));
   readonly zoomLabel = computed(() =>
     this.lang.t(this.layout.zoomDirection() === 'in' ? 'header.zoomIn' : 'header.zoomOut'),
   );
-  /** The bell's accessible name carries the badge so it is not colour-only. */
   readonly bellLabel = computed(() => {
     const label = this.lang.t('header.notifications');
     const badge = this.alerts.badge();
@@ -50,7 +48,6 @@ export class Header {
     this.popover().toggle(event);
   }
 
-  /** Every time the dropdown opens it asks for the first page again. */
   refreshNotifications(): void {
     this.alerts.load();
   }

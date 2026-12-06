@@ -6,7 +6,6 @@ const DAY = 24 * HOUR;
 const MONTH = 30 * DAY;
 const YEAR = 365 * DAY;
 
-/** «5 minutes ago» / «منذ 5 دقائق» for an ISO timestamp; empty when it cannot be read. */
 export function formatRelativeTime(
   iso: string,
   language: AppLanguage,

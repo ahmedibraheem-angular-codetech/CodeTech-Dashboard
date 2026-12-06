@@ -15,7 +15,6 @@ export interface ServiceEditorDraftRecord {
   userKey: string;
   mode: ServiceEditorDraftMode;
   recordId: string;
-  /** Pristine server/blank snapshot when the unsaved draft was last written. */
   base: Service;
   draft: Service;
   step: number;
@@ -105,7 +104,6 @@ export function clearServiceEditorDraft(scope: ServiceEditorDraftScope): void {
   try {
     sessionStorage.removeItem(serviceEditorDraftStorageKey(scope));
   } catch {
-    // Ignore private-mode / quota failures.
   }
 }
 

@@ -19,10 +19,8 @@ export class InquiryDetailDetails {
 
   readonly inquiry = input.required<Inquiry>();
 
-  /** Label key for the related product/service field (display only). */
   readonly productLabelKey = input('inquiry.product');
 
-  /** Every related service/product, joined with the Arabic comma. */
   readonly productsLabel = computed(() => {
     const { products, product } = this.inquiry();
     return (products.length ? products : product ? [product] : []).join('، ');

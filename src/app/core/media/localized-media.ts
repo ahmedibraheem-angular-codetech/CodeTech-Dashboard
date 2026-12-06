@@ -4,13 +4,11 @@ import type { AppLanguage } from '../i18n/language';
 import type { FileObject } from '../http/api.model';
 import type { MediaService, MediaUploadType } from './media.service';
 
-/** Backend shape for a per-language file in a response: {ar, en}, either side may be null. */
 export interface LocalizedFileDto {
   ar: FileObject | null;
   en: FileObject | null;
 }
 
-/** Backend shape for a per-language file in a request: upload UUIDs. */
 export interface LocalizedFileWriteDto {
   ar?: string | null;
   en?: string | null;
@@ -53,10 +51,6 @@ function mapFile(value: FileObject | null | undefined): LocalizedMediaFile | nul
   };
 }
 
-/**
- * Reads a media field. Accepts the new {ar, en} object and, for old payloads,
- * a single FileObject which counts as the Arabic file only (never copied to English).
- */
 export function mapLocalizedMedia(
   value: LocalizedFileDto | FileObject | null | undefined,
 ): LocalizedMedia {
@@ -69,7 +63,6 @@ export function mapLocalizedMedia(
   return { ar: mapFile(value.ar), en: mapFile(value.en) };
 }
 
-/** Display file for a language. English falls back to Arabic only on read, like the website. */
 export function pickMedia(
   media: LocalizedMedia | null | undefined,
   lang: AppLanguage,
@@ -77,11 +70,6 @@ export function pickMedia(
   return media?.[lang] ?? (lang === 'en' ? (media?.ar ?? null) : null);
 }
 
-/**
- * Uploads replaced files and builds the write object. Returns undefined when nothing
- * changed, so the field is left out of the request and the stored files stay.
- * A cleared language is null; a language left out is not sent.
- */
 export function resolveLocalizedMedia(
   media: MediaService,
   type: MediaUploadType,
@@ -113,7 +101,6 @@ export function resolveLocalizedMedia(
   );
 }
 
-/** Uploads every slot's per-language draft and returns only the slots that changed. */
 export function resolveLocalizedMediaMap<K extends string>(
   media: MediaService,
   type: MediaUploadType,

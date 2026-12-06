@@ -253,7 +253,6 @@ export function noImages(): AboutImages {
   return { ar: null, en: null };
 }
 
-/** New {ar, en} files; an old single file counts as the Arabic picture only. */
 function mapImages(value: AboutLocalizedFile | FileObject | null | undefined): AboutImages {
   if (!value || typeof value !== 'object') {
     return noImages();

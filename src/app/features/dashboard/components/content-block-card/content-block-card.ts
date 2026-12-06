@@ -118,7 +118,6 @@ export class ContentBlockCard {
     const title = this.block().texts[this.locale()].title.trim();
     return title || this.ct('home.edit');
   });
-  /** One picture per content language; the active tab decides which one is shown and edited. */
   readonly images = signal<Record<AppLanguage, BlockImage | null>>({ ar: null, en: null });
   readonly image = computed(() => this.images()[this.locale()]);
 

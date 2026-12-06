@@ -2,11 +2,6 @@ import type { AbstractControl, FormGroup } from '@angular/forms';
 
 import { isApiError } from './api-error';
 
-/**
- * Puts a 422 response on the matching form fields as a `server` error, so the
- * field shows its own localized message. Keys of `fields` are the names the API
- * uses, values are the form control names. Returns true when a field was marked.
- */
 export function applyServerFieldErrors(
   form: FormGroup,
   error: unknown,

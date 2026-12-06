@@ -42,7 +42,6 @@ export function installServiceEditorTestHooks(): void {
     try {
       sessionStorage.clear();
     } catch {
-      // Ignore storage failures in private mode.
     }
   });
 }

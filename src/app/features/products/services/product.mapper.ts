@@ -270,7 +270,6 @@ function blankNested(): Omit<
 
 type LocalizedFileInput = { ar?: FileObject | null; en?: FileObject | null };
 
-/** A plain file counts as the Arabic file; {ar, en} keeps each language apart. */
 function localizedMedia(value: FileObject | LocalizedFileInput | null | undefined): LocalizedMedia {
   if (!value || typeof value !== 'object') {
     return { ar: mapProductMedia(null), en: mapProductMedia(null) };
@@ -310,7 +309,6 @@ function sharedTicket(image: LocalizedMedia, clearEmpty: boolean): string | null
   return clearEmpty ? null : undefined;
 }
 
-/** Per-language write value: a language left without a file is cleared with null. */
 function localizedTicket(
   image: LocalizedMedia,
 ): { ar?: string | null; en?: string | null } | undefined {

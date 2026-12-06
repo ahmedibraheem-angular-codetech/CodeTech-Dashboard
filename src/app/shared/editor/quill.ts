@@ -36,7 +36,6 @@ export interface QuillToolbarModule {
 }
 
 interface QuillConstructor {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Quill blots are untyped classes
   import: (path: string) => any;
   register: (target: unknown, overwrite?: boolean) => void;
 }
@@ -62,18 +61,10 @@ export function ensureQuillFontRegistered(): Promise<QuillFontRegistration> {
   return fontRegistration;
 }
 
-/**
- * The API keeps style="text-align:..." on paragraphs but strips class attributes,
- * so alignment must be stored as an inline style instead of Quill's ql-align-* class.
- */
 function registerStyleAlign(Quill: QuillConstructor): void {
   Quill.register(Quill.import('attributors/style/align'), true);
 }
 
-/**
- * Quill drops unknown block elements on load. Without a blot for <hr> every
- * stored divider disappeared the first time a document was edited and saved.
- */
 function registerDividerBlot(Quill: QuillConstructor): void {
   const BlockEmbed = Quill.import('blots/block/embed');
   class Divider extends BlockEmbed {
@@ -83,10 +74,6 @@ function registerDividerBlot(Quill: QuillConstructor): void {
   Quill.register(Divider, true);
 }
 
-/**
- * Quill adds target="_blank" and rel to every link. For mailto: and tel:
- * links that rewrites the stored content on save, so keep them untouched.
- */
 function registerPlainLinkBlot(Quill: QuillConstructor): void {
   const Link = Quill.import('formats/link');
   class AppLink extends Link {

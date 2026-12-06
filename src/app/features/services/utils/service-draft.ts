@@ -50,10 +50,6 @@ export function withoutImage(item: ServiceImage): ServiceImage {
   return { ...item, imageName: '', imageUrl: '', imageUuid: null };
 }
 
-/**
- * A file loaded for both languages stays linked: changing or clearing one tab
- * also changes the other while both still hold the same saved file.
- */
 function linkedSlots(
   media: LocalizedMedia,
   language: AppLanguage,

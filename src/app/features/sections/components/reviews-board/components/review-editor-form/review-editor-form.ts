@@ -112,7 +112,6 @@ export class ReviewEditorForm implements OnInit {
 
   readonly form = input.required<ReviewEditorFormGroup>();
   readonly mode = input.required<ReviewEditorMode>();
-  /** Saved files of the review being edited; applied once when the form is created. */
   readonly initialPhoto = input<LocalizedMedia | null>(null);
   readonly initialVideo = input<LocalizedMedia | null>(null);
   readonly submitted = output<void>();
@@ -132,7 +131,6 @@ export class ReviewEditorForm implements OnInit {
     return this.lang.lookup(key, this.locale()) ?? this.lang.t(key);
   }
 
-  /** Photo state is kept per content language so each tab edits its own file. */
   private readonly photoState = signal<Record<AppLanguage, PhotoSlot>>({
     ar: emptySlot(),
     en: emptySlot(),

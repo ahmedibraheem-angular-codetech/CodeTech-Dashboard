@@ -43,10 +43,6 @@ export class ProductsPageSectors {
     return readLocale(value, this.displayLocale());
   }
 
-  /**
-   * Sectors usually carry only an Arabic image, so the English view falls back
-   * to the other language instead of showing an empty tile.
-   */
   protected imageFor(sector: ProductsPageSector): string {
     const locale = this.displayLocale();
     const preferred = sector.image[locale]?.imageUrl?.trim();

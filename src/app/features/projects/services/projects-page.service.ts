@@ -34,7 +34,6 @@ export class ProjectsPageService {
     return this.patchSections({ stats_visible: enabled });
   }
 
-  /** Deletes the stats removed in the editor, then saves the rest and keeps their order. */
   saveNumbers(
     numbers: ProjectsPageStat[],
     removedIds: readonly string[] = [],

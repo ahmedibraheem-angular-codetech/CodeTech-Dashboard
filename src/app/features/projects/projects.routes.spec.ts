@@ -27,7 +27,6 @@ describe('Projects routes (breadcrumbs, Figma parity)', () => {
   const child = (path: string) => projectsRoute?.children?.find((route) => route.path === path);
 
   beforeEach(() => {
-    // Same route data as the real config, with stub components, so only the breadcrumb logic runs.
     TestBed.configureTestingModule({
       providers: [
         provideRouter([

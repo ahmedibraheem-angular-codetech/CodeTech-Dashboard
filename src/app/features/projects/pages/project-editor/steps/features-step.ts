@@ -26,7 +26,6 @@ export class FeaturesStep extends EditorStep {
 
   constructor() {
     super();
-    // The tab strip scrolls sideways; keep the active tab visible when it changes or one is added.
     afterRenderEffect(() => {
       const index = this.tab('features', this.count());
       if (!this.revealed) {

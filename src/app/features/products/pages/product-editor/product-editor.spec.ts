@@ -110,7 +110,6 @@ describe('ProductEditor', () => {
 
     expect(document.documentElement.dir).toBe('rtl');
     expect(root.querySelector('.editor-card')?.getAttribute('dir')).toBe('ltr');
-    // Page chrome follows the app language (Arabic); form copy follows the editor locale tab.
     expect(root.textContent).toContain('إضافة منتج جديد');
     expect(root.textContent).not.toContain('Add A New Product');
     expect(root.textContent).toContain('Product Title');
@@ -1468,7 +1467,6 @@ describe('ProductEditor', () => {
         expect(editor.draft()).not.toEqual(loaded);
         expect(editor.dirty()).toBe(true);
 
-        // Shell actions stay in the app language even when the form locale tab is English.
         undoButton(root).click();
         await settle(fixture);
 
@@ -1728,7 +1726,6 @@ describe('ProductEditor', () => {
         });
 
         it('keeps a baseline image even when the service holds no reference to it', async () => {
-          // The memory service pins saved blobs; this stub does not, so only undo() protects them.
           const loaded = named('info-system', 'منتج محفوظ');
           const api = {
             get: () => of(structuredClone(loaded)),

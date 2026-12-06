@@ -135,7 +135,6 @@ export interface ProjectToolWriteDto {
   image?: string | null;
 }
 
-/** Per-language upload ticket; a language set to null clears its file. */
 export interface ProjectLocalizedMediaWriteDto {
   ar?: string | null;
   en?: string | null;

@@ -59,10 +59,6 @@ export function removeKeepingMinOne<T>(items: readonly T[], index: number): T[] 
   return items.length > 1 ? items.filter((_, item) => item !== index) : [...items];
 }
 
-/**
- * A file loaded for both languages stays linked: changing or clearing one tab
- * also changes the other while both still hold the same saved file.
- */
 function linkedSlots(
   media: LocalizedMedia,
   language: AppLanguage,

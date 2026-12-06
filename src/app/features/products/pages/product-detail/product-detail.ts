@@ -180,8 +180,6 @@ export class ProductDetailPage {
             }
             return;
           }
-          // Another edit was applied on top of this one, so reverting only this item is not
-          // possible: reload the server copy instead.
           this.load(product.id);
         },
       });

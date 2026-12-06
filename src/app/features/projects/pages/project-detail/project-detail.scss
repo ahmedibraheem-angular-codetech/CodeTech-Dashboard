@@ -83,7 +83,6 @@
   font-weight: 700;
 }
 
-// Figma: tools are white tiles (six per row) on a gray tray; trash + download top-left.
 .project-detail__tools {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -140,8 +139,6 @@
   color: #dc2626;
 }
 
-// Figma: two columns (data wider than covers), data first with the tags below it, the two covers
-// in the other column. Both columns end on the same line: the description and the covers stretch.
 .project-detail__about {
   display: grid;
   grid-template-columns: minmax(0, 596fr) minmax(0, 494fr);
@@ -164,7 +161,6 @@
   grid-template-rows: auto auto 1fr;
 }
 
-// Figma: covers sit in a gray frame, image 238px, radius 16.
 .project-detail__shot {
   display: flex;
   flex: 1 1 auto;
@@ -189,7 +185,6 @@
   object-fit: cover;
 }
 
-// Library marks and vector previews stay whole inside the frame. Photos still cover it.
 .project-detail__shot .detail-photo[src$='.svg'],
 .detail-split .detail-photo[src$='.svg'],
 .detail-tabs__media img[src$='.svg'],
@@ -199,7 +194,6 @@
   background: #fff;
 }
 
-// Figma: solutions image sits on a light tray; the panel itself stays white.
 .project-detail__solutions-shot {
   display: flex;
   flex: 1 1 auto;
@@ -218,19 +212,15 @@
   object-fit: contain;
 }
 
-// Keep the older selector for any other split photos.
 .detail-split > .detail-photo {
   aspect-ratio: auto;
   min-height: 240px;
 }
 
-// Figma: the solutions list is one row per solution.
 .challenge-grid {
   grid-template-columns: 1fr;
 }
 
-// Header actions on this page only. The shared detail sheet still sets 44px for
-// product detail and this host; the page selector wins here. 48px has no token.
 .project-detail .detail-feature,
 .project-detail .detail-edit,
 .project-detail .detail-delete {
@@ -242,8 +232,6 @@
   box-shadow: 0 12px 8px rgb(113 113 113 / 2%);
 }
 
-// The six step tabs share one row. Limited to this page so the editor strip
-// keeps its content width. No width token exists for this.
 :host ::ng-deep .project-detail app-page-tabs .p-tab {
   flex: 1 1 0;
   min-width: 0;
@@ -273,7 +261,6 @@
   font-weight: 500;
 }
 
-// Figma: once featured the star is filled and the label changes; the button stays outlined.
 .project-detail .detail-feature.is-featured {
   background: #fff8f0;
   border-color: #f27a00;
@@ -284,7 +271,6 @@
   color: #f59e0b;
 }
 
-// Delete icon inside a tab (Figma). The tab is a sibling button so no button nests another.
 .detail-tabs__item {
   display: inline-flex;
   position: relative;
@@ -353,7 +339,6 @@
   background: #1b1b1b;
 }
 
-// Figma: gallery row matches digital-integration tools tray + white tiles.
 .project-detail__gallery--row {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
@@ -412,7 +397,6 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-// Identity title/body inputs: white field surface only (Figma).
 .project-detail__identity-fields .detail-field {
   background: #ffffff;
 }
@@ -469,7 +453,6 @@
   object-fit: cover;
 }
 
-// Point icons (challenges, features) as a compact badge instead of a full-width image.
 .detail-tabs__media--icon {
   display: grid;
   align-self: start;
@@ -547,9 +530,7 @@
   }
 }
 
-// ---- Visual audit against the Figma details frames ----
 
-// Panel heading icon: 44px circle on #f7f8fa, title 20/500.
 .detail-panel {
   gap: 16px;
   border-color: #f0f1f3;
@@ -616,7 +597,6 @@
   min-block-size: 208px;
 }
 
-// Field icons stay at the inline start (visual right in RTL), next to the value.
 .project-detail__about .detail-field__lead {
   flex-direction: row;
   justify-content: flex-start;
@@ -652,10 +632,6 @@
   align-items: stretch;
 }
 
-// Same tab strip as the project editor (Figma): fixed 137x44 tabs, 12px apart, one row that scrolls
-// sideways (hidden scrollbar, snapping). The label sits at the start, the delete icon at the end.
-// The row paints above the panel so a tab's last pixel covers the panel's top border and the tab
-// stays connected to it.
 .detail-tabs__row {
   position: relative;
   z-index: 1;
@@ -700,7 +676,6 @@
   color: #1c81d3;
 }
 
-// About cards only. Other tab strips keep the 137px width.
 :host(.project-detail__about-cards) .detail-tabs__item {
   flex: 1 1 0;
   width: auto;
@@ -826,7 +801,6 @@
   object-fit: cover;
 }
 
-// Challenges tab cards: same field/media rhythm as the about cards, with a photo tile.
 :host(.project-detail__challenge-cards) .detail-tabs__item {
   flex: 1 1 0;
   width: auto;
@@ -859,7 +833,6 @@
   gap: 12px;
 }
 
-// Figma: label + value live together inside one white bordered card.
 :host(.project-detail__challenge-cards) .detail-field {
   gap: 8px;
   min-height: 0;
@@ -975,7 +948,6 @@
   grid-template-columns: 1fr;
 }
 
-// The description (last field) takes the leftover height, as in the Figma frames.
 .detail-tabs__fields {
   display: flex;
   flex-direction: column;
@@ -1003,7 +975,6 @@
   background: #fff;
 }
 
-// Features tab: same rhythm as challenges — tabs + fields/image on #f9fafb.
 .detail-tabs--white .detail-tabs__panel {
   grid-template-columns: minmax(0, 616fr) minmax(0, 386fr);
   gap: 16px;
@@ -1016,7 +987,6 @@
   gap: 12px;
 }
 
-// Figma: label + value share one white bordered card.
 .detail-tabs--white .detail-field {
   gap: 8px;
   min-height: 0;
@@ -1146,7 +1116,6 @@
   background: #fff;
 }
 
-// Item action buttons (delete / download): small tinted squares at the top corner of the tile.
 .detail-tile__actions {
   inset-block-start: 8px;
   left: 8px;
@@ -1174,7 +1143,6 @@
   cursor: not-allowed;
 }
 
-// Tools: white tiles, six per row.
 .project-detail__tool.detail-tile {
   min-height: 168px;
   padding: 40px 14px 18px;
@@ -1184,7 +1152,6 @@
   height: 88px;
 }
 
-// Gallery row photos fill the white tile (tray + actions match tools).
 .project-detail__gallery--row .detail-tile img {
   box-sizing: border-box;
   padding: 0;
@@ -1195,7 +1162,6 @@
   object-fit: cover;
 }
 
-// Solutions: white rows inside a neutral framed list, icon first.
 .challenge-grid {
   padding: 12px;
   border: 1px solid #edeeee;
@@ -1215,7 +1181,6 @@
   background: #f9fafb;
 }
 
-// Results: 3-up metric cards — small label, large percentage.
 .detail-stats {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
@@ -1257,7 +1222,6 @@
   line-height: 1.2;
 }
 
-// ---- Responsive calibration ----
 
 @media (max-width: 640px) {
   .detail-tabs__panel,
@@ -1278,7 +1242,6 @@
     min-height: 160px;
   }
 
-  // Larger touch targets for the delete and download actions.
   .detail-tile__btn {
     width: 40px;
     height: 36px;
@@ -1332,8 +1295,6 @@
   }
 }
 
-// The solutions list and its image stack on small screens (the 8:5 split above would override the
-// shared single-column rule).
 @media (max-width: 900px) {
   .detail-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1350,7 +1311,6 @@
   }
 }
 
-// The view step tabs use the same bar as the update page (`app-page-tabs`).
 .detail-field strong,
 .detail-field p {
   font-weight: 400;

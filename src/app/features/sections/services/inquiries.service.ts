@@ -30,7 +30,6 @@ export class InquiriesService implements ContactInboxApi {
     return this.fetchAll();
   }
 
-  /** One server-side page; filtering and paging happen in the API. */
   page(query: ContactInboxQuery = {}): Observable<ContactInboxPage> {
     return this.http
       .get<PaginatedEnvelope<InquiryListDto>>(apiUrl(this.base, PATH), {
@@ -90,7 +89,6 @@ export class InquiriesService implements ContactInboxApi {
       .pipe(map(() => undefined));
   }
 
-  /** Exports the rows the active filters show: same filter keys as the list, without paging. */
   exportCsv(query: ContactInboxQuery = {}): Observable<Blob> {
     const { page: _page, perPage: _perPage, ...filters } = query;
     return this.http.get(apiUrl(this.base, `${PATH}/export`), {

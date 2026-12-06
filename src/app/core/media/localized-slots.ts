@@ -21,14 +21,9 @@ export interface SlotImage {
 
 type PerLang<T> = Record<AppLanguage, T>;
 
-/**
- * Per-language image slots for an editor. Every slot holds one image for Arabic and one
- * for English, and the active content tab decides which one the editor shows and edits.
- */
 export class LocalizedImageSlots<K extends string> {
   readonly state = signal<Record<K, PerLang<SlotImage | null>>>({} as never);
   readonly errors = signal<Record<string, string>>({});
-  /** Whether a stored file existed when loaded, so removing it sends null. */
   private readonly existing = signal<Record<string, boolean>>({});
 
   constructor(
@@ -78,7 +73,6 @@ export class LocalizedImageSlots<K extends string> {
     return this.errors()[`${slot}:${this.locale()}`] ?? '';
   }
 
-  /** The active tab's image URL per slot, for previews. */
   readonly active = computed(() => {
     const lang = this.locale();
     const out = {} as Record<K, SlotImage | null>;

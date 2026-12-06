@@ -43,7 +43,6 @@ import {
 const PATH = 'admin/projects';
 const PAGE_PATH = 'admin/pages/projects';
 
-/** The API throws away an upload ticket no form claims within 24 hours; stay well inside that. */
 const UPLOAD_TICKET_MAX_AGE_MS = 23 * 60 * 60 * 1000;
 
 @Injectable({ providedIn: 'root' })
@@ -51,7 +50,6 @@ export class ProjectsService {
   private readonly http = inject(HttpClient);
   private readonly media = inject(MediaService);
   private readonly base = inject(API_BASE_URL);
-  /** Upload tickets of blob previews that were uploaded but not yet claimed by a saved project. */
   private readonly uploadTickets = new Map<string, { image: ProjectImage; at: number }>();
 
   readonly catalogVisible = signal(false);
@@ -270,7 +268,6 @@ export class ProjectsService {
     );
   }
 
-  /** One API file per item: upload once and keep both language slots on the result. */
   private uploadShared(image: LocalizedMedia): Observable<LocalizedMedia> {
     const source = image.ar.imageUrl ? image.ar : image.en;
     return this.uploadSlot(source).pipe(map((uploaded) => ({ ar: uploaded, en: { ...uploaded } })));
@@ -301,8 +298,6 @@ export class ProjectsService {
         imageUrl: uploaded.url,
         imageName: uploaded.file_name || uploaded.name || image.imageName || 'image.png',
       })),
-      // The editor keeps the blob URL in its draft until a save succeeds, so remember the ticket
-      // here: a retry after a failed save reuses it instead of uploading the same file again.
       tap((uploaded) => this.uploadTickets.set(blobUrl, { image: uploaded, at: Date.now() })),
     );
   }
@@ -319,7 +314,6 @@ export class ProjectsService {
     return { ...kept.image };
   }
 
-  /** Drops tickets of files the draft no longer holds (replaced or cleared after a failed save). */
   private pruneUploadTickets(project: Project): void {
     const live = blobUrls(project);
     for (const url of [...this.uploadTickets.keys()]) {
@@ -329,7 +323,6 @@ export class ProjectsService {
     }
   }
 
-  /** A saved project owns its files now, so their tickets are used up. */
   private forgetUploadTickets(project: Project): void {
     for (const url of blobUrls(project)) {
       this.uploadTickets.delete(url);

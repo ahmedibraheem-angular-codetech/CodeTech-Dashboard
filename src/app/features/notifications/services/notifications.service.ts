@@ -37,7 +37,6 @@ const PATH = 'admin/notifications';
 export const NOTIFICATIONS_PAGE_SIZE = 10;
 export const NOTIFICATIONS_POLL_MS = 60_000;
 
-/** The signed-in user's notifications: the bell's badge, the dropdown list and its actions. */
 @Injectable({ providedIn: 'root' })
 export class NotificationsService {
   private readonly http = inject(HttpClient);
@@ -58,7 +57,6 @@ export class NotificationsService {
   private readonly lastPage = signal(1);
   readonly hasMore = computed(() => this.page() < this.lastPage());
 
-  /** Nothing at 0, the number up to 9, then «9+». */
   readonly badge = computed(() => {
     const count = this.unreadCount();
     if (count <= 0) {
@@ -72,7 +70,6 @@ export class NotificationsService {
   private paging: Subscription | null = null;
 
   constructor() {
-    // The badge lives and dies with the session: poll while a token exists, wipe on logout/401.
     effect(() => {
       const token = this.auth.token();
       untracked(() => {
@@ -83,7 +80,6 @@ export class NotificationsService {
         }
       });
     });
-    // Titles and lines come ready in the request language, so a language switch needs a reload.
     effect(() => {
       this.lang.language();
       untracked(() => {
@@ -94,7 +90,6 @@ export class NotificationsService {
     });
   }
 
-  /** Opening the dropdown: first page, newest first. Keeps the current rows while refreshing. */
   load(): void {
     this.listing?.unsubscribe();
     this.paging?.unsubscribe();
@@ -119,7 +114,6 @@ export class NotificationsService {
     });
   }
 
-  /** «Show more»: the next page, appended without repeating rows already shown. */
   loadMore(): void {
     if (!this.hasMore() || this.loadingMore() || this.status() !== 'ready') {
       return;
@@ -142,7 +136,6 @@ export class NotificationsService {
     });
   }
 
-  /** The row is marked and the badge lowered at once; the server answer only confirms it. */
   markRead(id: string): void {
     const current = this.items().find((item) => item.id === id);
     if (!current || current.read) {
@@ -192,10 +185,6 @@ export class NotificationsService {
     });
   }
 
-  /**
-   * Removes one row for good. Pages already loaded keep their size, so a row removed while more
-   * pages exist can leave the next page one row short until the dropdown is opened again.
-   */
   remove(id: string): void {
     const current = this.items().find((item) => item.id === id);
     if (!current) {
@@ -214,7 +203,6 @@ export class NotificationsService {
     });
   }
 
-  /** The badge number on its own; cheap enough to ask after every change. */
   refreshCount(): Observable<void> {
     return this.http.get<ApiEnvelope<UnreadCountDto>>(this.url('unread-count')).pipe(
       tap((envelope) => {
@@ -244,7 +232,6 @@ export class NotificationsService {
   private startPolling(): void {
     this.stopPolling();
     const visible = (): boolean => document.visibilityState === 'visible';
-    // Now and every 60 s while the tab is visible; a hidden tab pauses and asks once on return.
     this.polling = merge(
       timer(0, NOTIFICATIONS_POLL_MS).pipe(filter(visible)),
       fromEvent(document, 'visibilitychange').pipe(filter(visible)),

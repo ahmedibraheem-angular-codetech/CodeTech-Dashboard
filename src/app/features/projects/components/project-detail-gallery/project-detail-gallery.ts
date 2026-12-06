@@ -22,7 +22,6 @@ export class ProjectDetailGallery {
   readonly lang = inject(LanguageService);
   private readonly messages = inject(MessageService);
   readonly project = input.required<Project>();
-  /** Asks the page to delete an image; what that does is decided there (temporary, local only). */
   readonly removed = output<ProjectDetailRemoval>();
 
   protected readonly images = computed(() =>

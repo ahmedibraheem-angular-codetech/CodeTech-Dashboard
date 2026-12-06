@@ -83,7 +83,6 @@
   font-weight: 500;
 }
 
-// Figma: smaller add button with an 8px radius (scoped; shared .app-add-btn untouched).
 :host ::ng-deep app-page-header .app-add-btn.p-button {
   height: 43px;
   border-radius: 8px;

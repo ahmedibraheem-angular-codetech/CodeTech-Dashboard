@@ -163,12 +163,10 @@ export class SocialLinksPage {
   readonly logoPreviewUrl = computed(() => this.site()?.logo.url ?? null);
   readonly logoPreviewName = computed(() => this.site()?.logo.name ?? '');
 
-  /** Bilingual field labels inside the form. */
   t(key: string): string {
     return this.lang.lookup(key, this.locale()) ?? key;
   }
 
-  /** Page headings and actions stay in the interface language. */
   ui(key: string): string {
     return this.lang.t(key);
   }
@@ -463,7 +461,6 @@ export class SocialLinksPage {
       });
   }
 
-  /** Message key for a field that failed validation, or null. */
   protected fieldErrorKey(name: 'phone' | 'email' | 'mapUrl'): string | null {
     const control = this.form.controls[name];
     if (!control.touched || !control.errors) {

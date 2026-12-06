@@ -54,7 +54,6 @@ export class ProjectsPageManage {
   readonly lang = inject(LanguageService);
   private readonly network = inject(NetworkStatusService);
   readonly status = signal<'loading' | 'ready' | 'error' | 'offline'>('loading');
-  /** Saved stats removed in the open editor; deleted on the server when the editor saves. */
   private readonly removedIds = signal<string[]>([]);
   readonly content = signal<ProjectsPageContent | null>(null);
   readonly editorOpen = signal(false);
@@ -99,7 +98,6 @@ export class ProjectsPageManage {
     return this.locale() === 'ar' ? 'rtl' : 'ltr';
   }
 
-  /** Every remaining stat needs a title and a value in both languages. */
   protected readonly incomplete = computed(() =>
     this.drafts().some(
       (item) =>
@@ -191,7 +189,6 @@ export class ProjectsPageManage {
         error: () => {
           this.saving.set(false);
           this.messages.add({ severity: 'error', summary: this.lang.t('common.error') });
-          // Some deletes may already have gone through, so show the server's current list.
           this.refreshNumbers();
         },
       });
@@ -256,7 +253,6 @@ export class ProjectsPageManage {
       });
   }
 
-  /** Background refresh after a failed save; keeps the current list if it fails too. */
   private refreshNumbers(): void {
     this.api
       .get()

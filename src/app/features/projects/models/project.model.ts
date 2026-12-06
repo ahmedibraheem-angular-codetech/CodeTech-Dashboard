@@ -44,9 +44,7 @@ export interface ProjectPoint {
   title: LocaleText;
   body: LocaleText;
   image: LocalizedMedia;
-  /** About cards only: read from the API for display on the details page. */
   subject?: LocaleText;
-  /** About cards, create mode only: subject typed by the user. Empty means the title is sent. */
   subjectInput?: LocaleText;
 }
 

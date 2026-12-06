@@ -53,7 +53,6 @@ export class ProductDetailOffer {
     return readMedia(image, this.locale());
   }
 
-  /** Same icon: / library resolution as features and challenge points. */
   protected integrationArt(url: string): { icon: string; image: string } {
     if (!url) {
       return { icon: '', image: '' };

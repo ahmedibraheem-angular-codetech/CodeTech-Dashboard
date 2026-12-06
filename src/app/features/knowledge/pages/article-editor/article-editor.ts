@@ -140,9 +140,7 @@ export class ArticleEditor {
   readonly keywordDraft = signal('');
 
   private readonly keywordRevision = signal(0);
-  /** Tracks form.dirty for OnPush computed dirty checks. */
   private readonly formDirty = signal(false);
-  /** Set once the editor is leaving on purpose (saved or deleted), so the guard stays silent. */
   private leaving = false;
 
   readonly form = this.fb.nonNullable.group({
@@ -214,7 +212,6 @@ export class ArticleEditor {
     return splitKeywords(String(this.form.get(this.key('seoKeywords'))?.value ?? ''));
   });
 
-  /** True when the form or image slots differ from the last loaded/saved baseline. */
   readonly dirty = computed(() => {
     if (this.status() !== 'ready') {
       return false;
@@ -345,7 +342,6 @@ export class ArticleEditor {
       control.setValue(html === '<p><br></p>' ? '' : html, {
         emitModelToViewChange: false,
       });
-      // PrimeNG's CVA also marks dirty; keep this path self-sufficient for leave protection.
       control.markAsDirty();
     });
     wireQuillToolbarHandlers(quill, {
@@ -398,7 +394,6 @@ export class ArticleEditor {
     }
   }
 
-  /** After a save the button reads "Edit article": go to the edit page of this article. */
   private openEdit(): void {
     const id = this.article()?.id ?? this.id();
     if (!id) {
@@ -406,7 +401,6 @@ export class ArticleEditor {
     }
     const target = ['/knowledge', id, 'edit'];
     if (this.router.url.split('?')[0] === this.router.createUrlTree(target).toString()) {
-      // Already on this edit page: reload the saved article so the form starts clean.
       this.justSaved.set(false);
       this.load(String(id));
       window.scrollTo({ top: 0 });
@@ -607,7 +601,6 @@ export class ArticleEditor {
     return false;
   }
 
-  /** Intentional leave after save/delete — leave guard stays silent unless navigation fails. */
   private leaveForList(state?: { highlightedArticleId: string }): void {
     this.leaving = true;
     const navigation = state
@@ -625,7 +618,6 @@ export class ArticleEditor {
     );
   }
 
-  /** Cancel / back — guard asks when dirty. */
   private navigateToList(): void {
     void this.router.navigate(['/knowledge']);
   }

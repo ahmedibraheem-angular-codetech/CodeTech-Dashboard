@@ -41,7 +41,6 @@ function serverId(id: string): number | undefined {
 
 type LocalizedFileInput = { ar?: FileObject | null; en?: FileObject | null };
 
-/** A plain file counts as the Arabic file; {ar, en} keeps each language apart. */
 function localizedFiles(value: FileObject | LocalizedFileInput | null | undefined): {
   ar: FileObject | null;
   en: FileObject | null;

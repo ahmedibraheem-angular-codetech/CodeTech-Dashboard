@@ -184,14 +184,12 @@ export class ReviewsBoard {
     return this.filterOptions().find((option) => option.value === current)?.label ?? '';
   });
 
-  /** The current page as the API returned it, already status-filtered. */
   readonly visible = computed(() => this.source());
 
   readonly countLabel = computed(() =>
     this.lang.t('review.count').replace('{count}', String(this.total())),
   );
 
-  /** True when the user narrowed the list beyond the default unfiltered board. */
   readonly filtersActive = computed(
     () =>
       this.statusFilter() !== 'all' ||
@@ -279,10 +277,6 @@ export class ReviewsBoard {
     return review.published ? 'published' : 'unpublished';
   }
 
-  /**
-   * Without a search term or date this is the plain server page. With one,
-   * every review for the chosen status is loaded and filtered here, then paged.
-   */
   private fetchPage(query: {
     page: number;
     perPage: number;
