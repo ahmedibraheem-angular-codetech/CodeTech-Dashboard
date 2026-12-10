@@ -206,6 +206,19 @@ describe('UsersPage', () => {
     expect(draft?.nameEn).toBe('Sara');
   });
 
+  it('rejects an email without a dotted domain', async () => {
+    const fixture = await render();
+    const page = fixture.componentInstance;
+    page.openCreate();
+    await flushUi(fixture);
+
+    const control = page.form.controls.email;
+    control.setValue('sara@example');
+    expect(control.hasError('pattern')).toBe(true);
+    control.setValue('sara@example.com');
+    expect(control.valid).toBe(true);
+  });
+
   it('blocks the save when both name fields are empty', async () => {
     const fixture = await render({ create: () => of(USER) });
     const page = fixture.componentInstance;
