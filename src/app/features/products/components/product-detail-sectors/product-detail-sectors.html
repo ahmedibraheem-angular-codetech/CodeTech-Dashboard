@@ -7,7 +7,7 @@
     <div class="app-sector-grid">
       @for (sector of product().sectors; track sector.id; let index = $index) {
         <app-sector-card
-          [imageUrl]="sector.image[locale()].imageUrl"
+          [imageUrl]="sector.image[locale()].previewUrl || sector.image[locale()].imageUrl"
           [title]="''"
           [editLabel]="lang.t('product.editAction')"
           [editIcon]="'pi pi-download'"

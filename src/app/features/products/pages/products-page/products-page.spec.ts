@@ -222,6 +222,115 @@ describe('ProductsPageManage', () => {
     });
   });
 
+  it('shows each feature icon upload in its own language view and keeps both icons', async () => {
+    const fixture = await render();
+    const component = page(fixture);
+    const originalCreate = URL.createObjectURL;
+    const originalRevoke = URL.revokeObjectURL;
+    let seq = 0;
+    URL.createObjectURL = () => `blob:feature/${(seq += 1)}`;
+    // eslint-disable-next-line @typescript-eslint/no-empty-function
+    URL.revokeObjectURL = () => {};
+
+    try {
+      component.openFeature();
+      fixture.detectChanges();
+
+      const inputs = () => [
+        ...document.body.querySelectorAll<HTMLInputElement>(
+          'app-products-page-editor-form input[type="file"]',
+        ),
+      ];
+      const pick = (filename: string) => {
+        expect(inputs()).toHaveLength(1);
+        const input = inputs()[0]!;
+        const file = new File([new Uint8Array([1])], filename, { type: 'image/png' });
+        Object.defineProperty(input, 'files', { value: [file], configurable: true });
+        input.dispatchEvent(new Event('change'));
+        fixture.detectChanges();
+      };
+      const previewName = () =>
+        document.body.querySelector('app-products-page-editor-form .uploader-file__name')
+          ?.textContent ?? '';
+
+      component.locale.set('ar');
+      fixture.detectChanges();
+      expect(component.draftFeature().image.en.imageUrl).toBe('');
+      pick('ar-feature.png');
+      expect(component.draftFeature().image.ar.imageUrl).toBe('blob:feature/1');
+      expect(component.draftFeature().image.en.imageUrl).toBe('');
+      expect(previewName()).toContain('ar-feature.png');
+
+      component.locale.set('en');
+      fixture.detectChanges();
+      expect(previewName()).toBe('');
+      pick('en-feature.png');
+      expect(component.draftFeature().image.en.imageUrl).toBe('blob:feature/2');
+      expect(component.draftFeature().image.ar.imageUrl).toBe('blob:feature/1');
+      expect(previewName()).toContain('en-feature.png');
+
+      component.locale.set('ar');
+      fixture.detectChanges();
+      expect(previewName()).toContain('ar-feature.png');
+      const clear = document.body.querySelector<HTMLButtonElement>(
+        'app-products-page-editor-form .uploader__clear',
+      );
+      expect(clear).toBeTruthy();
+      clear!.click();
+      fixture.detectChanges();
+      expect(component.draftFeature().image.ar.imageUrl).toBe('');
+      expect(component.draftFeature().image.en.imageUrl).toBe('blob:feature/2');
+
+      component.draftFeature.update((current) => ({
+        ...current,
+        title: localeText('ميزة منفصلة', 'Separate feature'),
+      }));
+      const saveSpy = vi.spyOn(TestBed.inject(ProductsPageService), 'saveFeature');
+      component.saveEditor();
+      await settle(fixture);
+
+      const savedArg = saveSpy.mock.calls[0]?.[0];
+      expect(savedArg?.image.ar.imageUrl).toBe('');
+      expect(savedArg?.image.en.imageName).toBe('en-feature.png');
+    } finally {
+      URL.createObjectURL = originalCreate;
+      URL.revokeObjectURL = originalRevoke;
+    }
+  });
+
+  it('opens an existing feature that only has an Arabic icon and keeps it when the details change', async () => {
+    const fixture = await render();
+    const component = page(fixture);
+    const existing = component.content()!.features[0]!;
+    const withArabicIcon = {
+      ...existing,
+      image: {
+        ar: {
+          imageName: 'arabic.png',
+          imageUrl: 'https://example.test/arabic.png',
+          imageUuid: 'media-ar',
+        },
+        en: { imageName: '', imageUrl: '', imageUuid: null },
+      },
+    };
+    component.openFeature(withArabicIcon);
+    fixture.detectChanges();
+    expect(component.draftFeature().image.ar.imageUuid).toBe('media-ar');
+    expect(component.draftFeature().image.en.imageUrl).toBe('');
+
+    const saveSpy = vi.spyOn(TestBed.inject(ProductsPageService), 'saveFeature');
+    component.draftFeature.update((current) => ({
+      ...current,
+      title: localeText('عنوان محدث', 'Updated title'),
+    }));
+    component.saveEditor();
+    await settle(fixture);
+
+    const savedArg = saveSpy.mock.calls[0]?.[0];
+    expect(savedArg?.image.ar.imageUuid).toBe('media-ar');
+    expect(savedArg?.image.en.imageUrl).toBe('');
+  });
+
   it('saves a new sector into content and closes the editor', async () => {
     const fixture = await render();
     const component = page(fixture);

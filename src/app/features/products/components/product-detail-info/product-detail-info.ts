@@ -24,11 +24,13 @@ import {
   type ProductImage,
 } from '../../models/product.model';
 import type { ProductDetailRemoveEvent } from '../../pages/product-detail/product-detail.types';
+import { AppImage } from '../../../../shared/components/app-image/app-image';
 
 const PI_ICON_CLASS = /^pi-[a-z0-9-]+$/;
 
 @Component({
   selector: 'app-product-detail-info',
+  imports: [AppImage],
   templateUrl: './product-detail-info.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

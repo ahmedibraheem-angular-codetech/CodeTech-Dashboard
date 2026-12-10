@@ -16,7 +16,7 @@
   background: var(--app-surface);
 }
 
-.app-sector-card__media {
+:host ::ng-deep .app-sector-card__media {
   position: absolute;
   inset: 0;
   display: block;

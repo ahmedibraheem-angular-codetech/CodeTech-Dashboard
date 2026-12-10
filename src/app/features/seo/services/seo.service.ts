@@ -155,6 +155,7 @@ export class SeoService {
       try {
         const mapped = mapSeoPage(row);
         catalog[mapped.tabId] = mapped.draft;
+      // eslint-disable-next-line no-empty
       } catch {
       }
     }

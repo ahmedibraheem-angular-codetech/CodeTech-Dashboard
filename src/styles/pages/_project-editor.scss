@@ -164,7 +164,6 @@ app-project-editor .locale-switch__option.is-active {
   color: #c8ccd3;
 }
 
-/* Longer English labels ("Challenge 1") must not touch the trash button. */
 app-project-editor .feature-card__tab {
   gap: 8px;
   width: auto;
@@ -194,8 +193,6 @@ app-project-info-step .editor-section--soft .feature-card {
   position: relative;
 }
 
-// Figma: the project tab strip fills one row; when the labels no longer fit
-// (tablet / phone) it scrolls instead of letting labels overlap.
 app-project-detail app-page-tabs .p-tab,
 app-project-editor app-page-tabs .p-tab {
   flex: 1 0 auto;
@@ -205,7 +202,6 @@ app-project-editor app-page-tabs .p-tab {
   white-space: nowrap;
 }
 
-// Figma: the result value ("40%") is a single-line field.
 app-project-results-step .feature-card__body textarea {
   height: 48px;
   min-height: 48px;
@@ -218,8 +214,6 @@ app-project-editor .wizard__label {
   line-height: 1.35;
 }
 
-// Icon fields (the uploads with the "upload icon / choose from library" switch) show the
-// whole icon centred; photos elsewhere keep the cover crop.
 app-project-editor app-product-upload:has(.uploader__actions) .uploader__preview {
   width: auto;
   max-width: 96px;
@@ -241,7 +235,6 @@ app-project-editor.project-editor--create
   max-height: 72px;
 }
 
-// Figma identity tiles: a 276px cover with 28px delete and download controls in the corner.
 app-project-editor .identity-grid .gallery-tile {
   position: relative;
   display: flex;
@@ -337,7 +330,6 @@ app-project-editor .editor-section > .editor-section__head .icon-badge {
   flex: none;
 }
 
-/* Add mode only (Figma add frames): repeated items stack title, description, full-width dropzone. */
 app-project-editor.project-editor--create
   .editor-section--split.editor-section--tabs
   .feature-card.is-active
@@ -359,7 +351,6 @@ app-project-editor.project-editor--create
   min-height: 52px;
 }
 
-/* Add frames: the active tab is neutral (same tone as its card) in every step. */
 app-project-editor.project-editor--create
   .editor-section--split
   .feature-card.is-active
@@ -380,7 +371,6 @@ app-project-editor .editor-section--tabs .feature-card__remove {
   color: var(--app-danger);
 }
 
-/* One disabled look for every delete button (last remaining item, saving). */
 app-project-editor .feature-card__remove:disabled,
 app-project-editor .gallery-tile__remove:disabled {
   opacity: 0.4;
@@ -391,13 +381,11 @@ app-project-editor .gallery-tile .gallery-tile__remove {
   color: var(--app-danger);
 }
 
-/* Figma step 3: the solution description is a short two-line box. */
 app-project-solutions-step .feature-card__body textarea {
   height: 76px;
   min-height: 76px;
 }
 
-/* Figma edit frames (node 143-218992 & step 4): wider text column (~61%) beside a clean image card (~39%). */
 app-project-editor:not(.project-editor--create)
   .editor-section--split.editor-section--tabs
   .feature-card.is-active
@@ -516,7 +504,6 @@ app-project-editor:not(.project-editor--create)
   }
 }
 
-/* Figma edit frame (step 1 bottom): about card background renders as a clean full banner. */
 app-project-editor:not(.project-editor--create)
   app-project-info-step
   .editor-section--soft.editor-section--tabs
@@ -557,7 +544,6 @@ app-project-editor:not(.project-editor--create)
 }
 
 
-/* Dropzone (Figma inspect: 121px, radius 16, padding 18/16, gap 12), add mode, those three sections. */
 app-project-editor.project-editor--create .editor-section--split .feature-card .uploader,
 app-project-editor.project-editor--create
   .editor-section--soft.editor-section--tabs
@@ -755,11 +741,6 @@ app-project-editor .gallery-grid--single .uploader {
   gap: 12px;
 }
 
-/*
- * Edit frames: cover and thumbnail show the picture at full tile width in its own aspect ratio
- * (no inner box). Ratios are measured from the Figma edit frame: cover about 349x196 (16:9),
- * thumbnail about 349x165, at 1440px wide.
- */
 app-project-editor:not(.project-editor--create)
   .editor-layout__side
   :is(.editor-section--cover, .editor-section--thumb)
@@ -812,27 +793,15 @@ app-project-editor:not(.project-editor--create)
   display: none;
 }
 
-/* Features step: the tab strip wrapper adds no box outside edit mode (layout as before). */
 app-project-features-step .features-tabs {
   display: contents;
 }
 
-/*
- * Project features step, edit mode only (Figma edit frame "خصائص المشروع").
- * Tabs: fixed 137px, 12px apart, rounded top corners; the active tab is closed by its own border,
- * inactive tabs open into the panel. Panel: padding 24/12, fields 616 : image 386, gap 16.
- */
 app-project-editor:not(.project-editor--create) app-project-features-step {
   .editor-section--tabs > .editor-section__body {
-    // Size container: the panel is as wide as the body while the tab strip scrolls under it.
     container-type: inline-size;
   }
 
-  /*
-   * One horizontally scrollable strip. The tabs (row 1) and the active panel (row 2) share this
-   * grid so the tab keeps touching the panel; the panel is sticky and body-wide, so only the
-   * tabs move when the strip scrolls.
-   */
   .features-tabs {
     display: grid;
     flex: 1 0 100%;
@@ -902,13 +871,11 @@ app-project-editor:not(.project-editor--create) app-project-features-step {
     line-height: 16px;
   }
 
-  // Figma: the attached-image label is 14px (title / description labels stay 12px).
   .feature-card__body > .field:nth-child(3) > .field__label {
     font-size: 14px;
     line-height: 24px;
   }
 
-  // The description box fills the column height (Figma: textarea "fill", min 187px).
   .feature-card__body > .field:nth-child(2) {
     align-self: stretch;
   }
@@ -998,7 +965,6 @@ app-project-editor:not(.project-editor--create)
   }
 }
 
-/* Features step: the remove-image "X" is an edit-mode control; the add (create) frames do not show it. */
 app-project-editor.project-editor--create app-project-features-step .uploader__clear {
   display: none;
 }

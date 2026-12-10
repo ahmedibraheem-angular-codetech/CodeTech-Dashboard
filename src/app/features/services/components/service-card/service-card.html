@@ -9,7 +9,7 @@
   <div class="service-card__top">
     <span class="service-card__icon" aria-hidden="true">
       @if (mediaIcon(); as src) {
-        <img [src]="src" alt="" />
+        <app-image [src]="src" alt="" [width]="52" [height]="52" />
       } @else {
         <i [class]="iconClass()"></i>
       }

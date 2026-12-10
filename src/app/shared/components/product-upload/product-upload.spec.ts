@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
+import type { AppLanguage } from '../../../core/i18n/language';
 import { ObjectUrls } from './object-urls';
 import { ProductUpload } from './product-upload';
 
@@ -10,6 +11,7 @@ import { ProductUpload } from './product-upload';
     @if (show) {
       <app-product-upload
         [keyPrefix]="prefix"
+        [locale]="locale"
         [clearable]="clearable"
         [fileRow]="fileRow"
         [actions]="actions"
@@ -23,6 +25,7 @@ import { ProductUpload } from './product-upload';
 })
 class Host {
   prefix = 'product';
+  locale: AppLanguage | null = null;
   clearable = false;
   fileRow = true;
   actions = false;
@@ -412,6 +415,24 @@ describe('ProductUpload', () => {
       expect(created).toBe(0);
       expect(revoke).not.toHaveBeenCalled();
       expect(fixture.componentInstance.url).toBe('/images/keep.jpg');
+    });
+
+    it('switches back from icon library to upload view when locale changes to an empty or uploaded slot', () => {
+      const fixture = create((host) => {
+        host.actions = true;
+        host.locale = 'ar';
+        host.url = 'icon:fi-br-globe';
+        host.name = 'fi-br-globe';
+      });
+      expect(fixture.nativeElement.querySelector('.icon-library')).not.toBeNull();
+
+      fixture.componentInstance.locale = 'en';
+      fixture.componentInstance.url = '';
+      fixture.componentInstance.name = '';
+      refresh(fixture);
+
+      expect(fixture.nativeElement.querySelector('.icon-library')).toBeNull();
+      expect(fixture.nativeElement.querySelector('input[type="file"]')).not.toBeNull();
     });
   });
 });

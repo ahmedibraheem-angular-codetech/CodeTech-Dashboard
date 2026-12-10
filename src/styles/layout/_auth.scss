@@ -12,8 +12,6 @@
 
 .auth-frame {
   display: grid;
-  // Figma keeps the brand panel on the left and the form on the right in both languages;
-  // only the form content follows the language direction (set on .auth-card).
   direction: ltr;
   grid-template-columns: minmax(0, 765fr) minmax(0, 585fr);
   grid-template-rows: minmax(0, 1fr);
@@ -182,8 +180,6 @@
   opacity: 0;
 }
 
-// OTP boxes: the direction-based text-align rules above (focus/placeholder states, both RTL and
-// LTR) would push the typed digit to the left. Keep the code centred in every state and language.
 .auth-card[dir='rtl'] .p-inputotp .p-inputtext,
 .auth-card[dir='rtl'] .p-inputotp .p-inputtext:focus,
 .auth-card[dir='rtl'] .p-inputotp .p-inputtext:not(:placeholder-shown),
@@ -448,7 +444,6 @@
   box-shadow: 0 2px 10px rgb(15 36 66 / 12%);
 }
 
-// Figma: the submit button sits 71px under the email field on the forgot-password screen.
 .auth-card .forgot-form .auth-submit,
 .auth-card .verify-form .auth-submit {
   margin-block-start: 47px;
@@ -463,8 +458,6 @@
   margin-block-start: 30px;
 }
 
-// Language swap: the brand and form panels trade sides (view-transition names auth-brand and
-// auth-panel animate the move). Arabic keeps the Figma layout (brand left, form right).
 .auth-shell--en .auth-frame {
   direction: rtl;
 }
@@ -474,8 +467,6 @@
   direction: ltr;
 }
 
-// Login form only (email and password): the placeholder follows the language direction.
-// Typed text and the caret keep starting on the left (see the rules above).
 .auth-card[dir='rtl'] app-login-form .p-inputtext:placeholder-shown:not(:focus),
 .auth-card[dir='rtl'] app-login-form .p-inputtext::placeholder {
   text-align: right;

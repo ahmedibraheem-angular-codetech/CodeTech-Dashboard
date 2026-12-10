@@ -36,6 +36,7 @@ export interface QuillToolbarModule {
 }
 
 interface QuillConstructor {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   import: (path: string) => any;
   register: (target: unknown, overwrite?: boolean) => void;
 }

@@ -64,10 +64,14 @@
               </header>
               @if (coverUrl(); as cover) {
                 <div class="project-detail__shot">
-                  <img
-                    class="detail-photo"
+                  <app-image
                     [src]="cover"
                     [alt]="text(project().coverAlt) || text(project().name)"
+                    imageClass="detail-photo"
+                    [width]="421"
+                    [height]="238"
+                    [eager]="true"
+                    priority="high"
                   />
                 </div>
               } @else {
@@ -213,7 +217,7 @@
             <div class="project-detail__solutions-shot">
               <img
                 class="detail-photo"
-                [src]="image.media.imageUrl"
+                [src]="image.media.previewUrl || image.media.imageUrl"
                 [alt]="text(image.title) || lang.t('project.solutionsImage')"
               />
             </div>

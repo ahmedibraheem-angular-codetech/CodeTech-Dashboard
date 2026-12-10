@@ -39,7 +39,10 @@
           <span class="inquiry-step__when">
             <span><i class="pi pi-calendar" aria-hidden="true"></i>{{ step.date }}</span>
             <i class="pi pi-arrow-left inquiry-step__arrow" aria-hidden="true"></i>
-            <span dir="ltr"><i class="pi pi-clock" aria-hidden="true"></i>{{ step.time }}</span>
+            <span>
+              <i class="pi pi-clock" aria-hidden="true"></i>
+              <span dir="ltr">{{ step.time }}</span>
+            </span>
           </span>
         </div>
       </li>

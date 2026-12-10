@@ -49,6 +49,7 @@ describe('review.mapper', () => {
         ar: {
           uuid: 'photo-uuid',
           url: 'https://cdn.test/portrait.png',
+          previewUrl: 'https://cdn.test/portrait.png',
           name: 'portrait',
           fileName: 'portrait.png',
           size: 1200,
@@ -59,6 +60,7 @@ describe('review.mapper', () => {
         ar: {
           uuid: 'video-uuid',
           url: 'https://cdn.test/clip.mp4',
+          previewUrl: 'https://cdn.test/clip.mp4',
           name: 'clip',
           fileName: 'clip.mp4',
           size: 1200,

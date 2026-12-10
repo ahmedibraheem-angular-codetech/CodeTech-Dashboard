@@ -4,7 +4,7 @@ import {
 } from '../../../core/media/localized-media';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { type Observable, catchError, forkJoin, map, of, switchMap, throwError } from 'rxjs';
+import { type Observable, catchError, map, of, switchMap, throwError } from 'rxjs';
 
 import { API_BASE_URL, apiUrl } from '../../../core/config/api';
 import { isApiError, statusOf, toApiError } from '../../../core/http/api-error';
@@ -29,7 +29,6 @@ import {
   type ArticleMediaDraft,
   type ArticleStats,
   type ArticleStatus,
-  type KnowledgeMediaIntent,
 } from '../models/knowledge.model';
 import {
   mapArticleCategory,

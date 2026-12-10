@@ -1,7 +1,7 @@
 <article class="product-card" [class.is-revealed]="revealed()">
   <div class="product-card__media">
     @if (imageUrl()) {
-      <img [src]="imageUrl()" alt="" />
+      <app-image [src]="imageUrl()" alt="" [width]="484" [height]="209" />
     }
     <span class="product-card__actions">
       @if (showDelete()) {

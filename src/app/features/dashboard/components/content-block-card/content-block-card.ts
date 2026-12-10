@@ -126,7 +126,9 @@ export class ContentBlockCard {
   readonly imageDate = computed(() =>
     formatIsoDate(this.image()?.uploadedAt ?? '1970-01-01', this.lang.language()),
   );
-  readonly thumbUrl = computed(() => this.image()?.url || 'images/dashboardcodetech.svg');
+  readonly thumbUrl = computed(
+    () => this.image()?.previewUrl || this.image()?.url || 'images/dashboardcodetech.svg',
+  );
   readonly visualUrl = computed(() => {
     const images = this.block().image;
     return (images[this.lang.language()] ?? images.ar)?.url ?? null;

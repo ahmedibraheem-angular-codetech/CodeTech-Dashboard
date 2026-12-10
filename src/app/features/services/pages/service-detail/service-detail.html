@@ -108,7 +108,6 @@
                 @for (entry of whyItems(); track entry.id) {
                   @let art = visual(entry.image);
                   <li>
-                    <strong>{{ text(entry.title) }}</strong>
                     <span class="detail-features__icon" aria-hidden="true">
                       @if (art.image) {
                         <img [src]="art.image" alt="" />
@@ -116,6 +115,7 @@
                         <i class="pi" [class]="art.icon || 'pi-list-check'"></i>
                       }
                     </span>
+                    <strong>{{ text(entry.title) }}</strong>
                   </li>
                 }
               </ul>
@@ -269,7 +269,7 @@
               <div class="app-sector-grid service-detail__sectors">
                 @for (sector of sectors(); track sector.id; let index = $index) {
                   <app-sector-card
-                    [imageUrl]="visual(sectorMedia(sector)).image"
+                    [imageUrl]="sectorCardImage(sector)"
                     [title]="sectorLabel(index)"
                     [editLabel]="lang.t('service.editAction')"
                     [deleteLabel]="lang.t('service.deleteAction')"

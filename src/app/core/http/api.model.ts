@@ -37,6 +37,7 @@ export interface FileObject {
   mime_type: string;
   size: number;
   url: string;
+  preview_url?: string;
   download_url: string;
   created_at: string;
 }

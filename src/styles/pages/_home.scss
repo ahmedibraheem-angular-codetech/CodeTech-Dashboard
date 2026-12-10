@@ -22,7 +22,6 @@
   --p-button-gap: 10px;
 
   box-sizing: border-box;
-  // Min width keeps the Arabic label's footprint; English labels grow to fit instead of clipping.
   min-width: 136px;
   width: max-content;
   height: 48px;
@@ -636,7 +635,6 @@ p-fileupload.home-empty-cta .p-button,
   white-space: nowrap;
 }
 
-// Figma: 16px between the Home section cards (shared .page uses 8px).
 .page.home-page {
   gap: 16px;
 }

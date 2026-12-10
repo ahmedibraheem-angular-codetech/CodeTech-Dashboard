@@ -1,4 +1,5 @@
 import type { FileObject } from '../../../core/http/api.model';
+import { previewOf } from '../../../core/http/media';
 import type { AppLanguage } from '../../../core/i18n/language';
 import { toIsoDate } from '../../../shared/utils/date';
 import type {
@@ -112,6 +113,7 @@ function mapFile(file: FileObject | null | undefined): BlockImage | null {
     uploadedAt: toIsoDate(new Date(file.created_at || Date.now())),
     uuid: file.uuid,
     url: file.url,
+    previewUrl: previewOf(file),
     downloadUrl: file.download_url,
   };
 }

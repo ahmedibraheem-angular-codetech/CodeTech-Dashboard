@@ -16,7 +16,6 @@ import { Router, RouterLink } from '@angular/router';
 import { MessageService } from 'primeng/api';
 
 import { loadFailureStatus } from '../../../../core/http/api-error';
-import type { AppLanguage } from '../../../../core/i18n/translations';
 import { BreadcrumbService } from '../../../../core/services/breadcrumb.service';
 import { LanguageService } from '../../../../core/services/language.service';
 import { NetworkStatusService } from '../../../../core/services/network-status.service';

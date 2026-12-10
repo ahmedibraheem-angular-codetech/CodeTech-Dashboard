@@ -57,6 +57,7 @@ export const ar: { [K in keyof typeof en]: string } = {
   'users.statCaption': 'مقارنة بالأمس',
   'users.details': 'التفاصيل',
   'users.username': 'اسم المستخدم',
+  'users.userName': 'اسم المستخدم',
   'users.phoneNumber': 'رقم الهاتف',
   'users.banReason': 'سبب الحظر',
   'users.banDate': 'تاريخ الحظر',

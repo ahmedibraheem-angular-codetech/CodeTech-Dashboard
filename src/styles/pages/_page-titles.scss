@@ -1,8 +1,5 @@
 @use 'abstracts/variables' as *;
 
-// Figma parity (D1): the page title on the Products, Services and Projects screens (lists, "manage page"
-// screens, details and editors) is 28px/700 in navy #002951. Scoped to these screens only; the shared
-// `.page-header h1` default (and the pages that already override it) is untouched.
 app-products-list,
 app-products-page-manage,
 app-product-detail,
@@ -20,7 +17,6 @@ app-project-editor {
   }
 }
 
-// Phones keep the compact default so long titles do not wrap needlessly.
 @media (max-width: 640px) {
   app-products-list,
   app-products-page-manage,

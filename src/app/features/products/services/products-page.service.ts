@@ -130,18 +130,18 @@ export class ProductsPageService {
   }
 
   private uploadFeatureIcon(feature: ProductsPageFeature): Observable<ProductsPageFeature> {
-    if (!isUploadUrl(feature.imageUrl)) {
-      return of(feature);
-    }
-    return fromBlob(feature.imageUrl, feature.imageName || 'icon.png').pipe(
-      switchMap((file) => this.media.upload('image', file)),
-      map((uploaded) => ({
-        ...feature,
-        imageUuid: uploaded.uuid,
-        imageUrl: uploaded.url,
-        imageName: uploaded.file_name || uploaded.name || feature.imageName,
-      })),
-    );
+    return forkJoin({
+      ar: this.uploadImage(
+        feature.image.ar.imageUrl,
+        feature.image.ar.imageName,
+        feature.image.ar.imageUuid,
+      ),
+      en: this.uploadImage(
+        feature.image.en.imageUrl,
+        feature.image.en.imageName,
+        feature.image.en.imageUuid,
+      ),
+    }).pipe(map((image) => ({ ...feature, image })));
   }
 
   private uploadSectorImages(sector: ProductsPageSector): Observable<ProductsPageSector> {

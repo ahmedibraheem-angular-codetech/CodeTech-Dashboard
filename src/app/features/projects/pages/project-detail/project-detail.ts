@@ -184,6 +184,7 @@ export class ProjectDetailPage {
       });
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-empty-function
   protected confirmRemoval(_removal: ProjectDetailRemoval): void {
   }
 

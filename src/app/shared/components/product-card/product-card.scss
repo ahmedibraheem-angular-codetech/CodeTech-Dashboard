@@ -31,7 +31,7 @@
   background: #eef3f8;
 }
 
-.product-card__media img {
+.product-card__media ::ng-deep img {
   display: block;
   width: 100%;
   height: 100%;

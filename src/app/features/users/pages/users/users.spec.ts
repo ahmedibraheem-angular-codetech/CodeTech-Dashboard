@@ -19,7 +19,7 @@ const USER: User = {
   id: '4',
   code: 'USE-00004',
   name: 'نورة القحطاني',
-  username: null,
+  nameEn: null,
   email: 'noura@example.test',
   phone: '0551111004',
   role: { id: 2, name: 'Editor', isProtected: false },
@@ -149,6 +149,7 @@ describe('UsersPage', () => {
     await flushUi(fixture);
     page.form.setValue({
       name: 'سارة',
+      nameEn: '',
       email: 'noura@example.test',
       phone: '',
       roleId: 2,
@@ -160,4 +161,73 @@ describe('UsersPage', () => {
     expect(page.form.controls.email.hasError('server')).toBe(true);
     expect(page.form.controls.email.getError('server')).toBe(message);
   });
+
+  it('prefills the English name from name_en and sends both names on save', async () => {
+    const bilingual: User = { ...USER, nameEn: 'Noura' };
+    const fixture = await render({
+      list: () => of({ items: [bilingual], total: 1 }),
+      update: () => of(bilingual),
+    });
+    const page = fixture.componentInstance;
+    const spy = vi.spyOn(TestBed.inject(UsersService), 'update');
+
+    page.openEdit(bilingual);
+    await flushUi(fixture);
+    expect(page.form.controls.name.value).toBe('نورة القحطاني');
+    expect(page.form.controls.nameEn.value).toBe('Noura');
+
+    page.save();
+    await flushUi(fixture);
+    const draft = spy.mock.calls[0]?.[1];
+    expect(draft?.name).toBe('نورة القحطاني');
+    expect(draft?.nameEn).toBe('Noura');
+  });
+
+  it('keeps the English name in its own draft field when the Arabic one is empty', async () => {
+    const fixture = await render({ create: () => of(USER) });
+    const page = fixture.componentInstance;
+    const spy = vi.spyOn(TestBed.inject(UsersService), 'create');
+
+    page.openCreate();
+    await flushUi(fixture);
+    page.form.setValue({
+      name: '  ',
+      nameEn: ' Sara ',
+      email: 'sara@example.test',
+      phone: '',
+      roleId: 2,
+      status: 'active',
+    });
+    page.save();
+    await flushUi(fixture);
+
+    const draft = spy.mock.calls[0]?.[0];
+    expect(draft?.name).toBe('');
+    expect(draft?.nameEn).toBe('Sara');
+  });
+
+  it('blocks the save when both name fields are empty', async () => {
+    const fixture = await render({ create: () => of(USER) });
+    const page = fixture.componentInstance;
+    const spy = vi.spyOn(TestBed.inject(UsersService), 'create');
+
+    page.openCreate();
+    await flushUi(fixture);
+    page.form.setValue({
+      name: '',
+      nameEn: '',
+      email: 'sara@example.test',
+      phone: '',
+      roleId: 2,
+      status: 'active',
+    });
+    page.save();
+    await flushUi(fixture);
+
+    expect(spy).not.toHaveBeenCalled();
+    expect(page.form.controls.name.hasError('required')).toBe(true);
+    expect(page.form.controls.nameEn.hasError('required')).toBe(true);
+  });
+
+
 });

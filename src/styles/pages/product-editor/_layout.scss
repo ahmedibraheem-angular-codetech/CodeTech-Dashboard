@@ -121,18 +121,15 @@ app-product-editor .locale-switch__option.is-active {
   box-shadow: none;
 }
 
-// D8: the inactive language reads as secondary.
 app-product-editor .locale-switch__option:not(.is-active) {
   color: var(--app-muted);
   font-weight: 500;
 }
 
-// D4: lighter placeholders on the text inputs.
 app-product-editor {
   --p-inputtext-placeholder-color: var(--app-text-subtle);
 }
 
-// D7: textareas keep the size the layout gives them (this includes the product description).
 app-product-editor textarea {
   resize: none;
 }
@@ -173,7 +170,6 @@ app-product-editor textarea {
   grid-area: stats;
 }
 
-/* Figma 4-المنتجات "add product" info step: columns 656/402, 14px gaps, 130px description. */
 .editor-layout--product {
   grid-template-columns: minmax(0, 656fr) minmax(0, 402fr);
   gap: 14px;
@@ -189,9 +185,6 @@ app-product-editor textarea {
   min-height: 130px;
 }
 
-// Figma edit header: only save, undo and delete (in that order from the title side).
-// Draft and publish/unpublish stay in the shell (logic untouched); in edit mode they are the 2nd and 3rd
-// last actions, so they are hidden here per editor host. Create mode has a single action and is unaffected.
 app-product-editor,
 app-service-editor,
 app-project-editor {
@@ -208,7 +201,6 @@ app-project-editor {
     order: -2;
   }
 
-  // D20: Figma edit-header button text is 14px (the boxes keep their own sizes).
   .page-header__actions > app-button .p-button {
     font-size: 14px;
   }
@@ -226,8 +218,6 @@ app-project-editor {
   }
 }
 
-// Figma edit header sizing (about 51px high, ~13px gap, widths 157/130/129). Products and Projects only;
-// the Services editor header keeps the 46px sizing above.
 app-product-editor,
 app-project-editor {
   .page-header__actions {
@@ -254,7 +244,6 @@ app-project-editor {
   }
 }
 
-// The save icon adds width; trim the save padding so the button stays at the Figma ~157px.
 app-product-editor,
 app-project-editor {
   .page-header__actions > app-button:last-child:not(:first-child) .p-button {
@@ -262,8 +251,6 @@ app-project-editor {
   }
 }
 
-// D22 (Figma edit tab strip): the active tab reads bold. Products has 8 steps, so its tabs share the row
-// (the global 145px minimum made them overflow and scroll the last ones out of view); Projects already does this.
 app-product-editor,
 app-service-editor,
 app-project-editor {

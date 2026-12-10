@@ -98,7 +98,6 @@
   line-height: 1;
 }
 
-// Figma: edit/delete tools are 48px tinted rounded squares (page-scoped).
 .manage-tool {
   display: grid;
   width: 48px;
@@ -165,7 +164,6 @@
   }
 }
 
-// Figma: outlined add button on the product page features/sectors panels (scoped; shared .app-add-btn untouched).
 .products-manage__head .app-add-btn.p-button {
   border-color: var(--app-accent-tint-border);
   background: #fff;

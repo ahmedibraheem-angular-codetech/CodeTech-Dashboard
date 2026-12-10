@@ -59,7 +59,7 @@ interface BoardHarness {
   visible: ReviewsBoard['visible'];
   avatarUrl(review: Review): string;
   mediaUrl(review: Review): string;
-  mediaKind(review: Review): 'video' | 'image';
+  imageUrl(review: Review): string;
   reload(): void;
   addReview(): void;
   editReview(review: Review): void;
@@ -148,8 +148,8 @@ describe('ReviewsBoard', () => {
     const { root, board } = await render();
     expect(root.textContent).toContain('محمد');
     expect(board.avatarUrl(sample)).toBe('https://cdn.test/portrait.png');
-    expect(board.mediaKind(sample)).toBe('video');
-    expect(board.mediaUrl(sample)).toBe('https://cdn.test/portrait.png');
+    expect(board.mediaUrl(sample)).toBe('https://cdn.test/clip.mp4');
+    expect(board.imageUrl(sample)).toBe('https://cdn.test/portrait.png');
   });
 
   it('shows the saved photo and video when opening the editor', async () => {

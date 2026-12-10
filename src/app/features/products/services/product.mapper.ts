@@ -1,4 +1,5 @@
 import type { FileObject } from '../../../core/http/api.model';
+import { previewOf } from '../../../core/http/media';
 import type {
   ProductDetailDto,
   ProductFaqWriteDto,
@@ -50,6 +51,7 @@ export function mapProductMedia(file: FileObject | null | undefined): ProductIma
   return {
     imageUuid: file.uuid,
     imageUrl: file.url,
+    previewUrl: previewOf(file),
     imageName: file.file_name || file.name || 'file',
   };
 }
@@ -268,7 +270,10 @@ function blankNested(): Omit<
   };
 }
 
-type LocalizedFileInput = { ar?: FileObject | null; en?: FileObject | null };
+interface LocalizedFileInput {
+  ar?: FileObject | null;
+  en?: FileObject | null;
+}
 
 function localizedMedia(value: FileObject | LocalizedFileInput | null | undefined): LocalizedMedia {
   if (!value || typeof value !== 'object') {

@@ -29,7 +29,7 @@ export interface User {
   id: string;
   code: string;
   name: string;
-  username: string | null;
+  nameEn: string | null;
   email: string;
   phone: string;
   role: UserRoleRef | null;
@@ -58,6 +58,7 @@ export interface UserListPage {
 
 export interface UserDraft {
   name: string;
+  nameEn: string;
   email: string;
   phone: string;
   roleId: number;

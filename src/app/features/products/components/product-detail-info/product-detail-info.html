@@ -42,7 +42,15 @@
     </header>
     @if (media(product().cover).imageUrl; as coverUrl) {
       <div class="detail-photo-frame">
-        <img class="detail-photo" [src]="coverUrl" alt="" />
+        <app-image
+          [src]="coverUrl"
+          alt=""
+          imageClass="detail-photo"
+          [width]="421"
+          [height]="280"
+          [eager]="true"
+          priority="high"
+        />
       </div>
     }
   </article>
@@ -97,7 +105,7 @@
               </strong>
             </div>
           </div>
-          @if (media(stat.image).imageUrl; as statImageUrl) {
+          @if (media(stat.image).previewUrl || media(stat.image).imageUrl; as statImageUrl) {
             <img class="detail-photo" [src]="statImageUrl" alt="" />
           }
         </div>
@@ -114,7 +122,7 @@
       @for (feature of product().features; track feature.id) {
         <li>
           <span class="detail-features__icon">
-            @let art = featureArt(media(feature.image).imageUrl);
+            @let art = featureArt(media(feature.image).previewUrl || media(feature.image).imageUrl);
             @if (art.image) {
               <img [src]="art.image" alt="" />
             } @else if (art.icon) {

@@ -28,6 +28,7 @@ import type {
 } from '../../../../shared/components/data-table/data-table.model';
 import { StatisticsCards } from '../../../../shared/components/statistics-cards/statistics-cards';
 import type { StatisticsCard } from '../../../../shared/components/statistics-cards/statistics-card.model';
+import { AppImage } from '../../../../shared/components/app-image/app-image';
 import {
   ARTICLE_STATUSES,
   type Article,
@@ -127,7 +128,8 @@ function countArticlesByStatus(articles: readonly Article[]): Record<ArticleStat
 
 @Component({
   selector: 'app-knowledge-articles-panel',
-  imports: [AppButton, AppPaginator, DataTable, DataTableCellTemplate, Popover, StatisticsCards],
+  imports: [
+    AppImage,AppButton, AppPaginator, DataTable, DataTableCellTemplate, Popover, StatisticsCards],
   templateUrl: './articles-panel.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -261,7 +263,7 @@ export class ArticlesPanel {
         article: {
           title: articleTitle(item, locale),
           excerpt: articleExcerpt(item, locale),
-          thumbnailUrl: pickMedia(item.thumbnail, locale)?.url ?? '',
+          thumbnailUrl: mediaPreview(pickMedia(item.thumbnail, locale)),
           featured: item.featured,
         },
         category:
@@ -369,4 +371,8 @@ export class ArticlesPanel {
       caption: loading || trend == null ? '' : caption,
     };
   }
+}
+
+function mediaPreview(file: { url: string; previewUrl?: string } | null): string {
+  return file?.previewUrl || file?.url || '';
 }

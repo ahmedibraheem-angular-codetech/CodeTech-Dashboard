@@ -27,7 +27,7 @@
         @for (service of visible(); track service.id) {
           <app-service-card
             [icon]="service.icon"
-            [iconUrl]="service.iconUrl"
+            [iconUrl]="service.iconPreviewUrl || service.iconUrl"
             [title]="name(service)"
             [description]="description(service)"
             [published]="service.published"

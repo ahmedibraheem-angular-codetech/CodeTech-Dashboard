@@ -13,7 +13,6 @@ function userDto(overrides: Partial<UserDto> = {}): UserDto {
     id: 7,
     code: 'USE-00007',
     name: 'يوسف احمد',
-    username: 'yousef',
     email: 'yousef@codetech.test',
     phone: '+966 55 000 0000',
     status: 'active',
@@ -45,7 +44,6 @@ describe('user mapper', () => {
     expect(user.code).toBe('USE-00007');
     expect(user.role).toEqual({ id: 2, name: 'مدير المحتوى', isProtected: false });
     expect(user.avatarUuid).toBe('avatar-uuid');
-    expect(user.username).toBe('yousef');
     expect(user.status).toBe('active');
   });
 
@@ -85,6 +83,7 @@ describe('user mapper', () => {
   it('omits avatar when it is unchanged and sends role_id', () => {
     const draft: UserDraft = {
       name: ' يوسف ',
+      nameEn: ' Yousef ',
       email: 'yousef@codetech.test',
       phone: '',
       roleId: 2,
@@ -92,11 +91,16 @@ describe('user mapper', () => {
     };
     expect(toUserWriteDto(draft, undefined)).toEqual({
       name: 'يوسف',
+      name_en: 'Yousef',
       email: 'yousef@codetech.test',
       phone: null,
       status: 'inactive',
       role_id: 2,
     });
+    const englishOnly = toUserWriteDto({ ...draft, name: '  ', nameEn: '  Yousef  ' }, undefined);
+    expect(englishOnly.name).toBe('Yousef');
+    expect(englishOnly.name_en).toBe('Yousef');
+    expect(toUserWriteDto({ ...draft, nameEn: '  ' }, undefined).name_en).toBeNull();
     expect(toUserWriteDto(draft, null).avatar).toBeNull();
     expect(toUserWriteDto(draft, 'media-uuid').avatar).toBe('media-uuid');
   });

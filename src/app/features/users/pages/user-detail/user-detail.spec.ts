@@ -19,7 +19,7 @@ describe('UserDetailPage', () => {
     id: '4',
     code: 'USE-00004',
     name: 'نورة القحطاني',
-    username: null,
+    nameEn: null,
     email: 'noura@codetech.sa',
     phone: '0551111004',
     role: null,

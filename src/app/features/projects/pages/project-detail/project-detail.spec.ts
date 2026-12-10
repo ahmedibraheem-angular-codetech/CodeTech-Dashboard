@@ -573,8 +573,6 @@ describe('ProjectDetailPage', () => {
       return { project, get, setFeatured };
     };
     const count = (root: HTMLElement, selector: string) => root.querySelectorAll(selector).length;
-    const click = (root: HTMLElement, selector: string, index = 0) =>
-      (root.querySelectorAll(selector)[index] as HTMLElement).click();
 
     let ask: ReturnType<typeof vi.spyOn>;
     beforeEach(() => {

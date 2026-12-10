@@ -47,7 +47,7 @@ import {
 } from '../../../../shared/editor/quill';
 import { formatIsoDate } from '../../../../shared/utils/date';
 import { formatFileSize } from '../../../../shared/utils/file-size';
-import { IMAGE_UPLOAD_ACCEPT, parseUploadedImage } from '../../../../shared/utils/image-upload';
+import { IMAGE_UPLOAD_ACCEPT } from '../../../../shared/utils/image-upload';
 import {
   type Article,
   type ArticleCategory,

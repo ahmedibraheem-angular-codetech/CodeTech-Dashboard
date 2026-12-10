@@ -25,15 +25,33 @@
         (input)="setFeatureText('body', $event)"
       ></textarea>
     </label>
-    <div class="field">
-      <span class="field__label">{{ copy('product.uploadIcon') }}</span>
-      <app-product-upload
-        [locale]="locale()"
-        [name]="feature().imageName"
-        [url]="feature().imageUrl"
-        (picked)="setFeatureImage($event)"
-      />
-    </div>
+    @if (locale() === 'ar') {
+      <div class="field">
+        <span class="field__label">{{ copy('product.featureIconAr') }}</span>
+        <app-product-upload
+          [actions]="false"
+          locale="ar"
+          [clearable]="true"
+          [name]="feature().image.ar.imageName"
+          [url]="feature().image.ar.imageUrl"
+          (picked)="setFeatureImage('ar', $event)"
+          (cleared)="clearFeatureImage('ar')"
+        />
+      </div>
+    } @else {
+      <div class="field">
+        <span class="field__label">{{ copy('product.featureIconEn') }}</span>
+        <app-product-upload
+          [actions]="false"
+          locale="en"
+          [clearable]="true"
+          [name]="feature().image.en.imageName"
+          [url]="feature().image.en.imageUrl"
+          (picked)="setFeatureImage('en', $event)"
+          (cleared)="clearFeatureImage('en')"
+        />
+      </div>
+    }
   } @else {
     <div class="field">
       <span class="field__label">{{ copy('product.uploadLabel') }}</span>

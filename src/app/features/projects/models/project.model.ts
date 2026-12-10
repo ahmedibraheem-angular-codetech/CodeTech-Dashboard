@@ -17,6 +17,7 @@ export function localeText(ar = '', en = ''): LocaleText {
 export interface ProjectImage {
   imageName: string;
   imageUrl: string;
+  previewUrl?: string;
   imageUuid?: string | null;
   downloadUrl?: string;
 }

@@ -27,7 +27,6 @@ app-product-detail .page-header__main > .muted {
   line-height: 1.7;
 }
 
-/* Keep all six detail tabs readable on one row when space allows. */
 app-product-detail app-page-tabs .p-tab {
   flex: 1 0 auto;
   min-width: 0;
@@ -119,7 +118,6 @@ app-product-detail app-page-tabs .p-tab {
   gap: 16px;
 }
 
-/* Figma: wider start column (~1.2) / narrower end (~1fr) on product detail split rows. */
 app-product-detail-info .detail-overview,
 app-product-detail-sectors .detail-overview,
 app-product-detail-units .detail-overview,
@@ -132,7 +130,6 @@ app-product-detail-sectors .app-sector-grid {
   background: var(--app-surface-muted);
 }
 
-/* Titles are burned into sector images; keep the slot empty with no overlay chrome. */
 app-product-detail-sectors .app-sector-card__title:empty {
   display: none;
 }
@@ -275,10 +272,6 @@ app-product-detail-sectors .app-sector-card__title:empty {
   border-radius: 14px;
 }
 
-/*
- * Text + image split rows (tabs 1–5): grow the body/summary field to fill the
- * stretched panel, and cap paired photos so a tall asset does not dominate the row.
- */
 .detail-overview > .detail-panel > .detail-fields {
   flex: 1 1 auto;
   display: flex;
@@ -320,7 +313,6 @@ app-product-detail-sectors .app-sector-card__title:empty {
   flex: 0 1 auto;
 }
 
-/* Cap only paired split-row photos — not stats/feature images nested deeper. */
 .detail-overview > .detail-panel > .detail-photo,
 .detail-overview > .detail-panel > .detail-photo--tall {
   width: 100%;
@@ -330,10 +322,6 @@ app-product-detail-sectors .app-sector-card__title:empty {
   object-position: center;
 }
 
-/*
- * Tab 4 only: dashed unit-image frame grows with the stretched image card.
- * Tab 5 identity image is a bare photo (no dashed frame) — see rules below.
- */
 app-product-detail-units .detail-overview > .detail-panel > .detail-photo-frame {
   flex: 1 1 auto;
   align-items: stretch;
@@ -348,10 +336,6 @@ app-product-detail-units .detail-overview > .detail-panel > .detail-photo-frame 
   object-position: top center;
 }
 
-/*
- * Tab 5 only: identity unit image — no dashed frame; fill remaining card height.
- * Grey identity panel stays content-sized (no flex grow on fields / panel).
- */
 app-product-detail-identity .detail-overview > .detail-panel > .detail-photo {
   flex: 1 1 auto;
   width: 100%;
@@ -370,7 +354,6 @@ app-product-detail-identity .detail-overview > .detail-panel > .stat-block > .st
   flex: 0 0 auto;
 }
 
-/* Tab 4 product-benefits panel only (not unit feature points inside the overview). */
 app-product-detail-units > .detail-stack > .detail-panel .challenge-grid {
   align-items: start;
 }
@@ -386,7 +369,6 @@ app-product-detail-units > .detail-stack > .detail-panel .challenge-grid .detail
   margin-block-start: 0;
 }
 
-/* Tab 4 only: unit-features subhead — secondary text, not card-title weight. */
 app-product-detail-units .detail-subhead {
   color: var(--app-muted);
   font-size: 14px;
@@ -483,8 +465,6 @@ app-product-detail-units .detail-subhead {
   padding: 16px;
   border: 1px solid $detail-border;
   border-start-start-radius: 0;
-  // border-start-end-radius: $detail-radius;
-  // border-end-start-radius: $detail-radius;
   border-end-end-radius: $detail-radius;
   background: var(--app-canvas);
 }
@@ -500,7 +480,6 @@ app-product-detail-units .detail-subhead {
   border-radius: $detail-radius;
 }
 
-/* Tab 1 only: cap stats illustration height without touching shared split-row photo rules. */
 app-product-detail-info .stat-panel .detail-photo {
   max-height: var(--detail-photo-max-h, 17.5rem);
   object-fit: contain;
@@ -580,7 +559,6 @@ app-product-detail-info .stat-panel .detail-photo {
   line-height: 1.5;
 }
 
-/* Icon is first in the feature/challenge DOM → inline-start (right in RTL). */
 .detail-features__icon {
   display: grid;
   flex-shrink: 0;
@@ -599,10 +577,6 @@ app-product-detail-info .stat-panel .detail-photo {
   object-fit: contain;
 }
 
-/*
- * Tab 4 unit-features + Tab 6 why-choose (DetailPoints variants).
- * White card / muted icon box — after shared challenge-grid so specificity wins.
- */
 .challenge-grid.challenge-grid--unit-features,
 .challenge-grid.challenge-grid--why-choose {
   gap: 8px;
@@ -740,7 +714,6 @@ app-product-detail-info .stat-panel .detail-photo {
   gap: 8px;
 }
 
-/* RTL: image first in DOM → inline-start (right); text follows on the left. */
 .step-card {
   display: flex;
   align-items: center;
@@ -782,9 +755,7 @@ app-product-detail-info .stat-panel .detail-photo {
   border-radius: 20px;
 }
 
-/* Tab 6 FAQ — number first in DOM → inline-start (right in RTL). */
 app-product-detail-faq {
-  /* Figma FAQ shell (#f9fafb / #f2f2f2) — distinct from --app-surface-muted (#f8fafc). */
   --faq-surface: #f9fafb;
   --faq-item-stroke: #f2f2f2;
   --faq-inner-stroke: #{$detail-border};
@@ -942,8 +913,6 @@ app-product-detail-faq .faq-item p {
   }
 }
 
-// Figma: header edit/delete on Product and Project details match the Service detail buttons
-// (44px, blue edit, #e5001e delete). Scoped to the detail hosts; the global .detail-* rules stay.
 app-product-detail,
 app-project-detail {
   .detail-edit,
@@ -972,7 +941,6 @@ app-project-detail {
   }
 }
 
-// Project detail header has three actions (feature, edit, delete); keep them on one row beside the title.
 app-project-detail .page-header {
   gap: 16px;
 }
@@ -981,7 +949,6 @@ app-project-detail .page-header__actions {
   align-items: center;
 }
 
-// Below 900px the three actions sit on their own row under the title block.
 @media (max-width: 899px) {
   app-project-detail .page-header {
     flex-wrap: wrap;
@@ -999,8 +966,6 @@ app-project-detail .page-header__actions {
   }
 }
 
-// Figma: the published chip sits beside the title (page-header title row), 92x32 (12px text, 4px dot), pale blue pill with a
-// blue dot. Scoped to the product and project details; service detail chips keep the global .detail-status.
 app-product-detail .page-header__title-row,
 app-project-detail .page-header__title-row {
   gap: 24px;
@@ -1027,7 +992,6 @@ app-project-detail .detail-status::before {
   height: 4px;
 }
 
-// Read-only tabbed items (Figma project details).
 .detail-tabs__row {
   display: flex;
   flex-wrap: wrap;
@@ -1108,7 +1072,6 @@ app-project-detail .detail-status::before {
   }
 }
 
-// Figma: results as 3-column value cards.
 .detail-stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));

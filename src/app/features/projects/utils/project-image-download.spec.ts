@@ -20,6 +20,7 @@ describe('project-image-download', () => {
   it('uses the server download link without fetching the file', async () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal('fetch', fetchSpy);
+    // eslint-disable-next-line @typescript-eslint/no-empty-function
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
 
     await downloadProjectImage({
@@ -40,9 +41,14 @@ describe('project-image-download', () => {
   it('downloads the file itself when there is no download link', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue(new Response(new Blob(['x'], { type: 'image/png' }))),
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        blob: () => Promise.resolve(new Blob(['x'], { type: 'image/png' })),
+      }),
     );
     const create = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:local-1');
+    // eslint-disable-next-line @typescript-eslint/no-empty-function
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
 
     await downloadProjectImage({ imageName: 'a.png', imageUrl: '/a.png', imageUuid: null });

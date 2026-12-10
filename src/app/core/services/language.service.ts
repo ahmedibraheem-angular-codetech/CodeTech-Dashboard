@@ -65,6 +65,7 @@ export class LanguageService {
   private storageSet(value: string): void {
     try {
       localStorage.setItem(STORAGE_KEY, value);
+    // eslint-disable-next-line no-empty
     } catch {
     }
   }

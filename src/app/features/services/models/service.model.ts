@@ -16,6 +16,7 @@ export function localeText(ar = '', en = ''): LocaleText {
 export interface ServiceImage {
   imageName: string;
   imageUrl: string;
+  previewUrl?: string;
   imageUuid?: string | null;
 }
 
@@ -81,6 +82,7 @@ export interface Service {
 
   icon: string;
   iconUrl: string;
+  iconPreviewUrl?: string;
   iconUuid: string | null;
   published: boolean;
   name: LocaleText;

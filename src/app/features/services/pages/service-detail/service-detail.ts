@@ -363,6 +363,11 @@ export class ServiceDetailPage {
     return readMedia(sector.image, this.lang.language());
   }
 
+  protected sectorCardImage(sector: ServiceSector): string {
+    const media = this.sectorMedia(sector);
+    return media.previewUrl || this.visual(media).image;
+  }
+
   protected slotMedia(image: LocalizedMedia): ServiceImage {
     return readMedia(image, this.lang.language());
   }

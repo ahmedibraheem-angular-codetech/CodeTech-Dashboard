@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { AppImage } from '../app-image/app-image';
 
 @Component({
   selector: 'app-sector-card',
+  imports: [AppImage],
   templateUrl: './sector-card.html',
   styleUrl: './sector-card.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

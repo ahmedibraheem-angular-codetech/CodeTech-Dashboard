@@ -6,7 +6,7 @@
   @for (item of items(); track item.id) {
     <li>
       <span class="detail-features__icon">
-        @let art = pointArt(media(item.image).imageUrl);
+        @let art = pointArt(media(item.image).previewUrl || media(item.image).imageUrl);
         @if (art.image) {
           <img [src]="art.image" alt="" />
         } @else if (art.icon) {

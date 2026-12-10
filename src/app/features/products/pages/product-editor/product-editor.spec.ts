@@ -1755,13 +1755,13 @@ describe('ProductEditor', () => {
   });
 
   describe('server errors are cleared when the field is edited', () => {
-    type Case = {
+    interface Case {
       name: string;
       path: string;
       sibling: string;
       edit: (editor: ProductEditor) => void;
       message: (editor: ProductEditor) => string;
-    };
+    }
     const text = (value: string) => inputEvent(value);
     const file = { name: 'a.png', url: 'blob:product/9' };
 

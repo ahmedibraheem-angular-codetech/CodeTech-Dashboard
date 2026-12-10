@@ -46,12 +46,14 @@ import {
   splitKeywords,
 } from '../../utils/knowledge-format';
 import { hasVisibleHtml } from '../../../../shared/editor/quill';
+import { AppImage } from '../../../../shared/components/app-image/app-image';
 
 type LoadStatus = 'loading' | 'ready' | 'missing' | 'error' | 'offline';
 
 @Component({
   selector: 'app-article-detail',
   imports: [
+    AppImage,
     AppButton,
     ConfirmDialog,
     InfoField,
@@ -173,6 +175,11 @@ export class ArticleDetail {
 
   protected urlOf(media: LocalizedMedia): string {
     return pickMedia(media, this.lang.language())?.url ?? '';
+  }
+
+  protected previewUrlOf(media: LocalizedMedia): string {
+    const file = pickMedia(media, this.lang.language());
+    return file?.previewUrl || file?.url || '';
   }
 
   protected imageText(base: 'thumbnailTitle' | 'thumbnailAlt' | 'coverTitle' | 'coverAlt'): string {

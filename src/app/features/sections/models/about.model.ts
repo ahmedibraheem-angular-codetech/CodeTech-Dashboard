@@ -4,6 +4,7 @@ import { type UploadedImageMeta } from '../../../shared/utils/image-upload';
 export interface AboutImage extends UploadedImageMeta {
   uuid?: string;
   url?: string;
+  previewUrl?: string;
   downloadUrl?: string;
   file?: File;
 }

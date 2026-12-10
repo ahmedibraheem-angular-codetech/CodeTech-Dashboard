@@ -26,10 +26,12 @@ import { formatFileSize } from '../../../../shared/utils/file-size';
 import { parseUploadedImage } from '../../../../shared/utils/image-upload';
 import { type AboutImage, type AboutPartner } from '../../models/about.model';
 import { AboutService } from '../../services/about.service';
+import { AppImage } from '../../../../shared/components/app-image/app-image';
 
 @Component({
   selector: 'app-about-partners',
   imports: [
+    AppImage,
     AppButton,
     Tooltip,
     SectionEmpty,

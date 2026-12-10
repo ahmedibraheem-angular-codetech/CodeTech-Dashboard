@@ -53,6 +53,8 @@ export class ProductUpload {
 
   private ownedByControl = '';
   private measuredUrl = '';
+  private lastLocale: AppLanguage | null | undefined = undefined;
+  private lastBound: string | null = null;
 
   constructor() {
     effect(() => {
@@ -62,12 +64,23 @@ export class ProductUpload {
     });
 
     effect(() => {
+      const currentLocale = this.locale();
       const bound = this.url();
+      const localeChanged = currentLocale !== this.lastLocale;
+      const boundChanged = bound !== this.lastBound;
+      this.lastLocale = currentLocale;
+      this.lastBound = bound;
       if (bound !== this.ownedByControl) {
         this.ownedByControl = bound.startsWith('blob:') ? bound : '';
-        if (bound.startsWith('icon:')) {
-          this.source.set('library');
-        }
+      }
+      if (localeChanged) {
+        this.sizeError.set(false);
+        this.typeError.set(false);
+        this.source.set(bound.startsWith('icon:') ? 'library' : 'upload');
+      } else if (boundChanged && bound.startsWith('icon:')) {
+        this.source.set('library');
+      } else if (boundChanged && bound) {
+        this.source.set('upload');
       }
     });
   }

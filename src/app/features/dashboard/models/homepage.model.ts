@@ -17,6 +17,7 @@ export interface ContentBlockText {
 export interface BlockImage extends UploadedImageMeta {
   uuid?: string;
   url?: string;
+  previewUrl?: string;
   downloadUrl?: string;
   file?: File;
 }

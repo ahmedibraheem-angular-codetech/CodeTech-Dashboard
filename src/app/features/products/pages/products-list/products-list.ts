@@ -107,7 +107,8 @@ export class ProductsListPage {
   }
 
   protected coverImage(product: Product): string {
-    return readMedia(product.cover, this.lang.language()).imageUrl;
+    const media = readMedia(product.cover, this.lang.language());
+    return media.previewUrl || media.imageUrl;
   }
 
   private readonly cardFeatureLists = computed(

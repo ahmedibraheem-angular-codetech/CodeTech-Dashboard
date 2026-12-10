@@ -1,4 +1,5 @@
 import type { FileObject } from '../../../core/http/api.model';
+import { previewOf } from '../../../core/http/media';
 import type {
   ServiceDetailDto,
   ServiceFaqWriteDto,
@@ -39,7 +40,10 @@ function serverId(id: string): number | undefined {
   return /^\d+$/.test(id) ? Number(id) : undefined;
 }
 
-type LocalizedFileInput = { ar?: FileObject | null; en?: FileObject | null };
+interface LocalizedFileInput {
+  ar?: FileObject | null;
+  en?: FileObject | null;
+}
 
 function localizedFiles(value: FileObject | LocalizedFileInput | null | undefined): {
   ar: FileObject | null;
@@ -68,6 +72,7 @@ export function mapServiceMedia(file: FileObject | null | undefined): ServiceIma
   return {
     imageUuid: file.uuid,
     imageUrl: file.url,
+    previewUrl: previewOf(file),
     imageName: file.file_name || file.name || 'file',
   };
 }
@@ -142,7 +147,15 @@ function mapCore(
   dto: ServiceListDto,
 ): Pick<
   Service,
-  'id' | 'code' | 'icon' | 'iconUrl' | 'iconUuid' | 'published' | 'name' | 'description'
+  | 'id'
+  | 'code'
+  | 'icon'
+  | 'iconUrl'
+  | 'iconPreviewUrl'
+  | 'iconUuid'
+  | 'published'
+  | 'name'
+  | 'description'
 > {
   const icon = mapServiceMedia(
     localizedFiles(dto.icon as FileObject | LocalizedFileInput | null).ar,
@@ -152,6 +165,7 @@ function mapCore(
     code: dto.code || String(dto.id).padStart(5, '0'),
     icon: '',
     iconUrl: icon.imageUrl,
+    iconPreviewUrl: icon.previewUrl || icon.imageUrl,
     iconUuid: icon.imageUuid ?? null,
     published: dto.status === 'published',
     name: locale(dto.name),

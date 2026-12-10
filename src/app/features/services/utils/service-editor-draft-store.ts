@@ -103,6 +103,7 @@ export function clearServiceEditorDraft(scope: ServiceEditorDraftScope): void {
   }
   try {
     sessionStorage.removeItem(serviceEditorDraftStorageKey(scope));
+  // eslint-disable-next-line no-empty
   } catch {
   }
 }

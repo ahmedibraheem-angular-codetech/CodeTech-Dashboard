@@ -8,7 +8,12 @@ import type { AppLanguage } from '../../../../core/i18n/language';
 import { LanguageService } from '../../../../core/services/language.service';
 import { LocaleSwitch } from '../../../../shared/components/locale-switch/locale-switch';
 import { ProductUpload } from '../../../../shared/components/product-upload/product-upload';
-import { readLocale, type LocaleText } from '../../models/product.model';
+import {
+  emptyProductImage,
+  readLocale,
+  type LocaleText,
+  type ProductImage,
+} from '../../models/product.model';
 import type { ProductsPageFeature, ProductsPageSector } from '../../models/products-page.model';
 
 export type ProductsPageEditorKind = 'feature' | 'sector';
@@ -47,12 +52,20 @@ export class ProductsPageEditorForm {
     }));
   }
 
-  protected setFeatureImage(file: { name: string; url: string }): void {
+  protected setFeatureImage(language: AppLanguage, file: { name: string; url: string }): void {
     this.feature.update((current) => ({
       ...current,
-      imageName: file.name,
-      imageUrl: file.url,
-      icon: file.url.startsWith('icon:') ? file.url.slice(5) : current.icon,
+      image: this.withImage(current.image, language, file),
+    }));
+  }
+
+  protected clearFeatureImage(language: AppLanguage): void {
+    this.feature.update((current) => ({
+      ...current,
+      image: {
+        ...current.image,
+        [language]: emptyProductImage(),
+      },
     }));
   }
 
@@ -60,16 +73,24 @@ export class ProductsPageEditorForm {
     const language = this.locale();
     this.sector.update((current) => ({
       ...current,
-      image: {
-        ...current.image,
-        [language]: {
-          ...current.image[language],
-          imageName: file.name,
-          imageUrl: file.url,
-          imageUuid: null,
-        },
-      },
+      image: this.withImage(current.image, language, file),
     }));
+  }
+
+  private withImage(
+    image: Record<AppLanguage, ProductImage>,
+    language: AppLanguage,
+    file: { name: string; url: string },
+  ): Record<AppLanguage, ProductImage> {
+    return {
+      ...image,
+      [language]: {
+        ...image[language],
+        imageName: file.name,
+        imageUrl: file.url,
+        imageUuid: null,
+      },
+    };
   }
 
   private read(event: Event): string | undefined {

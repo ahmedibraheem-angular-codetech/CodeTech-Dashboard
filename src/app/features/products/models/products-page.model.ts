@@ -7,9 +7,7 @@ export interface ProductsPageFeature {
   title: LocaleText;
   body: LocaleText;
   icon: string;
-  imageName: string;
-  imageUrl: string;
-  imageUuid?: string | null;
+  image: Record<AppLanguage, ProductImage>;
 }
 
 export interface ProductsPageSector {
@@ -36,9 +34,7 @@ export function productsPageFeature(
     title,
     body,
     icon,
-    imageName: '',
-    imageUrl: '',
-    imageUuid: null,
+    image: { ar: emptyProductImage(), en: emptyProductImage() },
   };
 }
 

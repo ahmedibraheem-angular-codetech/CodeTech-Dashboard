@@ -7,11 +7,25 @@ export interface ProductsPageSectionsDto {
   products_visible: boolean;
 }
 
+export interface ProductsPageMediaRef {
+  id?: string | number | null;
+  uuid?: string | null;
+  url?: string | null;
+  preview_url?: string | null;
+  file_name?: string | null;
+  name?: string | null;
+}
+
+export interface ProductsPageFeatureIconDto {
+  ar?: ProductsPageMediaRef | null;
+  en?: ProductsPageMediaRef | null;
+}
+
 export interface ProductsPageFeatureDto {
   id: number;
   title: ProductLocaleDto;
   description: ProductLocaleDto;
-  icon: FileObject | null;
+  icon: ProductsPageFeatureIconDto | ProductsPageMediaRef | FileObject | null;
   sort_order?: number;
 }
 
@@ -33,10 +47,15 @@ export interface ProductsPageSectionsWriteDto {
   products_visible?: boolean;
 }
 
+export interface ProductsPageFeatureIconWriteDto {
+  ar: string | null;
+  en: string | null;
+}
+
 export interface ProductsPageFeatureWriteDto {
   title: { ar: string; en?: string };
   description?: { ar: string; en?: string };
-  icon?: string | null;
+  icon?: ProductsPageFeatureIconWriteDto | null;
 }
 
 export interface ProductsPageSectorWriteDto {

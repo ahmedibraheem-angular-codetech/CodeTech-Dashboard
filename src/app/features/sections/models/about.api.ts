@@ -15,7 +15,10 @@ export interface AboutLocalizedFile {
   en: FileObject | null;
 }
 
-export type AboutLocalizedFileWrite = { ar?: string | null; en?: string | null };
+export interface AboutLocalizedFileWrite {
+  ar?: string | null;
+  en?: string | null;
+}
 
 export interface AboutBlockDto {
   philosophy_points: AboutLocaleStringList;

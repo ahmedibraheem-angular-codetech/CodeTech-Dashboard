@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { AppButton } from '../app-button/app-button';
+import { AppImage } from '../app-image/app-image';
 
 export interface ProductCardFeature {
   id: string;
@@ -9,7 +10,8 @@ export interface ProductCardFeature {
 
 @Component({
   selector: 'app-product-card',
-  imports: [AppButton],
+  imports: [
+    AppImage,AppButton],
   templateUrl: './product-card.html',
   styleUrl: './product-card.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

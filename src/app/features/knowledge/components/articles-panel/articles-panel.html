@@ -22,7 +22,15 @@
   <ng-template appDataCell="article" let-row>
     <div class="kb-article">
       @if (row.article.thumbnailUrl) {
-        <img class="kb-article__thumb" [src]="row.article.thumbnailUrl" alt="" />
+        <app-image
+          imageClass="kb-article__thumb"
+          [width]="40"
+          [height]="40"
+          [src]="row.article.thumbnailUrl"
+          alt=""
+          [width]="40"
+          [height]="40"
+        />
       } @else {
         <span class="kb-article__thumb kb-article__thumb--empty" aria-hidden="true">
           <i class="pi pi-image"></i>

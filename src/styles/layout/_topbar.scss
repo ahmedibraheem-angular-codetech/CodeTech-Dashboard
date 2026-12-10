@@ -46,8 +46,6 @@
   --p-button-outlined-secondary-hover-background: var(--app-surface-muted);
 }
 
-// Language switch: horizontal flow, hug width, fixed 48px height, 16px radius,
-// 1px inside border, padding 12/16, gap 10 (flag + label).
 .topbar__lang {
   display: inline-flex;
   flex-direction: row;
@@ -77,7 +75,6 @@
   outline-offset: 2px;
 }
 
-// Flag frame: 20px box; the flag image is 18.75px, offset 0.625px from the frame's top/left (Figma).
 .topbar__lang-frame {
   position: relative;
   display: block;
@@ -96,7 +93,6 @@
   border-radius: 50%;
 }
 
-// Unread count on the bell: the number up to 9, then «9+».
 .topbar__badge {
   position: absolute;
   top: 6px;
@@ -120,8 +116,6 @@
   border-radius: 50%;
 }
 
-// Figma topbar breadcrumb: white 48px pill; ancestors are muted and regular,
-// the current page is dark and bold; the home icon sits in a bordered circle.
 .crumbs {
   display: flex;
   align-items: center;
@@ -187,7 +181,6 @@
   min-width: 220px;
 }
 
-// Notifications dropdown (bell).
 .notes {
   display: flex;
   flex-direction: column;

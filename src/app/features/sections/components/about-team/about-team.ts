@@ -54,6 +54,7 @@ import { formatFileSize } from '../../../../shared/utils/file-size';
 import { parseUploadedImage } from '../../../../shared/utils/image-upload';
 import { type AboutImage, type AboutMember, type AboutMemberText } from '../../models/about.model';
 import { AboutService } from '../../services/about.service';
+import { AppImage } from '../../../../shared/components/app-image/app-image';
 
 const LOCALES: readonly AppLanguage[] = ['ar', 'en'];
 
@@ -81,6 +82,7 @@ function hasCopy(text: AboutMemberText): boolean {
 @Component({
   selector: 'app-about-team',
   imports: [
+    AppImage,
     ReactiveFormsModule,
     AppButton,
     InputText,

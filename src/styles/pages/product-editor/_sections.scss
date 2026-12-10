@@ -129,7 +129,6 @@
   font-size: 14px;
 }
 
-// D6: same 40px badge as the other sections.
 app-product-editor .editor-section.editor-section--soft > .editor-section__head .icon-badge {
   width: 40px;
   height: 40px;
@@ -180,7 +179,6 @@ app-product-editor .editor-section.editor-section--soft > .editor-section__head 
   color: var(--app-danger);
 }
 
-// Sector tabs: the delete icon keeps its danger colour at rest, with no hover change (Figma).
 app-product-editor .editor-section--soft.editor-section--sectors .feature-card__remove,
 app-product-editor .editor-section--soft.editor-section--sectors .feature-card__remove:hover:not(:disabled) {
   background: transparent;
@@ -372,8 +370,6 @@ app-product-editor .editor-section--soft.editor-section--sectors .feature-card__
   padding-inline-end: 42px;
 }
 
-// D9: light square badge behind the field icons (product name + SEO fields).
-// Size, radius and colours are design estimates, kept in one place to tune.
 app-product-editor {
   --editor-field-icon-box: 32px;
   --editor-field-icon-gap: 8px;
@@ -402,13 +398,10 @@ app-product-editor .editor-section--info .p-iconfield .p-inputtext {
   padding-inline-end: calc(var(--editor-field-icon-box) + var(--editor-field-icon-gap) * 2);
 }
 
-// D10: the description counter is a quieter hint than the field text.
 app-product-editor .seo-description .counter {
   color: var(--app-text-subtle);
 }
 
-// D5 + D11: a larger dropzone icon (pi-upload with actions, pi-file without).
-// Scoped here so the shared uploader keeps its size in the other editors.
 app-product-editor .uploader__mark:not(.uploader__mark--icon) > .pi {
   font-size: 36px;
 }

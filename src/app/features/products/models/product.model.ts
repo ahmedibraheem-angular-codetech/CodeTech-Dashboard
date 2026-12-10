@@ -12,6 +12,7 @@ export function readLocale(value: LocaleText, language: AppLanguage): string {
 export interface ProductImage {
   imageName: string;
   imageUrl: string;
+  previewUrl?: string;
   imageUuid?: string | null;
 }
 

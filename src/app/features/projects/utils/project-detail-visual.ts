@@ -42,5 +42,5 @@ export function projectImageVisual(media: ProjectImage): ProjectPointVisual {
     }
     return { icon: ICON_CLASS.test(icon) ? icon : '', image: '' };
   }
-  return { icon: '', image: url };
+  return { icon: '', image: media.previewUrl || url };
 }

@@ -73,7 +73,7 @@
   background: #f1f5f9;
 }
 
-.project-tile__media img {
+.project-tile__media ::ng-deep img {
   position: absolute;
   inset: 0;
   display: block;

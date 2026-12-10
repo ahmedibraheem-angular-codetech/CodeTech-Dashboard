@@ -84,7 +84,8 @@
           class="video-frame__player"
           [src]="src"
           [attr.title]="videoName"
-          preload="auto"
+          poster="images/video-poster.jpg"
+          preload="metadata"
           muted
           playsinline
           (loadedmetadata)="showPreviewFrame($event)"

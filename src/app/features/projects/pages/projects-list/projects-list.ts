@@ -27,12 +27,14 @@ import { HasPermissionDirective } from '../../../../shared/directives/has-permis
 import { readLocale, readMedia, type Project } from '../../models/project.model';
 import { ProjectsService } from '../../services/projects.service';
 import { projectPointVisual } from '../../utils/project-detail-visual';
+import { AppImage } from '../../../../shared/components/app-image/app-image';
 
 type LoadState = 'loading' | 'ready' | 'error' | 'offline';
 
 @Component({
   selector: 'app-projects-list',
   imports: [
+    AppImage,
     FormsModule,
     PageHeader,
     RouterLink,
@@ -84,7 +86,8 @@ export class ProjectsList {
   }
 
   protected coverSrc(project: Project): string {
-    const value = readMedia(project.cover, this.lang.language()).imageUrl.trim();
+    const media = readMedia(project.cover, this.lang.language());
+    const value = (media.previewUrl || media.imageUrl).trim();
     return value.length > 0 && !value.startsWith('icon:') ? value : '';
   }
 

@@ -24,10 +24,10 @@
       <article class="manage-feature-card">
         <div class="manage-feature-card__bar">
           <span class="manage-feature-card__icon">
-            @if (feature.imageUrl && !feature.imageUrl.startsWith('icon:')) {
-              <img [src]="feature.imageUrl" alt="" />
+            @if (imageUrl(feature); as url) {
+              <img [src]="url" alt="" />
             } @else {
-              <i [class]="'pi ' + feature.icon" aria-hidden="true"></i>
+              <i [class]="iconClass(feature)" aria-hidden="true"></i>
             }
           </span>
           @if (canUpdate() || canDelete()) {

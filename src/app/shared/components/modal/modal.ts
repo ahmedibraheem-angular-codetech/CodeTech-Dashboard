@@ -85,6 +85,7 @@ export class Modal {
 
   readonly save = output<void>();
 
+  // eslint-disable-next-line @angular-eslint/no-output-native
   readonly cancel = output<void>();
 
   protected onSave(): void {

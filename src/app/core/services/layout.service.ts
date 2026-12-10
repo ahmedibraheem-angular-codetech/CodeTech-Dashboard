@@ -66,6 +66,7 @@ export class LayoutService {
     this.applyDensity();
     try {
       localStorage.setItem(DENSITY_KEY, density);
+    // eslint-disable-next-line no-empty
     } catch {
     }
   }
@@ -79,6 +80,7 @@ export class LayoutService {
     this.applyZoom();
     try {
       localStorage.setItem(ZOOM_KEY, String(ZOOM_LEVELS[index]));
+    // eslint-disable-next-line no-empty
     } catch {
     }
   }
@@ -127,6 +129,7 @@ export class LayoutService {
   private persistCollapsed(collapsed: boolean): void {
     try {
       localStorage.setItem(COLLAPSED_KEY, String(collapsed));
+    // eslint-disable-next-line no-empty
     } catch {
     }
   }

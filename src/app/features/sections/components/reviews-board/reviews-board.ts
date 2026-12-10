@@ -241,15 +241,17 @@ export class ReviewsBoard {
   }
 
   protected avatarUrl(review: Review): string {
-    return pickMedia(review.photo, this.lang.language())?.url || REVIEW_AVATAR_PLACEHOLDER;
+    const photo = pickMedia(review.photo, this.lang.language());
+    return photo?.previewUrl || photo?.url || REVIEW_AVATAR_PLACEHOLDER;
   }
 
   protected mediaUrl(review: Review): string {
-    return pickMedia(review.photo, this.lang.language())?.url || '';
+    return pickMedia(review.video, this.lang.language())?.url || '';
   }
 
-  protected mediaKind(review: Review): 'video' | 'image' {
-    return pickMedia(review.video, this.lang.language()) ? 'video' : 'image';
+  protected imageUrl(review: Review): string {
+    const photo = pickMedia(review.photo, this.lang.language());
+    return photo?.previewUrl || photo?.url || '';
   }
 
   protected displayDate(iso: string): string {
@@ -484,7 +486,7 @@ export class ReviewsBoard {
         .update(selected.id, draft, media)
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
-          next: (saved) => {
+          next: () => {
             this.reload();
             this.saving.set(false);
             this.closeEditor();
@@ -505,7 +507,7 @@ export class ReviewsBoard {
       .create(draft, media)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (saved) => {
+        next: () => {
           this.reload();
           this.saving.set(false);
           this.closeEditor();

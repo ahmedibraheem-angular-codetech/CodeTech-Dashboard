@@ -19,7 +19,6 @@ import type {
   ArticleStats,
   ArticleStatus,
   KnowledgeMediaFile,
-  KnowledgeMediaIntent,
 } from '../models/knowledge.model';
 
 function locale(value: KnowledgeLocaleDto | null | undefined, key: 'ar' | 'en'): string {

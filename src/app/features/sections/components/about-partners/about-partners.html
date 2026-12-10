@@ -54,8 +54,8 @@
                 (clicked)="remove(partner)"
               />
             </div>
-            @if (partner.image?.url; as logo) {
-              <img class="partner-card__logo" [src]="logo" [alt]="partner.name" />
+            @if (partner.image?.previewUrl || partner.image?.url; as logo) {
+              <app-image imageClass="partner-card__logo" [src]="logo" [alt]="partner.name" />
             }
             <span class="visually-hidden">{{ partner.monogram }}</span>
           </article>

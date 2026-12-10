@@ -105,7 +105,7 @@
   text-align: center;
 }
 
-.project-detail__tool.detail-tile img {
+.project-detail__tool.detail-tile ::ng-deep img {
   width: 72%;
   max-width: 96px;
   height: 88px;
@@ -171,7 +171,7 @@
   background: #f9fafb;
 }
 
-.project-detail__shot .detail-photo {
+.project-detail__shot ::ng-deep .detail-photo {
   flex: 1 1 auto;
   box-sizing: border-box;
   width: 100%;
@@ -331,7 +331,7 @@
   gap: 12px;
 }
 
-.project-detail__gallery img {
+.project-detail__gallery ::ng-deep img {
   width: 100%;
   border-radius: 14px;
   aspect-ratio: 16 / 10;
@@ -359,7 +359,7 @@
   overflow: hidden;
 }
 
-.project-detail__gallery--row .detail-tile img {
+.project-detail__gallery--row .detail-tile ::ng-deep img {
   width: 100%;
   height: 100%;
   min-height: 140px;
@@ -407,7 +407,7 @@
   min-width: 0;
 }
 
-.detail-tile img {
+.detail-tile ::ng-deep img {
   display: block;
 }
 
@@ -441,7 +441,7 @@
 }
 
 .project-detail__gallery:not(.project-detail__gallery--row) .detail-tile img,
-.project-detail__identity .detail-tile img {
+.project-detail__identity .detail-tile ::ng-deep img {
   box-sizing: border-box;
   width: 100%;
   height: auto;
@@ -1148,11 +1148,11 @@
   padding: 40px 14px 18px;
 }
 
-.project-detail__tool.detail-tile img {
+.project-detail__tool.detail-tile ::ng-deep img {
   height: 88px;
 }
 
-.project-detail__gallery--row .detail-tile img {
+.project-detail__gallery--row .detail-tile ::ng-deep img {
   box-sizing: border-box;
   padding: 0;
   border: 0;

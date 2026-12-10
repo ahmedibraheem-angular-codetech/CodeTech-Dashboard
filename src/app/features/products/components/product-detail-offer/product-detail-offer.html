@@ -24,7 +24,7 @@
       <div class="logo-grid">
         @for (item of product().integrations; track item.id; let index = $index) {
           <article class="logo-card">
-            @let art = integrationArt(media(item.image).imageUrl);
+            @let art = integrationArt(media(item.image).previewUrl || media(item.image).imageUrl);
             @if (art.image) {
               <img [src]="art.image" [alt]="text(item.title)" />
             } @else if (art.icon) {

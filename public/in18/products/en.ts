@@ -68,6 +68,8 @@ export const en = {
   'product.featureItem': 'Feature',
   'product.icon': 'Icon',
   'product.uploadIcon': 'Upload Icon',
+  'product.featureIconAr': 'Arabic Icon',
+  'product.featureIconEn': 'English Icon',
   'product.uploadLabel': 'Upload Image',
   'product.imageTitle': 'Image Title',
   'product.imageTitlePh': 'Enter The Image Title',
@@ -197,9 +199,11 @@ export const en = {
   'product.page.sectorTitle': 'Sector Name',
   'product.page.sectorTitlePh': 'Enter The Sector Name',
   'product.page.deleteFeatureTitle': 'Delete Feature',
-  'product.page.deleteFeatureMessage': 'Do You Want To Delete This Feature?',
+  'product.page.deleteFeatureMessage':
+    'Are you sure you want to delete this feature? The feature will be removed from the product and will not appear in its details on the site.',
   'product.page.deleteSectorTitle': 'Delete Sector',
-  'product.page.deleteSectorMessage': 'Do You Want To Delete This Sector?',
+  'product.page.deleteSectorMessage':
+    'Are you sure you want to delete this sector? The sector and all its associated data will be deleted, and this may affect its products or content.',
   'product.page.featureSaved': 'Feature Saved',
   'product.page.sectorSaved': 'Sector Saved',
   'product.page.featureDeleted': 'Feature Deleted',

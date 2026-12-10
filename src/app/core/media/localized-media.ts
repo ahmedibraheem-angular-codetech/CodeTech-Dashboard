@@ -2,6 +2,7 @@ import { type Observable, forkJoin, map, of } from 'rxjs';
 
 import type { AppLanguage } from '../i18n/language';
 import type { FileObject } from '../http/api.model';
+import { previewOf } from '../http/media';
 import type { MediaService, MediaUploadType } from './media.service';
 
 export interface LocalizedFileDto {
@@ -17,6 +18,7 @@ export interface LocalizedFileWriteDto {
 export interface LocalizedMediaFile {
   uuid: string;
   url: string;
+  previewUrl?: string;
   name: string;
   fileName: string;
   size: number;
@@ -45,6 +47,7 @@ function mapFile(value: FileObject | null | undefined): LocalizedMediaFile | nul
   return {
     uuid: value.uuid,
     url: value.url,
+    previewUrl: previewOf(value),
     name: value.name || value.file_name || 'file',
     fileName: value.file_name || value.name || 'file',
     size: typeof value.size === 'number' ? value.size : 0,

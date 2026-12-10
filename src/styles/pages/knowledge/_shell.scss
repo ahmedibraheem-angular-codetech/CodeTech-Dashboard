@@ -99,7 +99,6 @@
   color: $kb-muted;
 }
 
-/* Figma shows a chevron next to the calendar icon. */
 .knowledge-board__datepicker .p-datepicker-dropdown::after {
   content: '\e902';
   font-family: primeicons;
@@ -122,71 +121,6 @@
   border-radius: 16px;
   font-size: 14px;
   font-weight: 700;
-}
-
-.knowledge-board app-page-tabs {
-  box-sizing: border-box;
-  width: 100%;
-  height: 64px;
-  padding: 8px;
-  border: 1px solid #f0f1f3;
-  border-radius: 16px;
-  background: #fff;
-  --p-tabs-tab-background: transparent;
-  --p-tabs-tab-hover-background: transparent;
-  --p-tabs-tab-active-background: #f6f8f9;
-  --p-tabs-tab-color: #8b95a5;
-  --p-tabs-tab-hover-color: #16324f;
-  --p-tabs-tab-active-color: #16324f;
-  --p-tabs-tab-border-width: 1px;
-  --p-tabs-tab-border-color: transparent;
-  --p-tabs-tab-hover-border-color: transparent;
-  --p-tabs-tab-active-border-color: #f6f8f9;
-  --p-tabs-tab-font-weight: 500;
-  --p-tabs-tab-padding: 4px 16px;
-
-  .p-tablist-tab-list {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-    height: 100%;
-  }
-
-  .p-tab {
-    flex: unset;
-    width: 100%;
-    height: 48px;
-    gap: 6px;
-    border: 1px solid transparent;
-    border-radius: 16px;
-    background: transparent;
-    color: #8b95a5;
-    font-size: 14px;
-    font-weight: 500;
-    box-shadow: none;
-  }
-
-  .p-tab:hover {
-    background: transparent;
-    color: #16324f;
-  }
-
-  .p-tab .pi {
-    width: auto;
-    height: auto;
-    border-radius: 0;
-    background: transparent;
-    color: inherit;
-    font-size: 14px;
-  }
-
-  .p-tab-active {
-    border-color: #f6f8f9;
-    background: #f6f8f9;
-    color: #16324f;
-  }
 }
 
 .knowledge-board app-knowledge-articles-panel {

@@ -102,12 +102,10 @@
   color: var(--app-accent);
 }
 
-// D1: the active item tab reads as the surface it opens into (inactive tabs unchanged).
 app-product-editor .editor-section .feature-card.is-active .feature-card__tab {
   background: var(--app-surface);
 }
 
-// An active tab with a validation error keeps the danger colour.
 app-product-editor .editor-section .feature-card.is-active:not(.has-error) .feature-card__tab {
   color: var(--app-text);
 }
@@ -204,7 +202,6 @@ app-product-editor .editor-section .feature-card.is-active:not(.has-error) .feat
   color: var(--app-danger, #e5484d);
 }
 
-// Figma: challenge tab body shows the image beside the fields.
 .editor-section--split.editor-section--tabs .feature-card.is-active .feature-card__body:has(> .field:nth-child(3)) {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -222,7 +219,6 @@ app-product-editor .editor-section .feature-card.is-active:not(.has-error) .feat
   grid-row: 1 / span 2;
 }
 
-// Figma: about cards are tabs inside the soft section.
 .editor-section.editor-section--soft.editor-section--tabs > .editor-section__body {
   flex-direction: row;
   align-items: flex-end;

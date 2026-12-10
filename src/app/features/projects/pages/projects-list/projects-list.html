@@ -42,7 +42,7 @@
           <article class="project-tile">
             <a class="project-tile__media" [routerLink]="['/projects', project.id]">
               @if (coverSrc(project); as cover) {
-                <img [src]="cover" [alt]="title(project)" />
+                <app-image [src]="cover" [alt]="title(project)" [width]="489" [height]="267" />
               }
               @if (canUpdate() || canDelete()) {
                 <span class="project-tile__actions">

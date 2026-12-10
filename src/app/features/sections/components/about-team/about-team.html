@@ -64,9 +64,10 @@
           <swiper-slide>
             <article class="about-member">
               <div class="about-member__photo">
-                <img
-                  [src]="member.image?.url || 'images/avatar-placeholder.svg'"
+                <app-image
+                  [src]="member.image?.previewUrl || member.image?.url || ''"
                   [alt]="view.name"
+                  fallback="images/avatar-placeholder.svg"
                 />
                 <div class="partner-card__tools">
                   <app-button

@@ -41,6 +41,7 @@ export function installServiceEditorTestHooks(): void {
     TestBed.inject(LanguageService).set('ar');
     try {
       sessionStorage.clear();
+    // eslint-disable-next-line no-empty
     } catch {
     }
   });

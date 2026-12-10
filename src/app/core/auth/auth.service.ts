@@ -557,6 +557,7 @@ export class AuthService {
   private writeKey(storage: Storage, key: string, value: unknown): void {
     try {
       storage.setItem(key, JSON.stringify(value));
+    // eslint-disable-next-line no-empty
     } catch {
     }
   }
@@ -564,6 +565,7 @@ export class AuthService {
   private removeKey(storage: Storage, key: string): void {
     try {
       storage.removeItem(key);
+    // eslint-disable-next-line no-empty
     } catch {
     }
   }

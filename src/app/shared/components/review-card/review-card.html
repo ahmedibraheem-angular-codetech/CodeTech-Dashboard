@@ -1,7 +1,15 @@
 <article class="review-card" [attr.data-status]="status()">
   <header class="review-card__head">
     <div class="review-card__person">
-      <img class="review-card__avatar" [src]="avatarUrl()" [alt]="name()" />
+      <app-image
+        imageClass="review-card__avatar"
+        [width]="48"
+        [height]="48"
+        [src]="avatarUrl()"
+        [alt]="name()"
+        [width]="48"
+        [height]="48"
+      />
       <div class="review-card__meta">
         <h3 class="review-card__name">{{ name() }}</h3>
         <p class="review-card__role">
@@ -25,22 +33,41 @@
     />
   </header>
 
-  <div class="review-card__media">
-    @if (mediaUrl()) {
-      <img [src]="mediaUrl()" alt="" />
-    }
-    <div class="review-card__media-shade" aria-hidden="true"></div>
-    @if (mediaKind() === 'video') {
-      <button
-        type="button"
-        class="review-card__play"
-        [attr.aria-label]="playLabel()"
-        (click)="playRequested.emit()"
-      >
-        <i class="pi pi-play" aria-hidden="true"></i>
-      </button>
-    }
-  </div>
+  @if (mediaUrl() || imageUrl()) {
+    <div class="review-card__media">
+      @if (mediaUrl()) {
+        <video
+          #player
+          class="review-card__video"
+          [src]="mediaUrl()"
+          preload="metadata"
+          playsinline
+          (play)="playing.set(true)"
+          (pause)="playing.set(false)"
+          (ended)="playing.set(false)"
+        ></video>
+      } @else {
+        <app-image [src]="imageUrl()" alt="" />
+      }
+      <div class="review-card__media-shade" aria-hidden="true"></div>
+      @if (mediaUrl()) {
+        <button
+          type="button"
+          class="review-card__play"
+          [attr.aria-label]="playLabel()"
+          [attr.aria-pressed]="playing()"
+          (click)="togglePlay()"
+        >
+          <i
+            class="pi"
+            [class.pi-play]="!playing()"
+            [class.pi-pause]="playing()"
+            aria-hidden="true"
+          ></i>
+        </button>
+      }
+    </div>
+  }
 
   <div class="review-card__panel">
     <div class="review-card__when">

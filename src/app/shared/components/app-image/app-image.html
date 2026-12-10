@@ -1,0 +1,15 @@
+@if (visible()) {
+  <img
+    [src]="source()"
+    [alt]="alt()"
+    [attr.width]="width()"
+    [attr.height]="height()"
+    [attr.loading]="loadingMode()"
+    [attr.fetchpriority]="highPriority()"
+    decoding="async"
+    [class]="imageClass()"
+    [class.app-image--loading]="loading()"
+    (load)="onLoad()"
+    (error)="onError()"
+  />
+}

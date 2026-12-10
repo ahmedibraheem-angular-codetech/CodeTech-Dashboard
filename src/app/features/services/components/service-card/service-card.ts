@@ -11,10 +11,12 @@ import { ToggleSwitch } from 'primeng/toggleswitch';
 
 import { AppButton } from '../../../../shared/components/app-button/app-button';
 import { serviceIconClass } from '../../utils/service-visual';
+import { AppImage } from '../../../../shared/components/app-image/app-image';
 
 @Component({
   selector: 'app-service-card',
-  imports: [FormsModule, ToggleSwitch, AppButton],
+  imports: [
+    AppImage,FormsModule, ToggleSwitch, AppButton],
   templateUrl: './service-card.html',
   styleUrl: './service-card.scss',
   encapsulation: ViewEncapsulation.None,

@@ -1,11 +1,20 @@
+import type { FileObject } from '../../../core/http/api.model';
+import type { AppLanguage } from '../../../core/i18n/language';
 import type {
   ProductsPageDto,
   ProductsPageFeatureDto,
+  ProductsPageFeatureIconDto,
   ProductsPageFeatureWriteDto,
+  ProductsPageMediaRef,
   ProductsPageSectorDto,
   ProductsPageSectorWriteDto,
 } from '../models/products-page.api';
-import { localeText, type LocaleText } from '../models/product.model';
+import {
+  emptyProductImage,
+  localeText,
+  type LocaleText,
+  type ProductImage,
+} from '../models/product.model';
 import type {
   ProductsPageContent,
   ProductsPageFeature,
@@ -30,16 +39,50 @@ export function mapProductsPage(dto: ProductsPageDto): ProductsPageContent {
   };
 }
 
+function mediaUuid(value: ProductsPageMediaRef): string | null {
+  if (typeof value.uuid === 'string' && value.uuid) {
+    return value.uuid;
+  }
+  if (value.id !== null && value.id !== undefined && String(value.id) !== '') {
+    return String(value.id);
+  }
+  return null;
+}
+
+function mapFeatureIcon(value: ProductsPageMediaRef | null | undefined): ProductImage {
+  const url = typeof value?.url === 'string' ? value.url : '';
+  if (!url) {
+    return emptyProductImage();
+  }
+  const preview = typeof value?.preview_url === 'string' ? value.preview_url : '';
+  return {
+    imageUuid: value ? mediaUuid(value) : null,
+    imageUrl: url,
+    previewUrl: preview || url,
+    imageName: value?.file_name || value?.name || 'file',
+  };
+}
+
+function mapLocalizedFeatureIcon(
+  value: ProductsPageFeatureIconDto | ProductsPageMediaRef | FileObject | null | undefined,
+): Record<AppLanguage, ProductImage> {
+  if (!value || typeof value !== 'object') {
+    return { ar: emptyProductImage(), en: emptyProductImage() };
+  }
+  if ('url' in value) {
+    return { ar: mapFeatureIcon(value as ProductsPageMediaRef), en: emptyProductImage() };
+  }
+  const localized = value as ProductsPageFeatureIconDto;
+  return { ar: mapFeatureIcon(localized.ar ?? null), en: mapFeatureIcon(localized.en ?? null) };
+}
+
 function mapFeature(dto: ProductsPageFeatureDto): ProductsPageFeature {
-  const icon = mapProductMedia(dto.icon);
   return {
     id: String(dto.id),
     title: locale(dto.title),
     body: locale(dto.description),
     icon: '',
-    imageName: icon.imageName,
-    imageUrl: icon.imageUrl,
-    imageUuid: icon.imageUuid ?? null,
+    image: mapLocalizedFeatureIcon(dto.icon),
   };
 }
 
@@ -60,11 +103,17 @@ export function toProductsPageFeatureWrite(
     title: { ar: feature.title.ar.trim(), en: feature.title.en.trim() },
     description: { ar: feature.body.ar.trim(), en: feature.body.en.trim() },
   };
-  if (feature.imageUuid) {
-    body.icon = feature.imageUuid;
-  } else if (!feature.imageUrl) {
-    body.icon = null;
+  const ar = feature.image.ar;
+  const en = feature.image.en;
+  const pendingUpload = (ar.imageUrl && !ar.imageUuid) || (en.imageUrl && !en.imageUuid);
+  if (pendingUpload) {
+    return body;
   }
+  if (!ar.imageUrl && !en.imageUrl) {
+    body.icon = null;
+    return body;
+  }
+  body.icon = { ar: ar.imageUuid ?? null, en: en.imageUuid ?? null };
   return body;
 }
 

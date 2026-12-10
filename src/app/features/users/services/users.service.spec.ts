@@ -18,7 +18,6 @@ function userDto(overrides: Partial<UserDto> = {}): UserDto {
     id: 7,
     code: 'USE-00007',
     name: 'يوسف احمد',
-    username: null,
     email: 'yousef@codetech.test',
     phone: '+966 55 000 0000',
     status: 'active',
@@ -137,6 +136,7 @@ describe('UsersService', () => {
     const { api, http } = setup();
     const draft: UserDraft = {
       name: 'يوسف',
+      nameEn: 'Yousef',
       email: 'yousef@codetech.test',
       phone: '+966 55 000 0000',
       roleId: 2,
@@ -162,6 +162,7 @@ describe('UsersService', () => {
     expect(created.request.method).toBe('POST');
     expect(created.request.body).toEqual({
       name: 'يوسف',
+      name_en: 'Yousef',
       email: 'yousef@codetech.test',
       phone: '+966 55 000 0000',
       status: 'active',
@@ -176,6 +177,7 @@ describe('UsersService', () => {
     const { api, http } = setup();
     const draft: UserDraft = {
       name: 'يوسف',
+      nameEn: '   ',
       email: 'yousef@codetech.test',
       phone: '',
       roleId: 2,
@@ -187,15 +189,16 @@ describe('UsersService', () => {
     expect(Object.keys(req.request.body as object).sort()).toEqual([
       'email',
       'name',
+      'name_en',
       'phone',
       'role_id',
       'status',
     ]);
     expect((req.request.body as { phone: string | null }).phone).toBeNull();
     expect((req.request.body as { status: string }).status).toBe('inactive');
-    req.flush({ data: userDto({ status: 'inactive', phone: null, username: 'kept' }) });
+    req.flush({ data: userDto({ status: 'inactive', phone: null, name_en: 'kept' }) });
     const user = await pending;
-    expect(user.username).toBe('kept');
+    expect(user.nameEn).toBe('kept');
     expect(user.status).toBe('inactive');
   });
 
@@ -206,6 +209,7 @@ describe('UsersService', () => {
         '7',
         {
           name: 'يوسف',
+          nameEn: '',
           email: 'yousef@codetech.test',
           phone: '+966550000000',
           roleId: 2,
@@ -227,6 +231,7 @@ describe('UsersService', () => {
       api.create(
         {
           name: 'يوسف',
+          nameEn: '',
           email: 'yousef@codetech.test',
           phone: '',
           roleId: 99,
