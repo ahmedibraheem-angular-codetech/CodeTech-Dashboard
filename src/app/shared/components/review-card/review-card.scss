@@ -136,13 +136,19 @@
   position: absolute;
   inset: 0;
   background: linear-gradient(180deg, rgb(0 41 81 / 0%) -3.02%, rgb(0 41 81 / 80%) 101.85%);
+  opacity: 1;
+  transition: opacity 0.3s ease-out;
   pointer-events: none;
+}
+
+.review-card__media--playing .review-card__media-shade {
+  opacity: 0;
 }
 
 .review-card__play {
   position: absolute;
-  inset-block-start: 50%;
-  inset-inline-start: 50%;
+  top: 50%;
+  left: 50%;
   z-index: 1;
   display: inline-flex;
   align-items: center;

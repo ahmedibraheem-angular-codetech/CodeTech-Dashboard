@@ -50,6 +50,14 @@
     width: 100%;
   }
 
+  .kb-editor__slug {
+    unicode-bidi: plaintext;
+  }
+
+  &[dir='rtl'] .kb-editor__slug {
+    text-align: right;
+  }
+
   .image-drop {
     position: relative;
     box-sizing: border-box;

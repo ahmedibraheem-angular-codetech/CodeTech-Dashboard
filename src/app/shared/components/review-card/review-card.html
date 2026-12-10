@@ -34,7 +34,7 @@
   </header>
 
   @if (mediaUrl() || imageUrl()) {
-    <div class="review-card__media">
+    <div class="review-card__media" [class.review-card__media--playing]="playing()">
       @if (mediaUrl()) {
         <video
           #player

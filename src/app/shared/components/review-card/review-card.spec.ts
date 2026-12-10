@@ -71,4 +71,20 @@ describe('ReviewCard', () => {
     button.click();
     expect(pause).toHaveBeenCalledTimes(1);
   });
+
+  it('drops the media shade while the video is playing', () => {
+    const { fixture, root } = render({ mediaUrl: VIDEO, playLabel: 'Play' });
+    const media = root.querySelector('.review-card__media') as HTMLElement;
+    const video = media.querySelector('video') as HTMLVideoElement;
+
+    expect(media.classList).not.toContain('review-card__media--playing');
+
+    video.dispatchEvent(new Event('play'));
+    fixture.detectChanges();
+    expect(media.classList).toContain('review-card__media--playing');
+
+    video.dispatchEvent(new Event('pause'));
+    fixture.detectChanges();
+    expect(media.classList).not.toContain('review-card__media--playing');
+  });
 });
