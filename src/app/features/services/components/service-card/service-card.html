@@ -53,5 +53,9 @@
       />
     }
   </div>
-  <p class="service-card__description">{{ description() }}</p>
+  <p
+    class="service-card__description"
+    [pTooltip]="descriptionText()"
+    [tooltipDisabled]="!descriptionTruncated()"
+  >{{ shownDescription() }}</p>
 </article>

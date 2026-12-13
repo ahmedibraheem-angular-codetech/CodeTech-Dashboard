@@ -12,15 +12,6 @@
     <app-breadcrumbs />
   </div>
   <div class="topbar__tools">
-    <app-button
-      [icon]="layout.zoomDirection() === 'in' ? 'pi pi-search-plus' : 'pi pi-search-minus'"
-      variant="outlined"
-      styleClass="topbar__btn"
-      [ariaLabel]="zoomLabel()"
-      [pTooltip]="zoomLabel()"
-      tooltipPosition="bottom"
-      (clicked)="layout.cycleZoom()"
-    />
     <p-button
       icon="pi pi-bell"
       severity="secondary"

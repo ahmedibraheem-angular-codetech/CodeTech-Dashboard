@@ -5,6 +5,7 @@ import {
   Directive,
   TemplateRef,
   ViewEncapsulation,
+  contentChild,
   contentChildren,
   inject,
   input,
@@ -47,6 +48,7 @@ export class DataTableCellTemplate<T = unknown> {
 export class DataTable<T extends object = Record<string, unknown>> {
   private readonly lang = inject(LanguageService);
   private readonly cellTemplates = contentChildren(DataTableCellTemplate);
+  protected readonly emptyTemplate = contentChild<TemplateRef<unknown>>('dtEmpty');
 
   readonly title = input('');
   readonly rows = input.required<readonly T[]>();

@@ -226,7 +226,7 @@ describe('ServicesPage', () => {
     const first = SERVICES_SEED[0]!;
     expect(root.querySelector('app-service-card h2')?.textContent?.trim()).toBe(first.name.ar);
     expect(root.querySelector('.service-card__description')?.textContent).toBe(
-      first.description.ar,
+      `${Array.from(first.description.ar).slice(0, 42).join('')}...`,
     );
     expect(document.documentElement.dir).toBe('rtl');
 
@@ -238,7 +238,7 @@ describe('ServicesPage', () => {
     expect(root.textContent).toContain('Add A New Service');
     expect(root.querySelector('app-service-card h2')?.textContent?.trim()).toBe(first.name.en);
     expect(root.querySelector('.service-card__description')?.textContent).toBe(
-      first.description.en,
+      `${Array.from(first.description.en).slice(0, 42).join('')}...`,
     );
   });
 

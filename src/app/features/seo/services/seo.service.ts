@@ -94,6 +94,25 @@ export class SeoService {
     });
   }
 
+  clearThumbnail(pageId: string, locale: SeoLocale): void {
+    if (!isSeoTabId(pageId)) {
+      return;
+    }
+    this.pages.update((all) => {
+      const current = all[pageId];
+      this.revokeBlob(current[locale].thumbUrl);
+      return {
+        ...all,
+        [pageId]: {
+          ...current,
+          thumbFile: { ...current.thumbFile, [locale]: null },
+          thumbUuid: { ...current.thumbUuid, [locale]: null },
+          [locale]: { ...current[locale], thumbName: '', thumbUrl: '' },
+        },
+      };
+    });
+  }
+
   save(pageId: string): Observable<SeoPageDraft> {
     if (!isSeoTabId(pageId)) {
       throw new Error(`Unknown SEO tab id: ${pageId}`);

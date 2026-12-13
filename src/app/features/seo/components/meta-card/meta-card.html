@@ -1,4 +1,4 @@
-<app-seo-panel title="SEO" icon="pi pi-search" [locale]="locale()" (picked)="locale.set($event)">
+<app-seo-panel title="SEO" icon="pi pi-link" [locale]="locale()" (picked)="locale.set($event)">
   <form class="seo-fields" [formGroup]="form">
     <div class="field">
       <label class="field__label" for="seo-meta-title">{{ text('seo.metaTitle') }}</label>
@@ -23,37 +23,39 @@
           formControlName="slug"
           [placeholder]="text('seo.slugPh')"
           autocomplete="off"
+          (blur)="normalizeSlug()"
         />
         <p-inputicon class="pi pi-link" />
       </p-iconfield>
     </div>
-    <div class="field">
+    <div class="field field--keywords">
       <label class="field__label" for="seo-keywords">{{ text('seo.keywords') }}</label>
       <p-iconfield>
-        <input
-          pInputText
+        <textarea
+          pTextarea
           id="seo-keywords"
+          rows="2"
           [fluid]="true"
           formControlName="keywords"
           [placeholder]="text('seo.keywordsPh')"
-        />
-        <p-inputicon class="pi pi-circle" />
+        ></textarea>
+        <p-inputicon class="pi pi-plus-circle" aria-hidden="true" />
       </p-iconfield>
     </div>
     <div class="field">
       <label class="field__label" for="seo-description">{{ text('seo.description') }}</label>
-      <div class="seo-count">
+      <span class="field--counted">
         <textarea
           pTextarea
           id="seo-description"
-          rows="5"
+          rows="2"
           [fluid]="true"
           formControlName="description"
           [maxlength]="max"
           [placeholder]="text('seo.descriptionPh')"
         ></textarea>
-        <span>{{ count() }}/{{ max }}</span>
-      </div>
+        <small class="counter">{{ count() }}/{{ max }}</small>
+      </span>
     </div>
   </form>
 </app-seo-panel>

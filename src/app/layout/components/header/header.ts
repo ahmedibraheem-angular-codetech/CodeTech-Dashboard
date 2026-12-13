@@ -34,9 +34,6 @@ export class Header {
   readonly layout = inject(LayoutService);
   readonly alerts = inject(NotificationsService);
   readonly currentLanguageName = computed(() => this.lang.t('header.languageName'));
-  readonly zoomLabel = computed(() =>
-    this.lang.t(this.layout.zoomDirection() === 'in' ? 'header.zoomIn' : 'header.zoomOut'),
-  );
   readonly bellLabel = computed(() => {
     const label = this.lang.t('header.notifications');
     const badge = this.alerts.badge();

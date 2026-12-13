@@ -159,7 +159,6 @@ export class InquiriesBoard {
   });
 
   readonly loadState = signal<'loading' | 'ready' | 'error' | 'offline'>('loading');
-  readonly isEmpty = computed(() => this.loadState() === 'ready' && this.source().length === 0);
   readonly loaded = computed(() => this.loadState() === 'ready');
 
   constructor() {

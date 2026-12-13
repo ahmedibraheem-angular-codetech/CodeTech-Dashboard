@@ -69,7 +69,7 @@
           </ul>
         </p-popover>
       }
-      @if (showExport()) {
+      @if (showExport() && tableRows().length) {
         <app-button
           styleClass="app-data-table__btn"
           icon="pi pi-download"
@@ -183,7 +183,13 @@
       </ng-template>
       <ng-template #emptymessage>
         <tr>
-          <td [attr.colspan]="columns().length">{{ emptyText() }}</td>
+          <td [attr.colspan]="columns().length">
+            @if (emptyTemplate(); as template) {
+              <ng-container [ngTemplateOutlet]="template" />
+            } @else {
+              {{ emptyText() }}
+            }
+          </td>
         </tr>
       </ng-template>
     </p-table>

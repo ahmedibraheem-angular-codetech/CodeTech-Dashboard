@@ -13,13 +13,14 @@ import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { InputText } from 'primeng/inputtext';
 
 import { LanguageService } from '../../../../core/services/language.service';
+import { FieldError } from '../../../../shared/components/field-error/field-error';
 import { SEO_PAGES, THUMB_MAX_BYTES, THUMB_TYPES, type SeoLocale } from '../../models/seo.model';
 import { SeoService } from '../../services/seo.service';
 import { SeoPanel } from '../seo-panel/seo-panel';
 
 @Component({
   selector: 'app-thumbnail-card',
-  imports: [ReactiveFormsModule, SeoPanel, InputText],
+  imports: [ReactiveFormsModule, SeoPanel, InputText, FieldError],
   templateUrl: './thumbnail-card.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -34,6 +35,7 @@ export class ThumbnailCard {
   readonly locale = signal<SeoLocale>(this.lang.language());
 
   readonly errorKey = signal('');
+  readonly dragging = signal(false);
   readonly form = inject(FormBuilder).nonNullable.group({
     thumbTitle: '',
     thumbAlt: '',
@@ -90,9 +92,29 @@ export class ThumbnailCard {
     input.value = '';
   }
 
+  onDragOver(event: DragEvent): void {
+    event.preventDefault();
+    if (this.editable()) {
+      this.dragging.set(true);
+    }
+  }
+
+  onDragLeave(): void {
+    this.dragging.set(false);
+  }
+
   onDrop(event: DragEvent): void {
     event.preventDefault();
+    this.dragging.set(false);
     this.take(event.dataTransfer?.files?.[0]);
+  }
+
+  removeImage(): void {
+    if (!this.editable()) {
+      return;
+    }
+    this.errorKey.set('');
+    this.seo.clearThumbnail(this.pageId(), this.locale());
   }
 
   private take(file: File | undefined): void {

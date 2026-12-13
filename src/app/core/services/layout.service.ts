@@ -26,19 +26,6 @@ export class LayoutService {
     this.watchViewport();
   }
 
-  cycleZoom(): void {
-    if (this.zoomDirection() === 'in' && !this.canZoomIn()) {
-      this.zoomDirection.set('out');
-    } else if (this.zoomDirection() === 'out' && !this.canZoomOut()) {
-      this.zoomDirection.set('in');
-    }
-    if (this.zoomDirection() === 'in') {
-      this.setZoomIndex(this.zoomIndex() + 1);
-    } else {
-      this.setZoomIndex(this.zoomIndex() - 1);
-    }
-  }
-
   applyZoom(): void {
     document.documentElement.style.setProperty('zoom', String(ZOOM_LEVELS[this.zoomIndex()]));
   }

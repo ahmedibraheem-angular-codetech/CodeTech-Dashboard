@@ -1,0 +1,45 @@
+@use 'abstracts/variables' as *;
+
+$seo-page-bg: #f7f8fa;
+$seo-card-bg: #ffffff;
+$seo-card-border: #eef1f5;
+$seo-inner-bg: #f9fafb;
+$seo-inner-border: #e8ecf1;
+$seo-title: #0f2a4d;
+$seo-badge-bg: #f1f3f6;
+$seo-badge-icon: #64748b;
+$seo-tab-text: #6b7c99;
+$seo-tab-active-bg: #f4f5f7;
+$seo-field-border: #e3e8ef;
+$seo-placeholder: #a5b1c5;
+$seo-drop-border: #bfd4ea;
+$seo-drop-icon: #c3cbd8;
+$seo-drop-over-bg: #eef6fe;
+$seo-accent: $color-accent;
+$seo-muted: $color-text-subtle;
+$seo-danger: $color-danger;
+
+$seo-radius-card: 24px;
+$seo-radius-inner: 20px;
+$seo-radius-field: $radius-lg;
+$seo-radius-tab: 16px;
+$seo-radius-icon: 12px;
+$seo-radius-badge: 112.5px;
+$seo-radius-drop: 24px;
+
+$seo-card-pad: 16px;
+$seo-field-height: 54px;
+$seo-icon-box: 38px;
+$seo-icon-inset: 14px;
+$seo-icon-gap: 11.25px;
+$seo-badge-size: 44px;
+$seo-flag-size: 36px;
+$seo-drop-height: 200px;
+$seo-title-size: 28px;
+$seo-label-size: 15px;
+$seo-field-gap: 24px;
+$seo-grid-gap: 16px;
+$seo-cols: 57fr 43fr;
+$seo-transition: 200ms;
+$seo-shadow: 0 1px 2px rgb(15 42 77 / 4%);
+$seo-stack-bp: 1023px;

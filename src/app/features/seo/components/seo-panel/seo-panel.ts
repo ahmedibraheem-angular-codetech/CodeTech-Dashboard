@@ -11,7 +11,8 @@ import { LocaleSwitch } from '../../../../shared/components/locale-switch/locale
 })
 export class SeoPanel {
   readonly title = input.required<string>();
-  readonly icon = input.required<string>();
+  readonly icon = input('');
+  readonly glyph = input<'image-download' | null>(null);
   readonly locale = input.required<SeoLocale>();
   readonly picked = output<SeoLocale>();
 }

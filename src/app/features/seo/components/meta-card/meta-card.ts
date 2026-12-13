@@ -70,10 +70,19 @@ export class MetaCard {
       });
     });
 
+    this.form.controls.slug.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((value) => {
+        const slug = toSlug(value ?? '');
+        if (slug !== value) {
+          this.form.controls.slug.setValue(slug, { emitEvent: false });
+        }
+      });
+
     this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value) => {
       this.seo.patch(this.pageId(), this.locale(), {
         metaTitle: value.metaTitle ?? '',
-        slug: value.slug ?? '',
+        slug: toSlug(value.slug ?? ''),
         keywords: value.keywords ?? '',
         description: (value.description ?? '').slice(0, DESCRIPTION_MAX),
       });
@@ -86,7 +95,22 @@ export class MetaCard {
     return (this.lang.lookup(key, this.locale()) ?? key).replaceAll('{page}', name);
   }
 
+  normalizeSlug(): void {
+    const control = this.form.controls.slug;
+    const slug = toSlug(control.value ?? '').replace(/^-+|-+$/g, '');
+    if (slug !== control.value) {
+      control.setValue(slug);
+    }
+  }
+
   count(): number {
     return this.seo.content(this.pageId(), this.locale()).description.length;
   }
+}
+
+function toSlug(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-');
 }

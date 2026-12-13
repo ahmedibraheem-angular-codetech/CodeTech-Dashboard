@@ -37,39 +37,36 @@
     />
   } @else {
     <app-statistics-cards [cards]="cards()" />
-    @if (isEmpty()) {
-      <article class="section-card">
+    <app-data-table
+      [title]="heading()"
+      [rows]="rows()"
+      [columns]="columns()"
+      [filters]="filters()"
+      [filterLabel]="lang.language() === 'ar' ? 'كل الحالات' : 'All statuses'"
+      [exportLabel]="lang.language() === 'ar' ? 'تصدير' : 'Export'"
+      [searchLabel]="lang.language() === 'ar' ? 'بحث' : 'Search'"
+      [emptyMessage]="lang.t('common.empty')"
+      [rowClickable]="true"
+      [(query)]="query"
+      [(selectedFilters)]="selectedFilters"
+      (export)="exported()"
+      (rowClick)="open($event)"
+    >
+      <app-paginator
+        dtFooter
+        [first]="first()"
+        [rows]="pageSize()"
+        [totalRecords]="total()"
+        (pageChange)="page($event)"
+      />
+      <ng-template appDataCell="product" let-row>
+        <span class="inquiry-products">
+          <span class="inquiry-products__label">{{ row.product }}</span>
+        </span>
+      </ng-template>
+      <ng-template #dtEmpty>
         <app-section-empty [title]="lang.t('inquiry.empty')" [hint]="lang.t('inquiry.emptyHint')" />
-      </article>
-    } @else {
-      <app-data-table
-        [title]="heading()"
-        [rows]="rows()"
-        [columns]="columns()"
-        [filters]="filters()"
-        [filterLabel]="lang.language() === 'ar' ? 'كل الحالات' : 'All statuses'"
-        [exportLabel]="lang.language() === 'ar' ? 'تصدير' : 'Export'"
-        [searchLabel]="lang.language() === 'ar' ? 'بحث' : 'Search'"
-        [emptyMessage]="lang.t('common.empty')"
-        [rowClickable]="true"
-        [(query)]="query"
-        [(selectedFilters)]="selectedFilters"
-        (export)="exported()"
-        (rowClick)="open($event)"
-      >
-        <app-paginator
-          dtFooter
-          [first]="first()"
-          [rows]="pageSize()"
-          [totalRecords]="total()"
-          (pageChange)="page($event)"
-        />
-        <ng-template appDataCell="product" let-row>
-          <span class="inquiry-products">
-            <span class="inquiry-products__label">{{ row.product }}</span>
-          </span>
-        </ng-template>
-      </app-data-table>
-    }
+      </ng-template>
+    </app-data-table>
   }
 </section>

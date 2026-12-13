@@ -1,6 +1,8 @@
 import { HttpParams } from '@angular/common/http';
 
+import type { InquiryStatus } from '../models/inquiry.model';
 import type { ContactInboxQuery } from './contact-inbox.api';
+import { toApiInquiryStatus } from './inquiry.mapper';
 
 export function inboxParams(query: ContactInboxQuery = {}): HttpParams {
   let params = new HttpParams();
@@ -14,7 +16,9 @@ export function inboxParams(query: ContactInboxQuery = {}): HttpParams {
   if (search) {
     params = params.set('search', search);
   }
-  const statuses = (query.statuses ?? []).filter((status) => !!status && status !== 'all');
+  const statuses = (query.statuses ?? [])
+    .filter((status) => !!status && status !== 'all')
+    .map((status) => toApiInquiryStatus(status as InquiryStatus));
   if (statuses.length) {
     params = params.set('filter[status]', statuses.join(','));
   }
