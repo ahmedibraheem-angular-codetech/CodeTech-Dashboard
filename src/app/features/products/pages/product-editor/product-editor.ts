@@ -9,6 +9,7 @@ import {
   input,
   signal,
   untracked,
+  ElementRef,
 } from '@angular/core';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
@@ -131,6 +132,7 @@ import {
   decideNextStep,
   decidePreviousStep,
   decideSelectStep,
+  productWorkflowStepsValid,
   type ProductEditorNavDecision,
   type ProductEditorNavInput,
 } from '../../utils/product-editor-navigation';
@@ -139,6 +141,8 @@ import {
   resolveServerErrorFocus,
 } from '../../utils/product-editor-persist';
 import { isApiError, loadFailureStatus, type FieldErrors } from '../../../../core/http/api-error';
+import { watchBilingualModelErrors } from '../../../../shared/utils/bilingual-errors';
+import { IDENTITY_STEP_INDEX, SEO_STEP_INDEX } from '../../constants/product-steps';
 import { ObjectUrls, blobUrls } from '../../../../shared/components/product-upload/object-urls';
 import { ProductsService } from '../../services/products.service';
 
@@ -178,6 +182,7 @@ const MEDIA_LIST_API_KEY: Record<ProductMediaList, string> = {
   },
 })
 export class ProductEditor {
+  private readonly host = inject(ElementRef<HTMLElement>);
   private readonly api = inject(ProductsService);
   private readonly objectUrls = inject(ObjectUrls);
   private readonly router = inject(Router);
@@ -201,6 +206,14 @@ export class ProductEditor {
   );
   readonly saving = signal(false);
   readonly nameError = signal(false);
+
+  private readonly attempt = signal(0);
+
+  protected readonly invalidLocales = watchBilingualModelErrors(
+    (language) => this.stepInvalidIn(language),
+    this.locale,
+    this.attempt,
+  );
   readonly slugInvalid = computed(
     () => !isValidProductSlug(readLocale(this.draft().seo.slug, this.locale())),
   );
@@ -349,6 +362,37 @@ export class ProductEditor {
 
   ui(key: string): string {
     return this.lang.t(key);
+  }
+
+  private stepInvalidIn(language: AppLanguage): boolean {
+    const draft = this.draft();
+    const stepId = PRODUCT_STEPS[this.step()]?.id;
+    if (stepId === 'info') {
+      return !draft.name[language].trim() || !isValidShortDescription(draft.summary[language]);
+    }
+    if (stepId === 'identity') {
+      return language === 'ar' && !productWorkflowStepsValid(draft);
+    }
+    if (stepId === 'seo') {
+      return (
+        !isValidProductSlug(draft.seo.slug[language]) ||
+        !isValidMetaKeywords(draft.seo.keywords[language])
+      );
+    }
+    return false;
+  }
+
+  private markInvalid(): void {
+    this.attempt.update((value) => value + 1);
+    setTimeout(() => this.focusFirstInvalid());
+  }
+
+  private focusFirstInvalid(): void {
+    const root = this.host.nativeElement as HTMLElement;
+    const target = root.querySelector<HTMLElement>(
+      '.has-error input, .has-error textarea, input[aria-invalid="true"], textarea[aria-invalid="true"]',
+    );
+    target?.focus();
   }
 
   useLocale(language: AppLanguage): void {
@@ -1088,11 +1132,13 @@ export class ProductEditor {
         return;
       case 'nameError':
         this.nameError.set(true);
+        this.markInvalid();
         return;
       case 'blocked':
         if (decision.locale) {
           this.useLocale(decision.locale);
         }
+        this.markInvalid();
         return;
       case 'navigateList':
         void this.router.navigate(['/products']);

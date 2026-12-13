@@ -63,3 +63,25 @@ export function watchBilingualErrors(
     return LANGS.filter((l) => controlsOf(f, l).some((c) => c.touched && c.invalid));
   });
 }
+
+export function watchBilingualModelErrors(
+  invalid: (language: AppLanguage) => boolean,
+  locale: WritableSignal<AppLanguage>,
+  attempt: Signal<number>,
+): Signal<readonly AppLanguage[]> {
+  effect(() => {
+    if (attempt() === 0) {
+      return;
+    }
+    untracked(() => {
+      const bad = LANGS.filter((language) => invalid(language));
+      if (bad.length > 0 && !bad.includes(locale())) {
+        locale.set(bad[0]);
+      }
+    });
+  });
+
+  return computed(() => {
+    return LANGS.filter((language) => invalid(language));
+  });
+}

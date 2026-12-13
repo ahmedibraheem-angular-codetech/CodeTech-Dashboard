@@ -99,9 +99,10 @@
 
 .app-data-table__scroll {
   overflow-x: auto;
-    border: 1px solid #f1f5f9;
+  border: 1px solid #f1f5f9;
   border-radius: 16px;
-  }
+  overscroll-behavior: contain;
+}
 
 .app-data-table .app-data-table__grid table {
   width: max-content;

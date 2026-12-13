@@ -92,7 +92,11 @@
     }
 
     <div class="editor-locale">
-      <app-locale-switch [value]="locale()" (picked)="localeChange.emit($event)" />
+      <app-locale-switch
+        [value]="locale()"
+        [invalid]="invalidLocales()"
+        (picked)="localeChange.emit($event)"
+      />
     </div>
 
     <div

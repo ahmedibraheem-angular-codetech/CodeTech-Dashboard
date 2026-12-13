@@ -149,7 +149,7 @@ describe('ProductEditor', () => {
     enterName(root, 'منتج تجريبي');
     clickNext(root);
     fixture.detectChanges();
-    expect(root.textContent).toContain('هذا الحقل مطلوب');
+    expect(root.textContent).toContain('This Field Is Required');
     expect(root.querySelector('.wizard__step.is-done')).toBeNull();
 
     switchToEnglish(root);
@@ -160,6 +160,21 @@ describe('ProductEditor', () => {
 
     expect(root.textContent).not.toContain('هذا الحقل مطلوب');
     expect(root.querySelector('.wizard__step.is-done')).not.toBeNull();
+  });
+
+  it('switches to the English tab and marks it when the English name is missing', async () => {
+    const fixture = await render('create');
+    const root: HTMLElement = fixture.nativeElement;
+    const editor = fixture.componentInstance;
+
+    enterName(root, 'منتج تجريبي');
+    clickNext(root);
+    fixture.detectChanges();
+
+    expect(editor.step()).toBe(0);
+    expect(editor.locale()).toBe('en');
+    expect(editor['invalidLocales']()).toEqual(['en']);
+    expect(root.querySelector('.locale-switch__error')).not.toBeNull();
   });
 
   it('keeps the published flag on edit save and can draft or publish without leaving', async () => {

@@ -40,6 +40,7 @@ export class EditorShell {
   readonly reachable = input(-1);
   readonly lastStep = input(false);
   readonly locale = input.required<AppLanguage>();
+  readonly invalidLocales = input<readonly AppLanguage[]>([]);
   readonly labels = input.required<EditorShellLabels>();
   readonly panelId = input('editor-panel');
   readonly tabIdPrefix = input('editor-tab');
