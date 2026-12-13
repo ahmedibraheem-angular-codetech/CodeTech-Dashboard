@@ -98,7 +98,8 @@
 }
 
 .app-data-table__scroll {
-  overflow-x: auto;
+  overflow: auto;
+  max-height: clamp(220px, calc(100dvh - 440px), 760px);
   border: 1px solid #f1f5f9;
   border-radius: 16px;
   overscroll-behavior: contain;

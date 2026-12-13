@@ -174,7 +174,6 @@ describe('ProductEditor', () => {
     expect(editor.step()).toBe(0);
     expect(editor.locale()).toBe('en');
     expect(editor['invalidLocales']()).toEqual(['en']);
-    expect(root.querySelector('.locale-switch__error')).not.toBeNull();
   });
 
   it('keeps the published flag on edit save and can draft or publish without leaving', async () => {

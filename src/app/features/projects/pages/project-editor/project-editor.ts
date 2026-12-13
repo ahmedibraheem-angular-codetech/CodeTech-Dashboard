@@ -9,6 +9,7 @@ import {
   input,
   signal,
   untracked,
+  ElementRef,
 } from '@angular/core';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
@@ -31,7 +32,8 @@ import {
   PROJECT_SEO_DESCRIPTION_MAX,
   PROJECT_SUMMARY_MAX,
 } from '../../constants/project-limits';
-import { PROJECT_STEPS } from '../../constants/project-steps';
+import { PROJECT_STEPS, SEO_STEP_INDEX } from '../../constants/project-steps';
+import { watchBilingualModelErrors } from '../../../../shared/utils/bilingual-errors';
 import {
   blankProject,
   readLocale,
@@ -139,6 +141,7 @@ import {
   },
 })
 export class ProjectEditor {
+  private readonly host = inject(ElementRef<HTMLElement>);
   private readonly api = inject(ProjectsService);
   private readonly objectUrls = inject(ObjectUrls);
   private readonly router = inject(Router);
@@ -161,6 +164,14 @@ export class ProjectEditor {
   );
   readonly saving = signal(false);
   readonly nameError = signal(false);
+
+  private readonly attempt = signal(0);
+
+  protected readonly invalidLocales = watchBilingualModelErrors(
+    (language) => this.stepInvalidIn(language),
+    this.locale,
+    this.attempt,
+  );
   readonly summaryMax = PROJECT_SUMMARY_MAX;
   readonly keywordsMax = PROJECT_META_KEYWORD_MAX;
   readonly descriptionMax = PROJECT_SEO_DESCRIPTION_MAX;
@@ -312,6 +323,31 @@ export class ProjectEditor {
 
   ui(key: string): string {
     return this.lang.t(key);
+  }
+
+  private stepInvalidIn(language: AppLanguage): boolean {
+    const stepId = PROJECT_STEPS[this.step()]?.id;
+    const result =
+      stepId === 'about'
+        ? !this.draft().name[language].trim()
+        : stepId === 'seo'
+          ? !isValidProjectSlug(this.draft().seo.slug[language]) ||
+            !isValidMetaKeywords(this.draft().seo.keywords[language])
+          : false;
+    return result;
+  }
+
+  private markInvalid(): void {
+    this.attempt.update((value) => value + 1);
+    setTimeout(() => this.focusFirstInvalid());
+  }
+
+  private focusFirstInvalid(): void {
+    const root = this.host.nativeElement as HTMLElement;
+    const target = root.querySelector<HTMLElement>(
+      '.has-error input, .has-error textarea, input[aria-invalid="true"], textarea[aria-invalid="true"]',
+    );
+    target?.focus();
   }
 
   useLocale(language: AppLanguage): void {
@@ -798,24 +834,28 @@ export class ProjectEditor {
       case 'nameError':
         this.nameError.set(true);
         this.step.set(evaluation.step);
+        this.markInvalid();
         return;
       case 'summaryInvalid':
         if (evaluation.locale) {
           this.useLocale(evaluation.locale);
         }
         this.step.set(evaluation.step);
+        this.markInvalid();
         return;
       case 'repeaterInvalid':
         if (evaluation.preferAr) {
           this.useLocale('ar');
         }
         this.step.set(evaluation.step);
+        this.markInvalid();
         return;
       case 'seoInvalid':
         if (evaluation.locale) {
           this.useLocale(evaluation.locale);
         }
         this.step.set(evaluation.step);
+        this.markInvalid();
         return;
       case 'ready':
         break;
@@ -907,11 +947,13 @@ export class ProjectEditor {
         return;
       case 'nameError':
         this.nameError.set(true);
+        this.markInvalid();
         return;
       case 'blocked':
         if (decision.locale) {
           this.useLocale(decision.locale);
         }
+        this.markInvalid();
         return;
       case 'navigateList':
         void this.router.navigate(['/projects']);

@@ -88,6 +88,17 @@ describe('ServiceEditor', () => {
       expect(editor.draft().name).toEqual(localeText('خدمة', 'Service'));
     });
 
+    it('switches to the English tab when the English name is missing', async () => {
+      const { fixture, editor, root } = await render('create');
+      enterName(root, 'خدمة');
+      clickNext(root);
+      fixture.detectChanges();
+
+      expect(editor.step()).toBe(0);
+      expect(editor.locale()).toBe('en');
+      expect(editor['invalidLocales']()).toEqual(['en']);
+    });
+
     it('renders every one of the seven steps while moving forward and keeps entered data', async () => {
       const { fixture, editor, root } = await render('create');
       const hosts = [

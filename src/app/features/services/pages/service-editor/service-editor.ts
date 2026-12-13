@@ -10,8 +10,10 @@ import {
   signal,
   untracked,
   viewChild,
+  ElementRef,
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { watchBilingualModelErrors } from '../../../../shared/utils/bilingual-errors';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { catchError, finalize, map, of, switchMap } from 'rxjs';
@@ -122,6 +124,7 @@ export type { ServicePointList, ServiceImageFile };
   },
 })
 export class ServiceEditor {
+  private readonly host = inject(ElementRef<HTMLElement>);
   private readonly api = inject(ServicesService);
   private readonly objectUrls = inject(ObjectUrls);
   private readonly projectsApi = inject(ProjectsService);
@@ -145,6 +148,14 @@ export class ServiceEditor {
   );
   readonly saving = signal(false);
   readonly nameError = signal(false);
+
+  private readonly attempt = signal(0);
+
+  protected readonly invalidLocales = watchBilingualModelErrors(
+    (language) => this.stepInvalidIn(language),
+    this.locale,
+    this.attempt,
+  );
 
   readonly projects = signal<Project[]>([]);
   readonly projectsStatus = signal<ServiceProjectsStatus>('loading');
@@ -264,6 +275,24 @@ export class ServiceEditor {
 
   ui(key: string): string {
     return this.lang.t(key);
+  }
+
+  private stepInvalidIn(language: AppLanguage): boolean {
+    const stepId = SERVICE_STEPS[this.step()]?.id;
+    return stepId === 'why' && !this.draft().name[language].trim();
+  }
+
+  private markInvalid(): void {
+    this.attempt.update((value) => value + 1);
+    setTimeout(() => this.focusFirstInvalid());
+  }
+
+  private focusFirstInvalid(): void {
+    const root = this.host.nativeElement as HTMLElement;
+    const target = root.querySelector<HTMLElement>(
+      '.has-error input, .has-error textarea, input[aria-invalid="true"], textarea[aria-invalid="true"]',
+    );
+    target?.focus();
   }
 
   useLocale(language: AppLanguage): void {
@@ -553,6 +582,7 @@ export class ServiceEditor {
     if (evaluation.kind === 'nameError') {
       this.nameError.set(true);
       this.step.set(evaluation.step);
+      this.markInvalid();
       return;
     }
 
@@ -600,6 +630,7 @@ export class ServiceEditor {
         return;
       case 'nameError':
         this.nameError.set(true);
+        this.markInvalid();
         return;
       case 'navigateList':
         void this.router.navigate(['/services']);

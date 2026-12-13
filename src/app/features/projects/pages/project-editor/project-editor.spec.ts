@@ -165,7 +165,7 @@ describe('ProjectEditor', () => {
     enterName(root, 'مشروع');
     clickNext(root);
     fixture.detectChanges();
-    expect(root.textContent).toContain('هذا الحقل مطلوب');
+    expect(root.textContent).toContain('This Field Is Required');
 
     switchToEnglish(root);
     fixture.detectChanges();
@@ -173,6 +173,20 @@ describe('ProjectEditor', () => {
     clickNext(root);
     fixture.detectChanges();
     expect(fixture.componentInstance.step()).toBe(1);
+  });
+
+  it('switches to the English tab when the English name is missing', async () => {
+    const fixture = await render('create');
+    const root: HTMLElement = fixture.nativeElement;
+    const editor = fixture.componentInstance;
+
+    enterName(root, 'مشروع');
+    clickNext(root);
+    fixture.detectChanges();
+
+    expect(editor.step()).toBe(0);
+    expect(editor.locale()).toBe('en');
+    expect(editor['invalidLocales']()).toEqual(['en']);
   });
 
   it('loads an existing project on edit and keeps nested collections', async () => {
