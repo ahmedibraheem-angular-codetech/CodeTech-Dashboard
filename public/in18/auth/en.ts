@@ -23,6 +23,7 @@ export const en = {
   'auth.resend': 'Resend',
   'auth.notReceived': "Didn't Receive The Code?",
   'auth.invalidOtp': 'The Verification Code Is Incorrect',
+  'auth.otpExpired': 'This Code Has Expired, Request A New One',
   'auth.otpRequired': 'Enter The 4-Digit Code',
   'auth.back': 'Back',
   'auth.showPassword': 'Show Password',
@@ -34,6 +35,8 @@ export const en = {
   'auth.confirmPasswordPlaceholder': 'Re-Enter Password',
   'auth.resetSubmit': 'Set Password',
   'auth.passwordMismatch': 'Passwords Do Not Match',
+  'auth.ruleLength': 'At Least {n} Characters',
+  'auth.ruleMatch': 'Both Passwords Match',
   'auth.resetSuccessTitle': 'Password Reset Successfully',
   'auth.resetSuccessBody':
     'Your Password Was Reset Successfully. Please Sign In With Your New Password.',

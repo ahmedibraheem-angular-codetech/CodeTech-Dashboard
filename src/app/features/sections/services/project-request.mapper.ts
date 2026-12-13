@@ -17,6 +17,8 @@ import type {
   InquiryStatus,
   InquiryTimelineStep,
 } from '../models/inquiry.model';
+import type { AppLanguage } from '../../../core/i18n/translations';
+
 import { stampFromIso, toUiInquiryStatus } from './inquiry.mapper';
 
 export function toUiProjectRequestStatus(status: ProjectRequestApiStatus): InquiryStatus {
@@ -39,26 +41,26 @@ function serviceLabels(dto: ProjectRequestListDto): string[] {
   return single ? [single] : [];
 }
 
-function mapNote(dto: ProjectRequestNoteDto): InquiryNote {
+function mapNote(dto: ProjectRequestNoteDto, locale: AppLanguage): InquiryNote {
   return {
     id: String(dto.id),
     body: dto.body,
     author: dto.author?.name ?? '',
-    ...stampFromIso(dto.created_at),
+    ...stampFromIso(dto.created_at, locale),
   };
 }
 
-function mapReply(dto: ProjectRequestReplyDto): InquiryReply {
+function mapReply(dto: ProjectRequestReplyDto, locale: AppLanguage): InquiryReply {
   return {
     id: String(dto.id),
     body: dto.body,
     author: dto.author?.name ?? '',
-    ...stampFromIso(dto.created_at),
+    ...stampFromIso(dto.created_at, locale),
   };
 }
 
-function mapTimelineStep(dto: ProjectRequestTimelineStepDto): InquiryTimelineStep {
-  const stamp = stampFromIso(dto.at);
+function mapTimelineStep(dto: ProjectRequestTimelineStepDto, locale: AppLanguage): InquiryTimelineStep {
+  const stamp = stampFromIso(dto.at, locale);
   return {
     id: dto.key,
     title: dto.title,
@@ -71,8 +73,9 @@ function mapTimelineStep(dto: ProjectRequestTimelineStepDto): InquiryTimelineSte
 
 function mapCore(
   dto: ProjectRequestListDto,
+  locale: AppLanguage,
 ): Omit<Inquiry, 'notes' | 'replies' | 'reply' | 'timeline'> {
-  const stamp = stampFromIso(dto.created_at);
+  const stamp = stampFromIso(dto.created_at, locale);
   const products = serviceLabels(dto);
   return {
     id: String(dto.id),
@@ -90,9 +93,9 @@ function mapCore(
   };
 }
 
-export function mapProjectRequestListItem(dto: ProjectRequestListDto): Inquiry {
+export function mapProjectRequestListItem(dto: ProjectRequestListDto, locale: AppLanguage = 'ar'): Inquiry {
   return {
-    ...mapCore(dto),
+    ...mapCore(dto, locale),
     notes: [],
     replies: [],
     reply: null,
@@ -100,15 +103,15 @@ export function mapProjectRequestListItem(dto: ProjectRequestListDto): Inquiry {
   };
 }
 
-export function mapProjectRequestDetail(dto: ProjectRequestDetailDto): Inquiry {
-  const notes = (dto.notes ?? []).map(mapNote);
-  const replies = (dto.replies ?? []).map(mapReply);
+export function mapProjectRequestDetail(dto: ProjectRequestDetailDto, locale: AppLanguage = 'ar'): Inquiry {
+  const notes = (dto.notes ?? []).map((item) => mapNote(item, locale));
+  const replies = (dto.replies ?? []).map((item) => mapReply(item, locale));
   return {
-    ...mapCore(dto),
+    ...mapCore(dto, locale),
     notes,
     replies,
     reply: replies[0] ?? null,
-    timeline: (dto.timeline ?? []).map(mapTimelineStep),
+    timeline: (dto.timeline ?? []).map((item) => mapTimelineStep(item, locale)),
   };
 }
 

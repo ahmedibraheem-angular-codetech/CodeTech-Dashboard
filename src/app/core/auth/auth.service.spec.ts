@@ -218,6 +218,36 @@ describe('AuthService', () => {
     expect((error as AuthError).code).toBe('invalid-otp');
   });
 
+  it('treats a code the server reports as expired as an expired OTP', async () => {
+    const failure = firstValueFrom(service.verifyResetCode('admin@codetech.test', '1234')).catch(
+      (error: unknown) => error,
+    );
+    http
+      .expectOne(VERIFY_CODE)
+      .flush(
+        { message: 'The verification code has expired', errors: { code: ['expired'] } },
+        { status: 422, statusText: 'Unprocessable Entity' },
+      );
+    const error = await failure;
+    expect(error).toBeInstanceOf(AuthError);
+    expect((error as AuthError).code).toBe('expired-otp');
+  });
+
+  it('does not read a plain wrong-code rejection as an expired OTP', async () => {
+    const failure = firstValueFrom(service.verifyResetCode('admin@codetech.test', '0000')).catch(
+      (error: unknown) => error,
+    );
+    http
+      .expectOne(VERIFY_CODE)
+      .flush(
+        { message: 'The code is invalid, request a new one if it has expired', errors: { code: ['invalid'] } },
+        { status: 422, statusText: 'Unprocessable Entity' },
+      );
+    const error = await failure;
+    expect(error).toBeInstanceOf(AuthError);
+    expect((error as AuthError).code).toBe('invalid-otp');
+  });
+
   it('rejects an incorrect password with a typed error', async () => {
     const failure = firstValueFrom(service.login('admin@codetech-sa.com', 'wrong')).catch(
       (error: unknown) => error,

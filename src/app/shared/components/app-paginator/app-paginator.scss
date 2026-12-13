@@ -1,6 +1,10 @@
 .app-paginator {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 2;
   display: block;
   width: 100%;
+  background: #fff;
 }
 
 .app-paginator .p-paginator {

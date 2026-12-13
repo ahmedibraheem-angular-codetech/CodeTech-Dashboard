@@ -31,6 +31,7 @@ export class AuthOtpForm {
 
   readonly form = input.required<AuthOtpFormGroup>();
   readonly invalid = input(false);
+  readonly expired = input(false);
   readonly submitting = input(false);
   readonly remaining = input(0);
   readonly clock = input.required<string>();

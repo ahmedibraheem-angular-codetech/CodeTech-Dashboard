@@ -13,6 +13,7 @@ import { MessageService } from 'primeng/api';
 import { failureMessageKey, isAuthError } from '../../../../core/auth/auth.error';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { LanguageService } from '../../../../core/services/language.service';
+import { MIN_PASSWORD_LENGTH } from '../../../../shared/validation/password';
 import { AuthShell } from '../../../../layout/auth-layout/auth-shell';
 import { AuthOtpForm } from '../../components/auth-otp-form/auth-otp-form';
 import { LoginForgotForm } from '../../components/login-forgot-form/login-forgot-form';
@@ -22,7 +23,7 @@ import { LoginResetSuccess } from '../../components/login-reset-success/login-re
 
 export type LoginView = 'login' | 'forgot' | 'forgot-otp' | 'forgot-reset';
 
-function passwordMatchValidator(): ValidatorFn {
+export function passwordMatchValidator(): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
     const password = control.get('password')?.value;
     const confirm = control.get('confirmPassword')?.value;
@@ -56,6 +57,7 @@ export class Login {
   readonly resetSubmitting = signal(false);
   readonly otpSubmitting = signal(false);
   readonly otpInvalid = signal(false);
+  readonly otpExpired = signal(false);
   readonly otpRemaining = signal(0);
   readonly successOpen = signal(false);
 
@@ -78,7 +80,7 @@ export class Login {
 
   readonly newPasswordForm = this.fb.nonNullable.group(
     {
-      password: ['', [Validators.required, Validators.minLength(6)]],
+      password: ['', [Validators.required, Validators.minLength(MIN_PASSWORD_LENGTH)]],
       confirmPassword: ['', [Validators.required]],
     },
     { validators: passwordMatchValidator() },
@@ -99,8 +101,12 @@ export class Login {
     });
   }
 
-  private goTo(view: LoginView): void {
-    history.pushState({ authView: view }, '');
+  private goTo(view: LoginView, replace = false): void {
+    if (replace) {
+      history.replaceState({ authView: view }, '');
+    } else {
+      history.pushState({ authView: view }, '');
+    }
     this.view.set(view);
   }
 
@@ -187,6 +193,7 @@ export class Login {
 
   submitOtp(): void {
     this.otpInvalid.set(false);
+    this.otpExpired.set(false);
     if (this.otpForm.invalid) {
       this.otpForm.markAllAsTouched();
       return;
@@ -200,10 +207,15 @@ export class Login {
           this.otpSubmitting.set(false);
           this.resetToken = token;
           this.newPasswordForm.reset({ password: '', confirmPassword: '' });
-          this.goTo('forgot-reset');
+          this.goTo('forgot-reset', true);
         },
         error: (error: unknown) => {
           this.otpSubmitting.set(false);
+          if (isAuthError(error, 'expired-otp')) {
+            this.otpExpired.set(true);
+            this.otpForm.reset({ code: '' });
+            return;
+          }
           if (isAuthError(error, 'invalid-otp')) {
             this.otpInvalid.set(true);
             return;
@@ -214,11 +226,12 @@ export class Login {
   }
 
   resendOtp(): void {
-    if (this.otpRemaining() > 0) {
+    if (this.otpRemaining() > 0 && !this.otpExpired()) {
       return;
     }
     this.otpForm.reset({ code: '' });
     this.otpInvalid.set(false);
+    this.otpExpired.set(false);
     this.auth
       .sendCode(this.resetForm.controls.email.value)
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -231,6 +244,7 @@ export class Login {
 
   clearOtpInvalid(): void {
     this.otpInvalid.set(false);
+    this.otpExpired.set(false);
   }
 
   submitNewPassword(): void {

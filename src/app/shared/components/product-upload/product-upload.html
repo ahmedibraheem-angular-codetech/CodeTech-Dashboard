@@ -112,38 +112,7 @@
       } @else {
         <span class="uploader__mark" aria-hidden="true">
           @if (fileRow()) {
-            <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-              <g opacity="0.4">
-                <path
-                  d="M11.9987 22.6667V14.6667L9.33203 17.3334"
-                  stroke="#D1D5DB"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-                <path
-                  d="M12 14.6667L14.6667 17.3334"
-                  stroke="#D1D5DB"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </g>
-              <path
-                d="M29.3346 13.3334V20C29.3346 26.6667 26.668 29.3334 20.0013 29.3334H12.0013C5.33464 29.3334 2.66797 26.6667 2.66797 20V12C2.66797 5.33335 5.33464 2.66669 12.0013 2.66669H18.668"
-                stroke="#D1D5DB"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-              <path
-                d="M29.3346 13.3334H24.0013C20.0013 13.3334 18.668 12 18.668 8.00002V2.66669L29.3346 13.3334Z"
-                stroke="#D1D5DB"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
+            <i class="pi pi-cloud-upload"></i>
           } @else {
             <i class="pi" [class.pi-upload]="actions()" [class.pi-file]="!actions()"></i>
           }

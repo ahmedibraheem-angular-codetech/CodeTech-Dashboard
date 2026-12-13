@@ -23,6 +23,7 @@
       <app-auth-otp-form
         [form]="otpForm"
         [invalid]="otpInvalid()"
+        [expired]="otpExpired()"
         [submitting]="otpSubmitting()"
         [remaining]="otpRemaining()"
         [clock]="otpClock()"

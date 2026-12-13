@@ -24,13 +24,17 @@
       [styleClass]="invalid() ? 'otp-invalid' : ''"
       [attr.aria-label]="lang.t('auth.verifyLabel')"
       [attr.aria-describedby]="
-        invalid() || (form().controls.code.touched && form().controls.code.invalid)
+        invalid() || expired() || (form().controls.code.touched && form().controls.code.invalid)
           ? 'otp-error'
           : null
       "
       (onChange)="cleared.emit()"
     />
-    @if (invalid()) {
+    @if (expired()) {
+      <app-field-error class="otp-error" id="otp-error" [icon]="true">{{
+        lang.t('auth.otpExpired')
+      }}</app-field-error>
+    } @else if (invalid()) {
       <app-field-error class="otp-error" id="otp-error" [icon]="true">{{
         lang.t('auth.invalidOtp')
       }}</app-field-error>
@@ -49,6 +53,7 @@
     [fluid]="true"
     [label]="lang.t(submitKey())"
     [loading]="submitting()"
+    [disabled]="form().invalid"
   />
   <div class="otp-footer">
     <span
@@ -61,7 +66,7 @@
       size="small"
       styleClass="otp-footer__resend"
       [label]="lang.t('auth.resend')"
-      [disabled]="remaining() > 0"
+      [disabled]="remaining() > 0 && !expired()"
       (onClick)="onResend()"
     />
   </div>

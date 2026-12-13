@@ -5,6 +5,7 @@ import { type Observable, catchError, map, of, switchMap, throwError } from 'rxj
 import { API_BASE_URL, apiUrl } from '../../../core/config/api';
 import type { ApiEnvelope, PaginatedEnvelope } from '../../../core/http/api.model';
 import { statusOf } from '../../../core/http/api-error';
+import { LanguageService } from '../../../core/services/language.service';
 import type {
   InquiryDetailDto,
   InquiryListDto,
@@ -25,6 +26,7 @@ const PAGE_SIZE = 100;
 export class InquiriesService implements ContactInboxApi {
   private readonly http = inject(HttpClient);
   private readonly base = inject(API_BASE_URL);
+  private readonly lang = inject(LanguageService);
 
   list(): Observable<Inquiry[]> {
     return this.fetchAll();
@@ -37,7 +39,7 @@ export class InquiriesService implements ContactInboxApi {
       })
       .pipe(
         map((envelope) => ({
-          items: (envelope.data ?? []).map(mapInquiryListItem),
+          items: (envelope.data ?? []).map((dto) => mapInquiryListItem(dto, this.lang.language())),
           total: envelope.meta?.total ?? 0,
         })),
       );
@@ -51,7 +53,7 @@ export class InquiriesService implements ContactInboxApi {
 
   get(id: string): Observable<Inquiry | null> {
     return this.http.get<ApiEnvelope<InquiryDetailDto>>(apiUrl(this.base, `${PATH}/${id}`)).pipe(
-      map((envelope) => mapInquiryDetail(this.requireData(envelope))),
+      map((envelope) => mapInquiryDetail(this.requireData(envelope), this.lang.language())),
       catchError((error: unknown) => {
         if (statusOf(error) === 404) {
           return of(null);
@@ -80,7 +82,7 @@ export class InquiriesService implements ContactInboxApi {
     }
     return this.http
       .patch<ApiEnvelope<InquiryDetailDto>>(apiUrl(this.base, `${PATH}/${id}/status`), payload)
-      .pipe(map((envelope) => mapInquiryDetail(this.requireData(envelope))));
+      .pipe(map((envelope) => mapInquiryDetail(this.requireData(envelope), this.lang.language())));
   }
 
   remove(id: string): Observable<void> {
@@ -109,7 +111,7 @@ export class InquiriesService implements ContactInboxApi {
       .get<PaginatedEnvelope<InquiryListDto>>(apiUrl(this.base, PATH), { params })
       .pipe(
         switchMap((envelope) => {
-          const batch = (envelope.data ?? []).map(mapInquiryListItem);
+          const batch = (envelope.data ?? []).map((dto) => mapInquiryListItem(dto, this.lang.language()));
           const next = [...acc, ...batch];
           const lastPage = envelope.meta?.last_page ?? 1;
           if (page >= lastPage) {

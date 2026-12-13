@@ -314,6 +314,79 @@ describe('Login', () => {
     rendered.http.verify();
   });
 
+  it('shows an expired message and keeps resend available when the code has expired', async () => {
+    const rendered = await render();
+    const forgot = [...rendered.root.querySelectorAll('button')].find((button) =>
+      button.textContent?.includes('نسيت'),
+    );
+    forgot?.click();
+    rendered.fixture.detectChanges();
+    fill(rendered.root, '#forgot-email', 'admin@example.test');
+    rendered.root.querySelector('form')?.dispatchEvent(new Event('submit'));
+    rendered.http.expectOne(SEND_CODE).flush({ message: 'ok' });
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    await rendered.fixture.whenStable();
+    rendered.fixture.detectChanges();
+
+    rendered.fixture.componentInstance.otpForm.controls.code.setValue('1234');
+    rendered.root.querySelector('form')?.dispatchEvent(new Event('submit'));
+    rendered.http
+      .expectOne(VERIFY_CODE)
+      .flush(
+        { message: 'انتهت صلاحية رمز التحقق', errors: { code: ['expired'] } },
+        { status: 422, statusText: 'Unprocessable Entity' },
+      );
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    await rendered.fixture.whenStable();
+    rendered.fixture.detectChanges();
+
+    expect(rendered.fixture.componentInstance.otpRemaining()).toBeGreaterThan(0);
+    const error = rendered.root.querySelector('#otp-error');
+    expect(error?.textContent).toContain('انتهت صلاحية');
+    expect(error?.textContent).not.toContain('خاطئ');
+    const resend = rendered.root.querySelector<HTMLButtonElement>('.otp-footer__resend');
+    expect(resend).not.toBeNull();
+    expect(resend?.disabled).toBe(false);
+    expect(rendered.fixture.componentInstance.otpForm.controls.code.value).toBe('');
+    expect(rendered.root.querySelector('#reset-password')).toBeNull();
+    rendered.http.verify();
+  });
+
+  it('replaces the OTP history entry on success so back never returns to the code step', async () => {
+    const rendered = await render();
+    const replace = vi.spyOn(history, 'replaceState');
+    const forgot = [...rendered.root.querySelectorAll('button')].find((button) =>
+      button.textContent?.includes('نسيت'),
+    );
+    forgot?.click();
+    rendered.fixture.detectChanges();
+    fill(rendered.root, '#forgot-email', 'admin@example.test');
+    rendered.root.querySelector('form')?.dispatchEvent(new Event('submit'));
+    rendered.http.expectOne(SEND_CODE).flush({ message: 'ok' });
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    await rendered.fixture.whenStable();
+    rendered.fixture.detectChanges();
+
+    rendered.fixture.componentInstance.otpForm.controls.code.setValue('0427');
+    rendered.root.querySelector('form')?.dispatchEvent(new Event('submit'));
+    rendered.http.expectOne(VERIFY_CODE).flush({ data: { reset_token: RESET_TOKEN } });
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    await rendered.fixture.whenStable();
+    rendered.fixture.detectChanges();
+
+    expect(rendered.root.querySelector('#reset-password')).not.toBeNull();
+    expect(replace).toHaveBeenCalledWith({ authView: 'forgot-reset' }, '');
+
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    rendered.fixture.detectChanges();
+
+    expect(rendered.root.querySelector('#reset-password')).toBeNull();
+    expect(rendered.root.querySelector('form.verify-form')).toBeNull();
+    expect(rendered.root.querySelector('#password')).not.toBeNull();
+    replace.mockRestore();
+    rendered.http.verify();
+  });
+
   it('toggles password visibility', async () => {
     const { fixture, root, http } = await render();
     expect(input(root, '#password').type).toBe('password');

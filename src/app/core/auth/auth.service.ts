@@ -13,7 +13,7 @@ import {
 } from 'rxjs';
 
 import { API_BASE_URL, apiUrl } from '../config/api';
-import { isApiError, toApiError } from '../http/api-error';
+import { ApiError, isApiError, toApiError } from '../http/api-error';
 import type { ApiEnvelope, FileObject } from '../http/api.model';
 import { AuthError } from './auth.error';
 import type {
@@ -38,6 +38,14 @@ const SEND_CODE_PATH = 'admin/auth/send-code';
 const VERIFY_CODE_PATH = 'admin/auth/verify-code';
 const RESET_PASSWORD_PATH = 'admin/auth/reset-password';
 const PROFILE_PATH = 'admin/profile';
+
+const EXPIRED_CODE_HINT = /(expired|expires|expiry|انتهت|منتهي)/i;
+const WRONG_CODE_HINT = /(invalid|incorrect|wrong|خاطئ|غير صحيح)/i;
+
+function isExpiredCode(error: ApiError): boolean {
+  const text = [error.serverMessage ?? '', ...Object.values(error.fieldErrors).flat()].join(' ');
+  return EXPIRED_CODE_HINT.test(text) && !WRONG_CODE_HINT.test(text);
+}
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -318,7 +326,9 @@ export class AuthService {
       catchError((error: unknown) => {
         const normalized = this.normalize(error);
         if (isApiError(normalized) && normalized.status === 422) {
-          return throwError(() => new AuthError('invalid-otp'));
+          return throwError(
+            () => new AuthError(isExpiredCode(normalized) ? 'expired-otp' : 'invalid-otp'),
+          );
         }
         return throwError(() => normalized);
       }),

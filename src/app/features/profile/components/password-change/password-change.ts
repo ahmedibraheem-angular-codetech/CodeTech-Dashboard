@@ -16,6 +16,7 @@ import { ProfileService } from '../../../../core/profile/profile.service';
 import { LanguageService } from '../../../../core/services/language.service';
 import { AppButton } from '../../../../shared/components/app-button/app-button';
 import { FieldError } from '../../../../shared/components/field-error/field-error';
+import { MIN_PASSWORD_LENGTH } from '../../../../shared/validation/password';
 
 type FieldName = 'current' | 'next' | 'confirm';
 
@@ -47,7 +48,7 @@ const FIELDS: readonly FieldDef[] = [
   },
 ];
 
-export const MIN_PASSWORD_LENGTH = 8;
+export { MIN_PASSWORD_LENGTH } from '../../../../shared/validation/password';
 
 const REQUIRED_KEYS: Record<FieldName, string> = {
   current: 'profile.currentRequired',

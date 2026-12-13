@@ -1,6 +1,11 @@
 import { isApiError } from '../http/api-error';
 
-export type AuthErrorCode = 'invalid-password' | 'invalid-otp' | 'missing-pending' | 'unavailable';
+export type AuthErrorCode =
+  | 'invalid-password'
+  | 'invalid-otp'
+  | 'expired-otp'
+  | 'missing-pending'
+  | 'unavailable';
 
 export class AuthError extends Error {
   constructor(readonly code: AuthErrorCode) {

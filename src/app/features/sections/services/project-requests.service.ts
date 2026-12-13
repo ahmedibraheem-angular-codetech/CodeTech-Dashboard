@@ -5,6 +5,7 @@ import { type Observable, catchError, map, of, switchMap, throwError } from 'rxj
 import { API_BASE_URL, apiUrl } from '../../../core/config/api';
 import type { ApiEnvelope, PaginatedEnvelope } from '../../../core/http/api.model';
 import { statusOf } from '../../../core/http/api-error';
+import { LanguageService } from '../../../core/services/language.service';
 import type {
   ProjectRequestDetailDto,
   ProjectRequestListDto,
@@ -29,6 +30,7 @@ const PAGE_SIZE = 100;
 export class ProjectRequestsService implements ContactInboxApi {
   private readonly http = inject(HttpClient);
   private readonly base = inject(API_BASE_URL);
+  private readonly lang = inject(LanguageService);
 
   list(): Observable<Inquiry[]> {
     return this.fetchAll();
@@ -41,7 +43,7 @@ export class ProjectRequestsService implements ContactInboxApi {
       })
       .pipe(
         map((envelope) => ({
-          items: (envelope.data ?? []).map(mapProjectRequestListItem),
+          items: (envelope.data ?? []).map((dto) => mapProjectRequestListItem(dto, this.lang.language())),
           total: envelope.meta?.total ?? 0,
         })),
       );
@@ -57,7 +59,7 @@ export class ProjectRequestsService implements ContactInboxApi {
     return this.http
       .get<ApiEnvelope<ProjectRequestDetailDto>>(apiUrl(this.base, `${PATH}/${id}`))
       .pipe(
-        map((envelope) => mapProjectRequestDetail(this.requireData(envelope))),
+        map((envelope) => mapProjectRequestDetail(this.requireData(envelope), this.lang.language())),
         catchError((error: unknown) => {
           if (statusOf(error) === 404) {
             return of(null);
@@ -93,7 +95,7 @@ export class ProjectRequestsService implements ContactInboxApi {
         apiUrl(this.base, `${PATH}/${id}/status`),
         payload,
       )
-      .pipe(map((envelope) => mapProjectRequestDetail(this.requireData(envelope))));
+      .pipe(map((envelope) => mapProjectRequestDetail(this.requireData(envelope), this.lang.language())));
   }
 
   remove(id: string): Observable<void> {
@@ -124,7 +126,7 @@ export class ProjectRequestsService implements ContactInboxApi {
       .get<PaginatedEnvelope<ProjectRequestListDto>>(apiUrl(this.base, PATH), { params })
       .pipe(
         switchMap((envelope) => {
-          const batch = (envelope.data ?? []).map(mapProjectRequestListItem);
+          const batch = (envelope.data ?? []).map((dto) => mapProjectRequestListItem(dto, this.lang.language()));
           const next = [...acc, ...batch];
           const lastPage = envelope.meta?.last_page ?? 1;
           if (page >= lastPage) {

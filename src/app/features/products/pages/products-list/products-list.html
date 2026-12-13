@@ -51,16 +51,13 @@
         }
       </div>
 
-      @if (total() > rows()) {
-        <app-paginator
-          [first]="first()"
-          [rows]="rows()"
-          [totalRecords]="total()"
-          [alwaysShow]="false"
-          [rowsPerPageOptions]="[6, 12, 24]"
-          (pageChange)="page($event)"
-        />
-      }
+      <app-paginator
+        [first]="first()"
+        [rows]="rows()"
+        [totalRecords]="total()"
+        [rowsPerPageOptions]="[6, 12, 24]"
+        (pageChange)="page($event)"
+      />
     }
   </section>
 

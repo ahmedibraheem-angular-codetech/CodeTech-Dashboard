@@ -478,3 +478,57 @@
 .auth-card[dir='rtl'] app-login-form .p-inputtext::placeholder {
   text-align: right;
 }
+
+.auth-card .reset-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: -12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.auth-card .reset-rules__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--app-text-subtle);
+  font-family: var(--app-font);
+  font-size: 0.82rem;
+  line-height: 1.6;
+  text-align: start;
+}
+
+.auth-card .reset-rules__item .pi {
+  font-size: 0.8rem;
+  color: var(--app-text-subtle);
+}
+
+.auth-card .reset-rules__item--ok,
+.auth-card .reset-rules__item--ok .pi {
+  color: var(--app-success);
+}
+
+.auth-card .reset-match {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 22px;
+  color: var(--app-text-subtle);
+  font-family: var(--app-font);
+  font-size: 0.82rem;
+  line-height: 1.6;
+  text-align: start;
+}
+
+.auth-card .reset-match__ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--app-success);
+}
+
+.auth-card .reset-match__ok .pi {
+  font-size: 0.8rem;
+  color: var(--app-success);
+}

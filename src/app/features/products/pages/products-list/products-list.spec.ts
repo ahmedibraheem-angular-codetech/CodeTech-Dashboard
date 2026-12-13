@@ -279,11 +279,11 @@ describe('ProductsListPage', () => {
     expect(fixture.componentInstance.first()).toBe(0);
   });
 
-  it('hides the paginator until the list exceeds six products', async () => {
+  it('keeps the paginator visible when the list fits on a single page', async () => {
     const { fixture, root } = await render();
     await settle(fixture);
     expect(cards(root)).toHaveLength(6);
-    expect(root.querySelector('app-paginator')).toBeNull();
+    expect(root.querySelector('app-paginator')).not.toBeNull();
 
     const api = TestBed.inject(ProductsService);
     const base = PRODUCTS_SEED[0]!;
@@ -327,7 +327,7 @@ describe('ProductsListPage', () => {
 
     expect(page.first()).toBe(0);
     expect(cards(root)).toHaveLength(6);
-    expect(root.querySelector('app-paginator')).toBeNull();
+    expect(root.querySelector('app-paginator')).not.toBeNull();
   });
 
   it('keeps the current page when other items remain after a deletion', async () => {

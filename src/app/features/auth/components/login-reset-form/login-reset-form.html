@@ -53,6 +53,27 @@
     }
   </label>
 
+  <ul class="reset-rules">
+    <li class="reset-rules__item" [class.reset-rules__item--ok]="lengthOk()">
+      <i
+        class="pi"
+        [class.pi-check-circle]="lengthOk()"
+        [class.pi-circle]="!lengthOk()"
+        aria-hidden="true"
+      ></i>
+      <span>{{ lengthLabel() }}</span>
+    </li>
+    <li class="reset-rules__item" [class.reset-rules__item--ok]="matchOk()">
+      <i
+        class="pi"
+        [class.pi-check-circle]="matchOk()"
+        [class.pi-circle]="!matchOk()"
+        aria-hidden="true"
+      ></i>
+      <span>{{ lang.t('auth.ruleMatch') }}</span>
+    </li>
+  </ul>
+
   <label class="field">
     <span class="field__label">{{ lang.t('auth.confirmPassword') }}</span>
     <p-iconfield>
@@ -66,21 +87,16 @@
         autocomplete="new-password"
         [placeholder]="lang.t('auth.confirmPasswordPlaceholder')"
         [invalid]="
-          form().controls.confirmPassword.touched &&
-          (form().controls.confirmPassword.invalid || form().hasError('mismatch'))
+          (form().controls.confirmPassword.touched && form().controls.confirmPassword.invalid) ||
+          showMatchError()
         "
         [attr.aria-invalid]="
-          form().controls.confirmPassword.touched &&
-          (form().controls.confirmPassword.invalid || form().hasError('mismatch'))
+          (form().controls.confirmPassword.touched && form().controls.confirmPassword.invalid) ||
+          showMatchError()
             ? 'true'
             : null
         "
-        [attr.aria-describedby]="
-          form().controls.confirmPassword.touched &&
-          (form().controls.confirmPassword.invalid || form().hasError('mismatch'))
-            ? 'reset-confirm-error'
-            : null
-        "
+        aria-describedby="reset-confirm-feedback"
       />
       <app-button
         class="field__toggle"
@@ -97,14 +113,20 @@
       form().controls.confirmPassword.touched &&
       form().controls.confirmPassword.hasError('required')
     ) {
-      <app-field-error id="reset-confirm-error">{{
+      <app-field-error id="reset-confirm-required">{{
         lang.t('auth.passwordRequired')
       }}</app-field-error>
-    } @else if (form().controls.confirmPassword.touched && form().hasError('mismatch')) {
-      <app-field-error id="reset-confirm-error" [icon]="true">{{
-        lang.t('auth.passwordMismatch')
-      }}</app-field-error>
     }
+    <div class="reset-match" id="reset-confirm-feedback" aria-live="polite">
+      @if (showMatchError()) {
+        <app-field-error [icon]="true">{{ lang.t('auth.passwordMismatch') }}</app-field-error>
+      } @else if (matchOk()) {
+        <span class="reset-match__ok">
+          <i class="pi pi-check-circle" aria-hidden="true"></i>
+          {{ lang.t('auth.ruleMatch') }}
+        </span>
+      }
+    </div>
   </label>
 
   <app-button
@@ -116,5 +138,6 @@
     [fluid]="true"
     [label]="lang.t('auth.resetSubmit')"
     [loading]="submitting()"
+    [disabled]="form().invalid"
   />
 </form>
