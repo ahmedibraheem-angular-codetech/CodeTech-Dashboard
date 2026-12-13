@@ -29,6 +29,7 @@ import type {
 import { StatisticsCards } from '../../../../shared/components/statistics-cards/statistics-cards';
 import type { StatisticsCard } from '../../../../shared/components/statistics-cards/statistics-card.model';
 import { AppImage } from '../../../../shared/components/app-image/app-image';
+import { TruncatedText } from '../../../../shared/components/truncated-text/truncated-text';
 import {
   ARTICLE_STATUSES,
   type Article,
@@ -129,7 +130,15 @@ function countArticlesByStatus(articles: readonly Article[]): Record<ArticleStat
 @Component({
   selector: 'app-knowledge-articles-panel',
   imports: [
-    AppImage,AppButton, AppPaginator, DataTable, DataTableCellTemplate, Popover, StatisticsCards],
+    AppImage,
+    AppButton,
+    AppPaginator,
+    DataTable,
+    DataTableCellTemplate,
+    Popover,
+    StatisticsCards,
+    TruncatedText,
+  ],
   templateUrl: './articles-panel.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

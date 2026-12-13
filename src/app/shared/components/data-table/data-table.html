@@ -155,7 +155,11 @@
                 @if (iconOf(valueOf(row, column)); as item) {
                   <span class="dt-icon-text">
                     <i [class]="item.icon" aria-hidden="true"></i>
-                    <span>{{ item.label }}</span>
+                    @if (column.truncate) {
+                      <app-truncated-text [text]="item.label" />
+                    } @else {
+                      <span>{{ item.label }}</span>
+                    }
                   </span>
                 }
               } @else if (column.kind === 'datetime') {
@@ -169,7 +173,13 @@
                   </span>
                 }
               } @else {
-                <span [attr.dir]="column.dir || null">{{ textOf(valueOf(row, column)) }}</span>
+                <span [attr.dir]="column.dir || null">
+                  @if (column.truncate) {
+                    <app-truncated-text [text]="textOf(valueOf(row, column))" />
+                  } @else {
+                    {{ textOf(valueOf(row, column)) }}
+                  }
+                </span>
               }
             </td>
           }

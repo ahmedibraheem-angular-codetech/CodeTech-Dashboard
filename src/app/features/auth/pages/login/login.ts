@@ -87,7 +87,21 @@ export class Login {
   private otpTimer: ReturnType<typeof setInterval> | undefined;
 
   constructor() {
-    this.destroyRef.onDestroy(() => this.clearOtpTimer());
+    const onPop = () => {
+      if (this.view() !== 'login') {
+        this.backToLogin();
+      }
+    };
+    window.addEventListener('popstate', onPop);
+    this.destroyRef.onDestroy(() => {
+      window.removeEventListener('popstate', onPop);
+      this.clearOtpTimer();
+    });
+  }
+
+  private goTo(view: LoginView): void {
+    history.pushState({ authView: view }, '');
+    this.view.set(view);
   }
 
   otpClock(): string {
@@ -101,7 +115,7 @@ export class Login {
 
   openForgot(): void {
     this.resetForm.reset({ email: this.form.controls.email.value });
-    this.view.set('forgot');
+    this.goTo('forgot');
   }
 
   backToLogin(): void {
@@ -119,7 +133,7 @@ export class Login {
     this.resetToken = null;
     this.otpInvalid.set(false);
     this.otpForm.reset({ code: '' });
-    this.view.set('forgot');
+    this.goTo('forgot');
   }
 
   submit(): void {
@@ -161,7 +175,7 @@ export class Login {
           this.resetSubmitting.set(false);
           this.otpForm.reset({ code: '' });
           this.otpInvalid.set(false);
-          this.view.set('forgot-otp');
+          this.goTo('forgot-otp');
           this.startOtpTimer(60);
         },
         error: (error: unknown) => {
@@ -186,7 +200,7 @@ export class Login {
           this.otpSubmitting.set(false);
           this.resetToken = token;
           this.newPasswordForm.reset({ password: '', confirmPassword: '' });
-          this.view.set('forgot-reset');
+          this.goTo('forgot-reset');
         },
         error: (error: unknown) => {
           this.otpSubmitting.set(false);

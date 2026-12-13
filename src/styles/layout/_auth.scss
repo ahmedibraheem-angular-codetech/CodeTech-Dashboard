@@ -159,7 +159,7 @@
 
 .auth-card[dir='rtl'] .p-inputtext:placeholder-shown:not(:focus) {
   direction: rtl;
-  text-align: left;
+  text-align: right;
 }
 
 .auth-card[dir='rtl'] .p-inputtext:focus,
@@ -168,9 +168,16 @@
   text-align: left;
 }
 
+.auth-card[dir='rtl'] .auth-password,
+.auth-card[dir='rtl'] .auth-password:focus,
+.auth-card[dir='rtl'] .auth-password:not(:placeholder-shown) {
+  direction: rtl;
+  text-align: right;
+}
+
 .auth-card[dir='rtl'] .p-inputtext::placeholder {
   direction: rtl;
-  text-align: left;
+  text-align: right;
   unicode-bidi: plaintext;
 }
 

@@ -1,4 +1,5 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, Injector, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { PrimeNG } from 'primeng/config';
 
 import { PRIMENG_AR } from '../i18n/primeng-locale';
@@ -9,6 +10,8 @@ const STORAGE_KEY = 'codetech.language';
 @Injectable({ providedIn: 'root' })
 export class LanguageService {
   private readonly primeng = inject(PrimeNG);
+  private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly primengEnglish = { ...this.primeng.translation };
   readonly language = signal<AppLanguage>(this.read());
 
@@ -25,9 +28,21 @@ export class LanguageService {
   }
 
   set(language: AppLanguage): void {
+    const changed = this.language() !== language;
     this.language.set(language);
     this.persist(language);
     this.apply();
+    if (changed) {
+      setTimeout(() => {
+        if (this.destroyRef.destroyed) {
+          return;
+        }
+        const router = this.injector.get(Router, null);
+        if (router) {
+          void router.navigateByUrl(router.url, { replaceUrl: true });
+        }
+      });
+    }
   }
 
   toggle(): void {

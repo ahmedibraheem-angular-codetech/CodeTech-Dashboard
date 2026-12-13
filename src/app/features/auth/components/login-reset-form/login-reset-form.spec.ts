@@ -29,4 +29,11 @@ describe('LoginResetForm submit arrow', () => {
     const root = render('ar');
     expect(root.querySelector('button[type="submit"] .pi-angle-double-left')).not.toBeNull();
   });
+
+  it('marks both password inputs so they follow the page direction in Arabic', () => {
+    const root = render('ar');
+    const fields = [...root.querySelectorAll<HTMLInputElement>('input.auth-password')];
+    expect(fields.length).toBe(2);
+    expect(fields.map((field) => field.id)).toEqual(['reset-password', 'reset-confirm']);
+  });
 });

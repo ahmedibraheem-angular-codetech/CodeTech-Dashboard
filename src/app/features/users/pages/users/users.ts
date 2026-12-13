@@ -214,7 +214,13 @@ export class UsersPage {
     this.lang.language();
     return [
       { key: 'code', header: 'ID', field: 'code', width: '120px' },
-      { key: 'name', header: this.lang.t('users.name'), field: 'name', kind: 'icon-text' },
+      {
+        key: 'name',
+        header: this.lang.t('users.name'),
+        field: 'name',
+        kind: 'icon-text',
+        truncate: true,
+      },
       {
         key: 'role',
         header: this.lang.t('users.role'),
@@ -228,6 +234,7 @@ export class UsersPage {
         field: 'email',
         dir: 'ltr',
         width: '200px',
+        truncate: true,
       },
       {
         key: 'status',

@@ -36,6 +36,7 @@ import { AppPaginator } from '../../../../shared/components/app-paginator/app-pa
 import type { AppPaginatorState } from '../../../../shared/components/app-paginator/app-paginator';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { SectionEmpty } from '../../../../shared/components/section-empty/section-empty';
+import { TruncatedText } from '../../../../shared/components/truncated-text/truncated-text';
 import { StatisticsCards } from '../../../../shared/components/statistics-cards/statistics-cards';
 import { type StatisticsCard } from '../../../../shared/components/statistics-cards/statistics-card.model';
 import {
@@ -87,6 +88,7 @@ function listQueryKey(query: {
     FormsModule,
     PageHeader,
     SectionEmpty,
+    TruncatedText,
     StateView,
     StatisticsCards,
     DataTable,
@@ -267,12 +269,13 @@ export class InquiriesBoard {
           : 'Product';
     return [
       { key: 'reference', header: 'ID', field: 'reference', width: '140px' },
-      { key: 'name', header: ar ? 'الاسم' : 'Name', field: 'name', kind: 'icon-text' },
+      { key: 'name', header: ar ? 'الاسم' : 'Name', field: 'name', kind: 'icon-text', truncate: true },
       {
         key: 'org',
         header: ar ? 'الجهة / الشركة' : 'Organization',
         field: 'org',
         kind: 'icon-text',
+        truncate: true,
       },
       {
         key: 'phone',

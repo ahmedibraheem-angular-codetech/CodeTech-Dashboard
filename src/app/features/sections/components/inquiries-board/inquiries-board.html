@@ -61,7 +61,7 @@
       />
       <ng-template appDataCell="product" let-row>
         <span class="inquiry-products">
-          <span class="inquiry-products__label">{{ row.product }}</span>
+          <span class="inquiry-products__label"><app-truncated-text [text]="row.product" /></span>
         </span>
       </ng-template>
       <ng-template #dtEmpty>

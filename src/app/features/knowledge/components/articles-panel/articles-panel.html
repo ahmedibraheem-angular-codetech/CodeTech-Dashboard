@@ -47,7 +47,7 @@
             ></i>
           }
         </strong>
-        <span class="kb-article__excerpt">{{ row.article.excerpt }}</span>
+        <span class="kb-article__excerpt"><app-truncated-text [text]="row.article.excerpt" /></span>
       </div>
     </div>
   </ng-template>

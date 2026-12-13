@@ -20,6 +20,7 @@ import { TableModule } from 'primeng/table';
 
 import { LanguageService } from '../../../core/services/language.service';
 import { AppButton } from '../app-button/app-button';
+import { TruncatedText } from '../truncated-text/truncated-text';
 import {
   type DataTableBadgeValue,
   type DataTableCellContext,
@@ -39,7 +40,7 @@ export class DataTableCellTemplate<T = unknown> {
 
 @Component({
   selector: 'app-data-table',
-  imports: [FormsModule, NgTemplateOutlet, TableModule, AppButton, Popover, Checkbox],
+  imports: [FormsModule, NgTemplateOutlet, TableModule, AppButton, Popover, Checkbox, TruncatedText],
   templateUrl: './data-table.html',
   styleUrl: './data-table.scss',
   encapsulation: ViewEncapsulation.None,

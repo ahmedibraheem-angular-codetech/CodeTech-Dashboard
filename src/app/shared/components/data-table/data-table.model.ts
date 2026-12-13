@@ -32,6 +32,7 @@ export interface DataTableColumn<T = unknown> {
 
   dir?: 'ltr' | 'rtl';
   kind?: 'text' | 'badge' | 'icon-text' | 'datetime';
+  truncate?: boolean;
 }
 
 export interface DataTableCellContext<T> {
